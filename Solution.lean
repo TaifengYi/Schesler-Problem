@@ -34,6 +34,7 @@ public import Mathlib.RingTheory.FiniteType
 public import Mathlib.Algebra.Module.Projective
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
+public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 @[expose] public section
 
 open Finset Function
@@ -10450,6 +10451,127 @@ theorem verified_rank_two :
           (Group.FG f.ker ↔ 0 < n) ∧ ∀ (R : Type) [CommRing R] [Nontrivial R],
             ¬ TypeFP f.ker R (n+1) :=
   ⟨G 2,inferInstance,project 2,properties (by decide),first_drops,covers⟩
+
+abbrev RaySpace (J : Type) [Group J] := Quotient (positiveRays (RealCharacter J))
+def missed (J : Type) [Group J] : Set (RaySpace J) :=
+  {r | ∃ χ : {x : J → ℝ // RealCharacter J x},
+    Quotient.mk (positiveRays (RealCharacter J)) χ = r ∧ ¬ ∀ m, InSigma J χ.val m}
+
+/-- The exceptional set in the quotient is a countable union of singletons
+or empty sets, one for each integral covector. -/
+theorem countable_missed {J : Type} [Group J] (p : J →* Multiplicative (Vec d))
+    (hv : VerifiedPart p) (hf : AllDegrees p) : (missed J).Countable := by
+  let bad (v : Vec d) : Set (RaySpace J) :=
+    {r | ∃ χ : {x : J → ℝ // RealCharacter J x},
+      Quotient.mk (positiveRays (RealCharacter J)) χ = r ∧
+        ∃ t : ℝ, 0 < t ∧ ∀ g, χ.val g = t * (pair v (p g).toAdd : ℝ)}
+  have hsmall (v : Vec d) : (bad v).Subsingleton := by
+    rintro x ⟨χ,rfl,t,ht,he⟩ y ⟨ψ,rfl,u,hu,hu'⟩
+    apply Quotient.sound
+    refine ⟨t/u,div_pos ht hu,fun g => ?_⟩
+    rw [he,hu',← mul_assoc,div_mul_cancel₀ _ hu.ne']
+  refine (Set.countable_iUnion fun v => (hsmall v).countable).mono ?_
+  rintro r ⟨χ,rfl,hχ⟩
+  obtain ⟨m,hm⟩ := not_forall.mp hχ
+  obtain ⟨w,⟨hw,he⟩,_⟩ := (hv.2.2.2.2.2.1 χ.val).mp χ.property
+  rw [he] at hm
+  obtain ⟨h₁,h₂⟩ := (hf.2.2 ℤ m).2 w hw
+  have hn := mt (h₁.trans h₂).mpr hm
+  push Not at hn
+  obtain ⟨v,_,_,t,ht,hwv⟩ := hn
+  apply Set.mem_iUnion.mpr
+  refine ⟨v,χ,rfl,t,ht,fun g => ?_⟩
+  rw [he]
+  simp only [realAt,evalR,pair,Int.cast_sum,Int.cast_mul,mul_sum,hwv,mul_assoc]
+
+open MeasureTheory in
+theorem limit_measure {J : Type} [Group J] (p : J →* Multiplicative (Vec d))
+    (hv : VerifiedPart p) (hf : AllDegrees p) [MeasurableSpace (RaySpace J)]
+    (μ : Measure (RaySpace J)) [NullSingletonClass μ] : μ (missed J) = 0 :=
+  (countable_missed p hv hf).measure_zero μ
+
+/-- On the quotient by positive scaling, both the excluded rays and
+the rays surviving in every degree are dense. -/
+theorem ray_density {J : Type} [Group J] (p : J →* Multiplicative (Vec d))
+    (hd : 2 ≤ d) (hv : VerifiedPart p) (hf : AllDegrees p) :
+    Dense (missed J) ∧ Dense (missed J)ᶜ := by
+  obtain ⟨e,he⟩ := hv.2.2.2.2.2.2.1
+  let π : {w : Fin d → ℝ // w ≠ 0} → RaySpace J :=
+    fun w => Quotient.mk (positiveRays (RealCharacter J)) (e w)
+  have hπ : Continuous π := continuous_quotient_mk'.comp e.continuous
+  have hs : Surjective π := Quotient.mk_surjective.comp e.surjective
+  have ho : IsOpenMap (fun w : {w : Fin d → ℝ // w ≠ 0} => w.val) :=
+    (isOpen_compl_singleton (x := (0 : Fin d → ℝ))).isOpenMap_subtypeVal
+  constructor
+  · have hr := (rational_dense (show 0 < d by omega)).preimage ho
+    apply (hs.denseRange.dense_image hπ hr).mono
+    rintro _ ⟨w,⟨v,hv',hray⟩,rfl⟩
+    refine ⟨e w,rfl,fun hall => ?_⟩
+    have hm := hall (weight v)
+    rw [he] at hm
+    obtain ⟨h₁,h₂⟩ := (hf.2.2 ℤ (weight v)).2 w.val w.property
+    exact (h₁.trans h₂).mp hm v hv' le_rfl hray
+  · have hi := (irrational_dense hd).preimage ho
+    apply (hs.denseRange.dense_image hπ hi).mono
+    rintro _ ⟨w,⟨_,hirr⟩,rfl⟩ ⟨χ,hχ,hn⟩
+    obtain ⟨t,ht,hscale⟩ := Quotient.exact hχ
+    apply hn
+    intro m
+    rw [show χ.val = fun g => t * (e w).val g from funext hscale,
+      sigma_scale _ ht,he]
+    obtain ⟨h₁,h₂⟩ := (hf.2.2 ℤ m).2 w.val w.property
+    exact (h₁.trans h₂).mpr (fun v hv' _ => hirr v hv')
+
+open Resolution
+
+theorem all_strict {J : Type} [Group J] (p : J →* Multiplicative (Vec d)) (hd : 2 ≤ d)
+    (hv : VerifiedPart p) (hf : AllDegrees p) (R : Type) [CommRing R] [Nontrivial R] (m : ℕ) :
+    {χ | InSigma J χ (m+1)} ⊂ {χ | InSigma J χ m} ∧
+    {χ | HomSigma J R χ (m+1)} ⊂ {χ | HomSigma J R χ m} := by
+  let i : Fin d := ⟨0,by omega⟩
+  let j : Fin d := ⟨1,by omega⟩
+  have hi : i ≠ j := fun e => Nat.zero_ne_one (congrArg Fin.val e)
+  let v : Vec d := fun k => if i = k then m else if j = k then 1 else 0
+  let w : Fin d → ℝ := fun k => (v k:ℝ)
+  have hw : w ≠ 0 := by intro h; have := congrFun h j; simp [w,v,hi] at this
+  have hpr : Primitive v := ⟨step (j,false),by simp [pair,step,v,hi,mul_ite]⟩
+  have hwt : weight v = m+1 := by
+    have h (k : Fin d) : (v k).natAbs =
+        (if i = k then m else 0) + (if j = k then 1 else 0) := by
+      by_cases h : i = k
+      · subst k
+        simp [v,hi.symm]
+      · simp [v,h,apply_ite Int.natAbs]
+    simp [weight,h,sum_add_distrib]
+  have hn : ¬ HomSigma J R (realAt p w) (m+1) := by
+    intro h
+    exact ((hf.2.2 R _).2 _ hw).2.mp h v hpr hwt.le ⟨1,one_pos,fun _ => (one_mul _).symm⟩
+  have hp : HomSigma J R (realAt p w) m := by
+    apply ((hf.2.2 R _).2 _ hw).2.mpr
+    rintro u hu hle ⟨t,ht,he⟩
+    have hne : u ≠ 0 := by rintro rfl; obtain ⟨z,hz⟩ := hu; simp [pair] at hz
+    have ho := full_order_oligo (X:=ℚ)
+    have ha := (orbit_threshold ho (perp v) m).mp
+      ((primitive_threshold ho hpr m).mpr (by omega))
+    obtain ⟨z,hz,hnz⟩ := ha u hne hle
+    change pair v z = 0 at hz
+    have heq : (pair v z:ℝ) = t * (pair u z:ℝ) := by
+      rw [show (pair v z:ℝ) = evalR w z by simp [pair,evalR,w]]
+      simp only [evalR,pair,Int.cast_sum,Int.cast_mul,mul_sum,he,mul_assoc]
+    rw [hz,Int.cast_zero] at heq
+    exact hnz (Int.cast_eq_zero.mp ((mul_eq_zero.mp heq.symm).resolve_left ht.ne'))
+  have compare (χ : J → ℝ) (hc : RealCharacter J χ) (n : ℕ) :
+      InSigma J χ n ↔ HomSigma J R χ n := by
+    obtain ⟨u,⟨hu,rfl⟩,_⟩ := (hv.2.2.2.2.2.1 χ).mp hc
+    exact ((hf.2.2 R n).2 _ hu).1
+  have hle : {χ | HomSigma J R χ (m+1)} ⊆ {χ | HomSigma J R χ m} := by
+    rintro χ ⟨hc,h⟩
+    exact ⟨hc,typeFP_of_le (Nat.le_succ _) h⟩
+  refine ⟨⟨?_,?_⟩,hle,fun h => hn (h hp)⟩
+  · intro χ h
+    exact (compare χ h.1 _).mpr (hle ((compare χ h.1 _).mp h))
+  · intro h
+    exact hn ((compare _ hp.choose _).mp (h ((compare _ hp.choose _).mpr hp)))
 
 end Circle
 end

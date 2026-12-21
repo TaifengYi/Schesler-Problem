@@ -42,6 +42,8 @@ The comparison targets `extension_formula` and `full_reduction` prove implicatio
 | `SigmaIndexInput` | Geometric Sigma membership ascends from a finite-index restriction in the stated setting. |
 | `ComparisonInput` | Type $F_m$ implies $FP_m(R)$, and geometric Sigma membership implies homological membership under the stated hypotheses. |
 
+The additional consequences are expressed directly on the quotient by positive scaling. Under `VerifiedPart` and `AllDegrees`, `missed` consists of the rays that fail membership in some degree. Each integral covector contributes at most one exceptional ray. Countability gives measure zero for any measure on the ray space which vanishes on singletons. In rank at least two, both the set and its complement are dense. For strict inclusions in every degree, the ray represented by the vector with entries $m$ and $1$ in the first two coordinates and zeros elsewhere separates degrees $m$ and $m+1$.
+
 Lean verifies the marked stabilizer reductions, clique criterion for the specific action, central witnesses, index-four subgroup description and their assembly. The reverse inclusion in homological Sigma in degrees above one, the full geometric theorem, and the measure claim have no unconditional proof in this project. No registry acceptance or independent human review is claimed.
 
 ## Earlier fixed-cut model
@@ -147,7 +149,7 @@ The exponent-sum character in the fixed-cut construction is nonzero on an Artin 
 
 ## Guide to all compared declarations
 
-All names below have prefix `Schesler.`. The last six rows are in the namespace `Schesler.Circle`. Read `Challenge.lean` for the exact statements and `Solution.lean` for their proofs.
+All names below have prefix `Schesler.`. The last eight rows are in the namespace `Schesler.Circle`. Read `Challenge.lean` for the exact statements and `Solution.lean` for their proofs.
 
 | Declaration | Meaning |
 | --- | --- |
@@ -198,6 +200,8 @@ All names below have prefix `Schesler.`. The last six rows are in the namespace 
 | `verified_extension`, `betti_realization` | Existence of the extension with all unconditional properties and the prescribed real character dimension. |
 | `intersection_thin`, `verified_rank_two` | Empty interior of the homological intersection, two strict drops and the family of proper subgroups. |
 | `extension_formula`, `full_reduction` | All degrees in arbitrary rank and the three questions in rank two, conditional on the seven inputs above. |
+| `countable_missed`, `limit_measure` | Given the character identification and all-degree formula, the exceptional rays form a countable null set for every measure vanishing on singletons. |
+| `ray_density`, `all_strict` | Under the same hypotheses in rank at least two, both sets of rays are dense and both filtrations descend strictly at every step. |
 
 ## Building and reviewing
 
@@ -209,7 +213,7 @@ lake build
 lake env lean Audit.lean
 ```
 
-For a fresh checkout on a system supporting the required sandbox, run `lake comparator` with the supplied `comparator.json`. The 100 deliberate statement holes in `Challenge.lean` are the comparison targets. The Solution imports Mathlib directly and contains no holes or additional axioms. [VERIFICATION.md](VERIFICATION.md) records the local checks, including their environment limits.
+For a fresh checkout on a system supporting the required sandbox, run `lake comparator` with the supplied `comparator.json`. The 104 deliberate statement holes in `Challenge.lean` are the comparison targets. The Solution imports Mathlib directly and contains no holes or additional axioms. [VERIFICATION.md](VERIFICATION.md) records the local checks, including their environment limits.
 
 ## Sources and credits
 

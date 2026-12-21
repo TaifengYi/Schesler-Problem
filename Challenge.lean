@@ -36,6 +36,7 @@ public import Mathlib.Algebra.Module.Projective
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
 
+public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 @[expose] public section
 
 open Finset Function
@@ -69,8 +70,6 @@ def Primitive (v : Vec d) := ∃ z, pair v z = 1
 def Avoids (D : AddSubgroup (Vec d)) (m : ℕ) : Prop :=
   ∀ v : Vec d, v ≠ 0 → weight v ≤ m → ∃ z ∈ D, pair v z ≠ 0
 def Allowed (j : Fin d) (a : Color d) : Prop := a.1 = j → a.2 = false
-/-- An ordered list of arrows at one fixed cut, allowing the empty list. The endpoints can coincide on a loop. There is at most one arrow
-that fails to ascend, and that arrow has color +j. -/
 structure Pattern (X : Type) [LinearOrder X] (d n : ℕ) where
   j : Fin d
   x : Fin n → X
@@ -83,16 +82,11 @@ structure Pattern (X : Type) [LinearOrder X] (d n : ℕ) where
   uniqueClose : ∀ i k, y i ≤ x i → y k ≤ x k → i = k
 variable {X : Type} [LinearOrder X]
 abbrev Config (X : Type) [LinearOrder X] (d n : ℕ) := Pattern X d n × (Fin n → ℤ)
-/-- Two configurations are related if one allowed order map moves all endpoints
-simultaneously and a finite gauge and a translation give the new labels.
-The gauge here is evaluated before transporting the endpoints. -/
 def Move (P : Set (X ≃o X)) (D : AddSubgroup (Vec d)) (a b : Config X d n) : Prop :=
   a.1.j = b.1.j ∧ a.1.c = b.1.c ∧
   ∃ g ∈ P, (∀ i, g (a.1.x i) = b.1.x i) ∧ (∀ i, g (a.1.y i) = b.1.y i) ∧
     ∃ u : X →₀ ℤ, ∃ z ∈ D, ∀ i, b.2 i = a.2 i +
       (u (a.1.x i) - u (a.1.y i)) + pair (step (a.1.c i)) z
-/-- A finite coloring with monochromatic classes contained in the relation.
-For an equivalence relation this says there are finitely many classes. -/
 def Few {A : Type} (r : A → A → Prop) : Prop :=
   ∃ k : ℕ, ∃ f : A → Fin k, ∀ a b, f a = f b → r a b
 def Oligo (P : Set (X ≃o X)) : Prop :=
@@ -110,8 +104,6 @@ theorem gauge_criterion (hx : Injective x) (hy : Injective y)
     ∀ t ⊆ s, ClosedEdges x y t → ∑ i ∈ t, a i = 0 := by sorry
 end Incidence
 def slope (n : ℕ) : Vec 2 := fun i => if i = 0 then n else 1
-/-- Projection of the subgroup fixing the arrows pointwise, including
-their labels. A translation belongs if some gauge corrects its effect. -/
 def Liftable (p : Pattern X d n) (z : Vec d) : Prop :=
   ∃ u : X →₀ ℤ, ∀ i, u (p.x i) - u (p.y i) + pair (step (p.c i)) z = 0
 theorem stabilizer_projection (p : Pattern X d n) (z : Vec d) :
@@ -126,8 +118,6 @@ theorem primitive_threshold [Infinite X] {P : Set (X ≃o X)} (hp : Oligo P)
 theorem concrete_all_levels (n m : ℕ) :
     Through (Set.univ : Set (ℚ ≃o ℚ)) (perp (slope n)) m ↔ m ≤ n := by sorry
 def evalR (w : Fin d → ℝ) (z : Vec d) := ∑ j, w j * (z j : ℝ)
-/-- The character is nonzero on the lattice projections of the pointwise
-stabilizers of every clique of size at most m, including the empty clique. -/
 def Visible (X : Type) [LinearOrder X] (w : Fin d → ℝ) (m : ℕ) :=
   (∃ z, evalR w z ≠ 0) ∧ ∀ n ≤ m, ∀ p : Pattern X d n,
     ∃ z, Liftable p z ∧ evalR w z ≠ 0
@@ -163,8 +153,6 @@ theorem B_mul {A : OrderAction U X} (g h : Actors A d) (x : X) :
   change B g x + Finsupp.domCongr (A.go g.1.right).toEquiv (B h) x = _
   rw [Finsupp.domCongr_apply,Finsupp.equivMapDomain_apply]
   rfl
-/-- The actual vertex set at a fixed cut. Loops in the arrows are vertices,
-while the graph on these vertices is simple. -/
 structure Arrow (X : Type) [LinearOrder X] (d : ℕ) where
   j : Fin d
   x : X
@@ -291,9 +279,6 @@ theorem rational_action :
     ∃ (U : Type) (_ : Group U) (A : OrderAction U ℚ), Oligo (Set.range A.go) ∧
       ∀ n : ℕ, Surjective (character A (slope n)) ∧
       ∀ m, OrbitTest (arrows A 2) (coord A (slope n)).ker m ↔ m ≤ n := by sorry
-/-- Homotopical finiteness in the ordinary CW sense. There is a connected
-Hausdorff CW space with fundamental group G, a contractible covering space,
-and finitely many cells in each dimension at most m. -/
 def TypeF (G : Type) [Group G] (m : ℕ) : Prop :=
   ∃ (Y : Type) (_ : TopologicalSpace Y) (_ : T2Space Y)
     (_ : ConnectedSpace Y) (cw : Topology.CWComplex (Set.univ : Set Y)),
@@ -336,37 +321,25 @@ def marked (A : OrderAction U X) (s : Finset X) : Subgroup (Wreath A) where
     change 0 = g.left.toAdd x + (g⁻¹).left.toAdd ((A.go g.right).symm x) at h
     rw [e,(hg x hx).2,zero_add] at h
     exact h.symm
-/-- An intermediate statement derived from OrderInput and ArtinCriterion.\nAn infinite ordered action with oligomorphic
-tuples and F-infinity marked lamp groups. The interval action of Thompson F
-on the interior dyadic points is the intended instance. -/
 def OrderedSeed : Prop :=
   ∃ (X U : Type) (_ : LinearOrder X) (_ : Infinite X) (_ : Group U)
     (A : OrderAction U X), Oligo (Set.range A.go) ∧ ∀ s : Finset X, AllF (marked A s)
-/-- The graph-wreath finiteness criterion for
-cyclic vertex groups, applied to the preimage of a kernel in the acting group.
-This hypothesis is quantified over arbitrary graphs and actions. -/
 def ArtinCriterion : Prop :=
   ∀ (H V : Type) [Group H] (L : GraphAction H V) (χ : H →* Multiplicative ℤ),
     (∀ n, ∀ a : Fin n → V, AllF (pointFix L χ.ker a)) →
     ∀ m, TypeF (χ.comp (SemidirectProduct.rightHom : ProductGroup L →* H)).ker m ↔
       OrbitTest L χ.ker m
-/-- The group-theoretic existence statement, with epimorphisms on the
-ambient group. This suffices for 21.119 since the group has index one. -/
 def SingleGroup : Prop :=
   ∃ (G : Type) (_ : Group G), AllF G ∧ ∀ n : ℕ, ∃ χ : G →* Multiplicative ℤ,
     Surjective χ ∧ TypeF χ.ker n ∧ ¬ TypeF χ.ker (n+1)
 def OnRay (w : Fin d → ℝ) (v : Vec d) :=
   ∃ t : ℝ, 0 < t ∧ ∀ i, w i = t * (v i : ℝ)
-/-- Nonvanishing on the actual pointwise stabilizer of each ordered clique.
-The acting group includes finitely supported endpoint gauges. -/
 def Nonvanishing (A : OrderAction U X) (w : Fin d → ℝ) (m : ℕ) : Prop :=
   ∀ n ≤ m, ∀ a : Cliques (arrows A d) n, ∃ g ∈ pointFix (arrows A d) ⊤ a.val,
     evalR w (Z g) ≠ 0
 theorem stabilizer_rays [Infinite X] (A : OrderAction U X)
     (hd : 0 < d) (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ) :
     Nonvanishing A w m ↔ ∀ v : Vec d, Primitive v → weight v ≤ m → ¬ OnRay w v := by sorry
-/-- On the affine chart of positive rays represented by (x,1), collect
-the slopes passing the pointwise stabilizer test through degree m. -/
 def Chart (A : OrderAction U X) (m : ℕ) : Set ℝ :=
   {x | Nonvanishing A (fun i : Fin 2 => if i = 0 then x else 1) m}
 section Slopes
@@ -410,8 +383,6 @@ def keep (A : OrderAction U X) (s : Finset X) : Subgroup U where
     calc
       _ = A.go g⁻¹ (A.go g x) := congrArg _ (hg x hx).symm
       _ = _ := by rw [← A.comp,inv_mul_cancel,A.unit]
-/-- An infinite ordered action with finitely many tuple orbits in every arity
-and type F-infinity pointwise stabilizers of all finite sets, including the empty set. -/
 def OrderInput : Prop :=
   ∃ (X U : Type) (_ : LinearOrder X) (_ : Infinite X) (_ : Group U)
     (A : OrderAction U X), Oligo (Set.range A.go) ∧ ∀ s : Finset X, AllF (keep A s)
@@ -420,8 +391,6 @@ variable (A : OrderAction U X) (s : Finset X)
 theorem marked_all (hp : Oligo (Set.range A.go)) (hf : ∀ t, AllF (keep A t))
     (crit : ArtinCriterion) : AllF (marked A s) := by sorry
 end Lamps
-/-- The cyclic vertex case of the graph-wreath finiteness criterion, with
-a strong stabilizer assumption in every arity. The acting group is unrestricted. -/
 def GraphWreathInput : Prop :=
   ∀ (H V : Type) [Group H] (L : GraphAction H V),
     (∀ n, ∀ a : Fin n → V, AllF (pointFix L ⊤ a)) →
@@ -520,8 +489,6 @@ def action : OrderAction F Points where
 end DyadicAction
 namespace Circle
 open DyadicAction
-/-- Periodic lifts of the dyadic circle maps. On each interval of length
-one they agree with a globally piecewise linear map with finitely many pieces. -/
 def T : Subgroup (D ≃o D) where
   carrier := {g | (∀ x : D, g (x+1) = g x + 1) ∧
     ∀ a : D, ∃ h : D ≃o D, PL h ∧ ∀ x : D, a ≤ x → x ≤ a+1 → g x = h x}
@@ -573,15 +540,11 @@ section Geometric
 variable {G Y : Type}
 def RealCharacter (G : Type) [Group G] (χ : G → ℝ) : Prop :=
   (∀ g h, χ (g*h) = χ g + χ h) ∧ ∃ g, χ g ≠ 0
-/-- Sphere maps into V in dimensions strictly below m are nullhomotopic
-in W. The cube boundary is the unit sphere for the sup norm. -/
 def Fills [TopologicalSpace Y] (m : ℕ) (V W : Set Y) : Prop :=
   ∀ k : ℕ, k < m → ∀ f : ↥(Metric.sphere (0 : Fin (k+1) → ℝ) 1) → Y,
     Continuous f → (∀ x, f x ∈ V) →
     ∃ (y : Y) (h : unitInterval × ↥(Metric.sphere (0 : Fin (k+1) → ℝ) 1) → Y),
       Continuous h ∧ (∀ x, h (0,x) = f x) ∧ (∀ x, h (1,x) = y) ∧ ∀ p, h p ∈ W
-/-- A free proper cellular action with finitely many orbits of cells in
-each dimension, preserving the parametrizations of characteristic maps. -/
 def FiniteCellAction (G : Type) [Group G] [TopologicalSpace Y]
     (cw : Topology.CWComplex (Set.univ : Set Y)) (r : G → Y → Y) : Prop :=
   (∀ y, r 1 y = y) ∧ (∀ a b y, r (a*b) y = r a (r b y)) ∧
@@ -638,8 +601,6 @@ theorem proper_in_ambient [Infinite X] (A : OrderAction U X)
     ∃ K : ℕ → Subgroup (Ambient A 2), Injective K ∧
       ∀ n, (K n).index = n+2 ∧ K n ≠ ⊤ ∧ ∃ f : K n →* Multiplicative ℤ,
         Surjective f ∧ TypeF f.ker n ∧ ¬ TypeF f.ker (n+1) := by sorry
-/-- The slopes (x,1) form a continuous family for the topology of
-pointwise convergence on real functions on the ambient group. -/
 def sigmaPath (A : OrderAction U X) (x : ℝ) : Ambient A 2 → ℝ :=
   realLift A (fun i : Fin 2 => if i = 0 then x else 1)
 theorem continuous_sigmaPath (A : OrderAction U X) : Continuous (sigmaPath A) := by sorry
@@ -670,9 +631,6 @@ def del (b : List G → R) : List G → R
   | x :: xs => b xs - del (fun ys => b (x :: ys)) xs
 def Fixed (b : List G → R) (r : ℕ) : Prop :=
   ∀ g : G, ∀ l : List G, l.length = r → b (l.map (g * ·)) = b l
-/-- An infinite linearly independent family in degree n cohomology with
-trivial coefficients. Each cochain is a cocycle. A finite linear combination
-which is a coboundary must have all its coefficients zero. -/
 def IndependentClasses (G R : Type) [Group G] [CommRing R] (n : ℕ) : Prop :=
   ∃ z : ℕ → List G → R, (∀ i, Fixed (z i) (n+1) ∧
     ∀ l, l.length = n+2 → del (z i) l = 0) ∧
@@ -742,8 +700,6 @@ def nonnegative {J : Type} [Group J] (χ : J → ℝ) (hc : RealCharacter J χ) 
     change 0 ≤ χ (g*h)
     rw [hc.1]
     exact add_nonneg hg hh
-/-- Homological Sigma via the finite-resolution condition on the
-nonnegative monoid of the given nonzero character. -/
 def HomSigma (J R : Type) [Group J] [CommRing R] (χ : J → ℝ) (n : ℕ) : Prop :=
   ∃ hc : RealCharacter J χ, TypeFP (nonnegative χ hc) R n
 
@@ -948,8 +904,6 @@ theorem verified_rank_two :
           Surjective f ∧ Nonempty (f.ker ≃* (intAt p (slope n)).ker) ∧
           (Group.FG f.ker ↔ 0 < n) ∧ ∀ (R : Type) [CommRing R] [Nontrivial R],
             ¬ TypeFP f.ker R (n+1) := by sorry
-/-- Type F in a fixed degree passes from a finite-index subgroup to
-its ambient group. -/
 def FIndexInput : Prop :=
   ∀ (J K : Type) [Group J] [Group K] (ι : J →* K), Injective ι → ι.range.index ≠ 0 →
     ∀ m, TypeF J m → TypeF K m
@@ -977,6 +931,25 @@ theorem full_reduction (hb : BrownInput) (ht : AllF T) (km : GraphWreathInput)
     (ca : CentralActionInput) (fi : FIndexInput) (si : SigmaIndexInput) (cp : ComparisonInput) :
     ∃ (J : Type) (_ : Group J) (p : J →* Multiplicative (Vec 2)),
       VerifiedPart p ∧ AllDegrees p ∧ ThreeProperties J := by sorry
+
+abbrev RaySpace (J : Type) [Group J] := Quotient (positiveRays (RealCharacter J))
+def missed (J : Type) [Group J] : Set (RaySpace J) :=
+  {r | ∃ χ : {x : J → ℝ // RealCharacter J x},
+    Quotient.mk (positiveRays (RealCharacter J)) χ = r ∧ ¬ ∀ m, InSigma J χ.val m}
+
+open MeasureTheory
+theorem countable_missed {J : Type} [Group J] (p : J →* Multiplicative (Vec d))
+    (hv : VerifiedPart p) (hf : AllDegrees p) : (missed J).Countable := by sorry
+theorem limit_measure {J : Type} [Group J] (p : J →* Multiplicative (Vec d))
+    (hv : VerifiedPart p) (hf : AllDegrees p) [MeasurableSpace (RaySpace J)]
+    (μ : Measure (RaySpace J)) [NullSingletonClass μ] : μ (missed J) = 0 := by sorry
+theorem ray_density {J : Type} [Group J] (p : J →* Multiplicative (Vec d))
+    (hd : 2 ≤ d) (hv : VerifiedPart p) (hf : AllDegrees p) :
+    Dense (missed J) ∧ Dense (missed J)ᶜ := by sorry
+theorem all_strict {J : Type} [Group J] (p : J →* Multiplicative (Vec d)) (hd : 2 ≤ d)
+    (hv : VerifiedPart p) (hf : AllDegrees p) (R : Type) [CommRing R] [Nontrivial R] (m : ℕ) :
+    {χ | InSigma J χ (m+1)} ⊂ {χ | InSigma J χ m} ∧
+    {χ | HomSigma J R χ (m+1)} ⊂ {χ | HomSigma J R χ m} := by sorry
 end Circle
 
 end

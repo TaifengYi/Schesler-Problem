@@ -101,7 +101,11 @@
     "Schesler.Circle.intersection_thin",
     "Schesler.Circle.verified_rank_two",
     "Schesler.Circle.extension_formula",
-    "Schesler.Circle.full_reduction"
+    "Schesler.Circle.full_reduction",
+    "Schesler.Circle.countable_missed",
+    "Schesler.Circle.limit_measure",
+    "Schesler.Circle.ray_density",
+    "Schesler.Circle.all_strict"
   ],
   "permitted_axioms": [
     "propext",

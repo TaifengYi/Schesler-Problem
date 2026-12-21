@@ -117,7 +117,7 @@ related_formalizations:
     relationship: background
     note: "Consulted for cellular resolutions. No proofs imported."
 scope: >-
-  The README describes all 100 comparison targets. The full real character
+  The README describes all 104 comparison targets. The full real character
   sphere, dimension, finiteness obstructions, degree-one homological
   formula and first two strict homological drops are unconditional.
   The geometric conclusions are implications.
@@ -125,4 +125,4 @@ known_gaps:
   - "The moving-cut reduction assumes BrownInput, AllF of the lift group and GraphWreathInput."
   - "It also assumes CentralActionInput, FIndexInput, SigmaIndexInput and ComparisonInput."
   - "The earlier fixed-cut reduction assumes BrownInput, GraphWreathInput, DiscreteInput and CentralActionInput."
-  - "The higher-degree positive homological inclusion and the measure conclusion remain unproved unconditionally."
+  - "Higher-degree membership is unresolved. The countability, measure and density conclusions for the Sigma intersection rely on the all-degree formula."

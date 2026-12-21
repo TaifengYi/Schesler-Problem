@@ -1,15 +1,15 @@
 # Local verification record
 
-Checked on 21 December 2026. The 100 comparison targets are identified by the enclosed `comparator.json`. The moving-cut reduction has seven explicit hypotheses. The earlier fixed-cut reduction has four. A successful axiom audit checks the implication and does not supply its hypotheses.
+Checked on 21 December 2026. The 104 comparison targets are identified by the enclosed `comparator.json`. The moving-cut reduction has seven explicit hypotheses. The earlier fixed-cut reduction has four. A successful axiom audit checks the implication and does not supply its hypotheses.
 
 | Check | Result |
 | --- | --- |
 | Lean | 4.37.1, commit `6be762c4573d467cf3159beda61a8e74cc269a36` |
 | Mathlib | v4.37.1, commit `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` |
 | Lake | Both modules compiled twice. An empty project build directory yielded the same axiom report. |
-| Solution | 10,457 lines. No holes, extra axioms, native decision procedures or build warnings. |
-| Challenge | 983 lines, 53,084 bytes, 100 intentional statement holes. |
-| Axiom audit | All 100 targets use only `propext`, `Classical.choice` and `Quot.sound`. |
+| Solution | 10,579 lines. No holes, extra axioms, native decision procedures or build warnings. |
+| Challenge | 956 lines, 51,011 bytes, 104 intentional statement holes. |
+| Axiom audit | All 104 targets use only `propext`, `Classical.choice` and `Quot.sound`. |
 | Comparison | Lean’s default kernel and con-ron in verified mode accepted the comparison on the exported declarations. |
 
 The Challenge exceeds Palomar’s advisory size thresholds. It falls below the hard limits of 1,000 lines and 100 KiB. The definitions expose the actual groups, actions, cochains, CW conditions, monoid resolutions and hypotheses for review.
@@ -20,8 +20,8 @@ Lake used local package overrides for the pinned dependency sources and the Math
 
 ## Compared files
 
-- Solution.lean SHA-256 `24ed9b0ca38d9fa8d21d14e37a5dc8046243386b0ff6232bbc818014df9516ef`
-- Challenge.lean SHA-256 `f4ea56eca1162ea2f520a885bc6bf22a677cdb0a9640af142498ee7c0da7e8ab`
+- Solution.lean SHA-256 `7ed27f5ab322957cb2c5bccfc8d1d2016455cb712535070017b052e1ae754118`
+- Challenge.lean SHA-256 `335d4c5a3be829e75d62f14b9410a510f80e6371eb3558f6b22285d751841d42`
 
 ## Comparator
 
@@ -37,7 +37,7 @@ Your solution is okay!
 Only the local absolute path has been shortened.
 
 ```text
-con-ron: accepted 16012 declarations, 100 axioms justified by the solution Solution.ndjson (27784 declarations accepted) (--verified)
+con-ron: accepted 18567 declarations, 104 axioms justified by the solution Solution.ndjson (28917 declarations accepted) (--verified)
 con-ron: theorem Schesler.gauge_criterion justified by the solution
 con-ron: theorem Schesler.stabilizer_projection justified by the solution
 con-ron: theorem Schesler.orbit_threshold justified by the solution
@@ -138,6 +138,10 @@ con-ron: theorem Schesler.Circle.intersection_thin justified by the solution
 con-ron: theorem Schesler.Circle.verified_rank_two justified by the solution
 con-ron: theorem Schesler.Circle.extension_formula justified by the solution
 con-ron: theorem Schesler.Circle.full_reduction justified by the solution
+con-ron: theorem Schesler.Circle.countable_missed justified by the solution
+con-ron: theorem Schesler.Circle.limit_measure justified by the solution
+con-ron: theorem Schesler.Circle.ray_density justified by the solution
+con-ron: theorem Schesler.Circle.all_strict justified by the solution
 ```
 
 ## Axiom audit
@@ -243,4 +247,8 @@ con-ron: theorem Schesler.Circle.full_reduction justified by the solution
 'Schesler.Circle.verified_rank_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Schesler.Circle.extension_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Schesler.Circle.full_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.countable_missed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.limit_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.ray_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.all_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```

@@ -101,3 +101,7 @@ import Solution
 #print axioms Schesler.Circle.verified_rank_two
 #print axioms Schesler.Circle.extension_formula
 #print axioms Schesler.Circle.full_reduction
+#print axioms Schesler.Circle.countable_missed
+#print axioms Schesler.Circle.limit_measure
+#print axioms Schesler.Circle.ray_density
+#print axioms Schesler.Circle.all_strict
