@@ -1,11 +1,173 @@
-# Schesler’s problem
+# Finiteness obstructions and the first two homological Sigma drops in Schesler’s problem
 
-Yi Taifeng · Lean 4.37.1 · Mathlib v4.37.1 · Apache-2.0
+**Yi Taifeng** · Lean 4.37.1 · Mathlib v4.37.1 · Apache-2.0
 
-This working revision adds the dyadic action, finite stabilizer decompositions, the geometric Sigma calculation under explicit hypotheses, and unconditional independent cohomology classes on the character kernels. It also proves torsion-freeness, obstructions to finite resolutions of the kernels and nonnegative monoids, and nonmembership in homological Sigma. The Lean kernel and con-ron checked 64 declarations. The metadata and detailed verification record are being updated from the original 25 targets.
+## Main results
 
-The theorem `Schesler.schesler_three` is conditional on `DyadicAction.BrownInput`, `GraphWreathInput`, `DiscreteInput` and `CentralActionInput`. Theorem `Schesler.Bar.all_degrees` requires none of those hypotheses.
+Fix the ordered dyadic action defined below. The group $G_d$ constructed in the proof is torsion-free and finitely generated for $d>0$. It carries a family of integral characters indexed by vectors $v$ in $\mathbb Z^d$. For each primitive $v$, the character is onto. Write $q=\|v\|_1$ and $K_v$ for its kernel. Lean proves the following without any assumed geometric finiteness criterion.
+
+- $K_v$ is finitely generated exactly when $q>1$.
+- Over **every nonzero commutative ring with identity** $R$, there are infinitely many independent classes in $H^q(K_v;R)$ with trivial coefficients. In particular, $K_v$ fails $FP_q(R)$.
+- Every positive real multiple of the character fails the homological $\Sigma^m(G_d;R)$ test for every $m\ge q$. In degree one this exclusion is exact on the subspace of translation characters.
+- For $d=2$ and $v=(n,1)$, the same group realizes these obstructions for all $n\ge0$. They persist on the kernels of epimorphisms of pairwise distinct proper subgroups of indices $n+2$.
+- In this group $\Sigma^0(G_2;R)\supsetneq\Sigma^1(G_2;R)\supsetneq\Sigma^2(G_2;R)$, witnessed by $(0,1)$ and $(1,1)$. The two kernels have exact homological finiteness lengths zero and one.
+
+The homological test used here is $FP_m$ of the trivial module over the monoid ring of the nonnegative half of a character. The definition makes sense for these groups in all degrees. A claim that the ambient group itself has type $F_\infty$ would require additional work.
+
+**Scope of the Schesler conclusion.** This is a partial formalization of *Strict descent of the BNSR invariants in every degree*. The geometric conclusion covering all three questions is a proved implication. Its exact statement in the namespace `Schesler` is
+
+```lean
+theorem schesler_three (brown : DyadicAction.BrownInput) (km : GraphWreathInput)
+    (disc : DiscreteInput) (suff : CentralActionInput) :
+    ThreeProperties (Ambient DyadicAction.action 2)
+```
+
+All four inputs are undischarged mathematical hypotheses. In particular, the obstruction for $K_{(n,1)}$ does not prove the positive $F_n$ bound. The full Schesler problem and Kourovka 21.119 are not solved unconditionally by this repository.
+
+## Construction
+
+Let a group act by order automorphisms on an infinite linearly ordered set X. Use one fixed linear order throughout. An arrow has a tail, a head, a distinguished coordinate j, a signed coordinate colour and an integer label. Its colour cannot be negative in coordinate j. Any arrow that fails to ascend must have colour +j. Two arrows are adjacent when they share j, have distinct tails and distinct heads, and at least one ascends. Loops are allowed as arrows. The graph whose vertices are these arrows is simple.
+
+The acting group is
+
+$$
+H=(\mathbb Z^{(X)}\rtimes U)\times\mathbb Z^d.
+$$
+
+An actor transports the endpoints by its order automorphism. It then adds to the label the difference of a finitely supported function at the transported endpoints and the signed coordinate of its translation. The ambient group is the semidirect product of the right-angled Artin group on this graph by H. Lean builds the Artin group from its presentation and proves that the action respects the relators.
+
+For a subgroup $D\leq\mathbb Z^d$, restrict actors to translations in D. Suppose that the order action has finitely many orbits on tuples of each finite length. For $d>0$, the following are equivalent.
+
+1. For every $s\leq m$, there are finitely many orbits of ordered s-cliques.
+2. Every nonzero $v\in\mathbb Z^d$ with $\|v\|_1\leq m$ pairs nontrivially with some element of D.
+
+In particular, if $D=\ker v$ for primitive v, the criterion is exactly $m<\|v\|_1$. The character with coordinates $(n,1)$ maps the whole ambient group onto the integers and the criterion holds exactly through degree n.
+
+For a nonzero real covector w, a second test asks whether its evaluation on the translation component is nonzero somewhere on **each** pointwise clique stabilizer through size m. It fails exactly on positive rays through primitive integral vectors of one-norm at most m. In the chart represented by $(x,1)$, the allowed set at degree m is
+
+$$
+C_m=\mathbb R\setminus
+\{a/b\mid a,b\in\mathbb Z,\ b\ne0,\ |a|+|b|\le m\}.
+$$
+
+For example, degree 1 excludes 0, and degree 2 also excludes 1 and −1. In every degree $m\ge0$, the slope m belongs to $C_m$ and drops out of $C_{m+1}$. The intersection is the set of irrational numbers. Lean proves that it is dense, has empty interior and is not open in the real line. These sets are defined by stabilizers. Homological membership implies this test, and in degree one it is equivalent to the test. The analogous all-degree geometric equivalence is conditional.
+
+## Why the thresholds occur
+
+A set of arrows is balanced if its tails and heads give the same set. The difference equations for a gauge have a solution precisely when the right-hand sides sum to zero on every balanced subset. The proof removes a leaf when the endpoints are unbalanced. In the balanced case it removes an equation, solves the smaller system and recovers the last equation by summation.
+
+A clique has at most one nonascending arrow. Every directed cycle must use it. A nonempty balanced subset therefore has nonzero colour sum, with positive distinguished coordinate and one-norm at most its size. The label sum around it is unchanged by gauges. Translations change that sum by pairing with the colour sum. A nonzero image in the integers leaves only finitely many residue classes. The proof encodes these residues together with the endpoint configuration and colours.
+
+Conversely, a short nonzero integral vector, after a possible sign change, can be written as a sequence of signed coordinate steps with a positive distinguished step last. A cyclic ordering of this many endpoints realizes the steps as a clique. If the vector annihilates D, varying one label gives infinitely many orbits. This explains why the first obstruction occurs at the one-norm.
+
+For the real calculation, Lean determines the projected stabilizer and solves the separation problem on the integral lattice. It normalizes integral covectors using a generator of the image of the pairing. Allowing either sign converts the union of real lines to the stated union of positive primitive rays.
+
+## From cliques to obstructions
+
+The dyadic group consists of increasing permutations of the dyadic rationals which fix the complement of the open unit interval and are piecewise affine with finitely many breakpoints and slopes powers of two. The proof interpolates any finite order pattern. It splits a pointwise stabilizer at its marked points, identifying it with one copy of the group per gap. For finite generation it subdivides the interval into equal dyadic intervals whose images are aligned dyadic intervals. A rotation and its right-half rescaling normalize either partition to the same partition. Comparing the two normalizations gives a word for the original element.
+
+For torsion-freeness, first consider an Artin element represented on finitely many vertices. Retracting away from one vertex reduces the support. Its contribution before retraction can be recorded in a free group on conjugates. The semidirect product calculation and torsion-freeness of free groups give the induction. Order preservation gives torsion-freeness of the dyadic factor.
+
+The cohomology calculation uses homogeneous cochains on lists of vertices. The differential alternately deletes one entry. Exponent sums on the Artin group give a crossed homomorphism. The cup cochain evaluates the successive exponent differences against an indicator of an ordered orbit. Each commuting test tuple gives an iterated prism. On a coboundary its evaluation is zero. On the selected cup cochains it is the Kronecker delta, because only one ordering survives. This works also in positive characteristic.
+
+`Resolution.Free G R k` is the direct sum of copies of $R$ indexed by $G\times\{1,\ldots,k\}$ with left translation. This is the free monoid-ring module of rank $k$. The recursive definition of `TypeFP` asks for finite free covers of the successive kernels through the specified degree. It uses the finite free formulation of $FP_m$.
+
+To obstruct a resolution, contract a cocycle on a free cover by inserting the group coordinate of a basis element. Restrict to the kernel. If a combination there were a coboundary, extend its primitive using a linear retraction conjugated by the first vertex. Subtracting that boundary allows descent to the original module. Thus independence survives the degree shift. In degree zero, evaluation on finitely many generators contradicts the strong rank condition.
+
+For a nonnegative monoid, the proof uses an additional support condition. Move a test clique to character values tending to minus infinity. Every positive translate of a fixed tuple eventually misses its support. This uniform vanishing survives each degree shift. At degree zero a single nonzero class would then vanish on all translates of a finite set of generators. This proves nonmembership directly, without a geometric comparison theorem.
+
+For the degree-one converse, the proof uses connectivity of a right Cayley graph after forgetting edge directions. Positive powers of a central actor raise walks above height zero. A nonzero stabilizer value lets the proof choose positive transport to every required vertex.
+
+## What remains conditional
+
+The definition `TypeF G m` uses a connected Hausdorff CW complex with fundamental group isomorphic to G, a surjective covering map from a contractible space, and finitely many cells in every dimension through m. The definition `AllF G` means that this holds for every m. Its witnesses may vary with m. This distinction matters when comparing it with a formulation using one classifying space.
+
+| Open Lean input | Exact obligation and intended source |
+| --- | --- |
+| `DyadicAction.BrownInput` | Show that each nonempty finite power of the dyadic group satisfies `AllF`. The action, finite generation and stabilizer isomorphisms have been proved independently. |
+| `GraphWreathInput` | For a graph action whose pointwise stabilizers of all finite tuples satisfy `AllF`, prove that the Artin semidirect product has type $F_m$ exactly when ordered clique orbits are finite through size $m$. |
+| `DiscreteInput` | For an epimorphism to the integers from an `AllF` group, membership of both signs in geometric Sigma in degree $m$ implies type $F_m$ of the kernel. |
+| `CentralActionInput` | Under the stated ambient, orbit and stabilizer assumptions, a character nonzero on the centre of each clique stabilizer through $m$ gives membership of the lifted character in geometric Sigma. |
+
+`InSigma` uses nonzero additive real characters. In positive degree it asks for a nonempty, free, proper cellular model of dimension at most $m$ with finitely many cell orbits, connectivity through $m-1$, and a continuous equivariant height. Maps of spheres of dimensions below $m$ in a superlevel must become nullhomotopic in a uniformly lower superlevel. The proof checks the scaling and isomorphism rules for this formulation. `LimitOpen` tests relative openness in the pointwise topology of nonzero characters.
+
+The proof uses the complete graph on the complement of a marked finite set to identify the corresponding Artin group with the integer lamps there. It deduces the required marked subgroup statement from the ordered action and graph-wreath criterion. For a tuple of arrows, the endpoint values and translation coordinates give a homomorphism on its stabilizer. The kernel is the marked group. Each image element has a central lift supported on the marked endpoints together with its translation. Splitting off cyclic images one coordinate at a time yields the finiteness claim, using the one-vertex graph for products with the integers. This part requires no additional extension-closure assumption.
+
+The restriction to an acting subgroup K is handled by an explicit isomorphism between the Artin product for the restricted action and the preimage of K. Applying this to the lattice subgroups gives the conditional finiteness threshold. Finally, for an epimorphism $\chi:G\to\mathbb Z$, the subgroup $\chi^{-1}((n+2)\mathbb Z)$ has index $n+2$. Dividing the restricted character by $n+2$ preserves the kernel up to isomorphism.
+
+The group is based on a linear order with a fixed cut. The manuscript also uses a circle construction and a further extension to control all real characters. The formal translation subspace does not exhaust the character space of this model. There is no proof here of the manuscript’s specified first Betti number, full sphere formula or measure statement. Even on the translation subspace the all-degree positive homological inclusion has not been established. The character path suffices for the conditional nonopenness conclusion, since a continuous preimage of an open set would be open.
+
+## Guide to all compared declarations
+
+All names below have prefix `Schesler.`. Read `Challenge.lean` for the exact statements and `Solution.lean` for their proofs.
+
+| Declaration | Meaning |
+| --- | --- |
+| `gauge_criterion` | Solvability of the finite incidence equations with injective tail and head maps is equivalent to balanced sums vanishing. |
+| `stabilizer_projection` | A translation can be compensated by a gauge exactly when every balanced colour sum annihilates it. |
+| `orbit_threshold` | For infinite X and the tuple transport hypothesis, the finite coding condition for labelled patterns is equivalent to the short-vector criterion for D. |
+| `primitive_threshold` | For the perpendicular lattice of a primitive v the pattern threshold is its one-norm. |
+| `concrete_all_levels` | All order automorphisms of the rationals realize the pattern threshold $m\le n$ for $(n,1)$. |
+| `visible_iff`, `visible_forever` | For infinite X, a nonzero real covector passes the pattern stabilizer test through m exactly off the short integral lines, and in every degree exactly off all nonzero integral lines. |
+| `graph_threshold` | The equivalent orbit criterion holds for the actual graph action in every positive dimension. |
+| `epimorphism_and_orbits` | For an infinite ordered action with finite tuple orbits, the characters $(n,1)$ are onto and the restricted clique-orbit test holds exactly for $m\le n$. |
+| `rational_action` | A single group of order automorphisms of the rationals realizes this whole spectrum of orbit tests. |
+| `stabilizer_rays` | For any order action on infinite X and $d>0$, the actual pointwise stabilizer test excludes exactly the specified primitive rays. |
+| `chart_formula`, `chart_strict`, `chart_limit` | The formula for $C_m$, strict decrease and the dense irrational intersection with empty interior and failure of openness hold for the stabilizer test. |
+| `finite_cover` | The index and kernel calculation works for any epimorphism onto the integers. |
+| `proper_of_single` | The single-group conclusion implies the distinct proper finite-index conclusion. |
+| `kernel_threshold`, `ambient_all` | Assuming marked subgroup finiteness, finite tuple orbits, infinite X, $d>0$ and `ArtinCriterion`, the kernel of a primitive character has the stated type threshold and the ambient group satisfies `AllF`. |
+| `reduction`, `proper_reduction` | `OrderedSeed` and `ArtinCriterion` imply the single-group and proper-subgroup conclusions respectively. These are intermediate premises derived below. |
+| `marked_all` | For an ordered action with finite tuple orbits and `AllF` finite point stabilizers, `ArtinCriterion` gives `AllF` for the marked lamp group. |
+| `restricted_criterion` | `GraphWreathInput` applies to the preimage of any acting subgroup whose finite tuple stabilizers satisfy `AllF`. |
+| `artin_criterion` | Specializing the restriction to character kernels gives `ArtinCriterion` from `GraphWreathInput`. |
+| `lattice_threshold` | For infinite X, positive dimension, finite tuple orbits, `AllF` finite point stabilizers and `GraphWreathInput`, the preimage of the actors over any D has type $F_m$ exactly under the short-vector criterion. |
+| `schesler_reduction` | The abstract ordered seed and graph-wreath inputs imply both group-existence statements. |
+| `segment`, `interpolate`, `oligo`, `infinite_points` | Dyadic interval transport, finite pattern transport, finitely many tuple orbits and infinitely many points. |
+| `stabilizer_exists`, `pointwise_all`, `order_input` | The gap decomposition is unconditional. The finiteness deductions use Brown’s input. |
+| `concrete_orbits`, `concrete_reduction` | The explicit action realizes all orbit thresholds. The geometric kernel conclusions use the first two inputs. |
+| `sigma_precomp`, `sigma_scale` | Isomorphisms and positive scaling preserve geometric Sigma membership. |
+| `central_witnesses`, `real_lift_character`, `continuous_sigmaPath` | Central representatives, the nonzero character law and continuity of the slope path. |
+| `proper_in_ambient` | Under the stated finiteness hypotheses the finite-index witnesses lie in the specified ambient group. |
+| `sigma_nonvanishing`, `sigma_formula` | The conditional geometric equivalence and the excluded rays on translation characters. |
+| `sigma_chart`, `sigma_chart_limit` | Conditional membership on the line and its irrational limit. |
+| `three_properties`, `schesler_three` | The three geometric conclusions in one group, first abstractly and then in the dyadic model, under the indicated hypotheses. |
+| `orbit_classes`, `lattice_classes`, `kernel_classes`, `all_degrees` | Independent cohomology from ordered commuting tuples, specialized to lattices, primitive kernels and dyadic slopes. |
+| `not_fp_of_classes`, `kernel_not_fp`, `all_degrees_not_fp` | Dimension shifting and the resulting failures of finite resolutions. |
+| `graph_not_fp`, `positive_not_fp`, `typeFP_of_le`, `positive_not_fp_of_le` | Positive monoid obstructions and truncation to lower degrees. |
+| `hom_sigma_necessary`, `hom_sigma_stabilizers`, `dyadic_omission` | Homological exclusions on real rays and the dyadic path. |
+| `transport_classes`, `proper_obstructions` | Isomorphism transport and obstructions on proper subgroups of prescribed index. |
+| `raag_torsion_free`, `dyadic_torsion_free` | Torsion-freeness of graph groups and of the dyadic ambient groups. |
+| `two_generators`, `fg`, `ambient_fg`, `kernel_fg` | Two generators for the dyadic group, then finite generation of the ambient group and kernels above weight one. |
+| `fp_one_of_cayley`, `fp_one_of_fg`, `cayley_of_fp_one`, `fg_of_fp_one` | Characterizations of degree-one finiteness for monoids and groups. |
+| `sigma_one_graph`, `sigma_one_formula`, `dyadic_kernel_fg`, `dyadic_sigma_one` | Degree-one sufficiency and the exact finite-generation and homological character tests. |
+| `sharp_second_degree`, `fp_zero`, `first_two_drops`, `first_two_lengths` | The slope-one kernel, trivial augmentation cover, two strict homological drops and the first two exact homological lengths. |
+
+## Building and reviewing
+
+From the project root with the pinned Lean toolchain available, run
+
+```sh
+lake exe cache get
+lake build
+lake env lean Audit.lean
+```
+
+For a fresh checkout on a system supporting the required sandbox, run `lake comparator` with the supplied `comparator.json`. The 80 deliberate statement holes in `Challenge.lean` are the comparison targets. The Solution imports Mathlib directly and contains no holes or additional axioms. [VERIFICATION.md](VERIFICATION.md) records the local checks, including their environment limits.
+
+## Sources and credits
+
+- Yi Taifeng, *Strict descent of the BNSR invariants in every degree*, research draft, 21 December 2026, sections 1 and 3–6.
+- E. Schesler, [Some problems in geometric group theory](https://eduardschesler.de/Questions___homepage.pdf#page=3), Problem 3.2. See also [The Kourovka Notebook](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt-2.pdf#page=203), issue 21, Problem 21.119.
+- P. H. Kropholler and A. Martino, [Graph-wreath products and finiteness conditions](https://arxiv.org/abs/1407.0302), Theorems A and B, Theorem 2.4 and Lemma 2.5. The discussion before Corollary 6.4 describes the dyadic action. For the intended Thompson group input see also [Brown](https://pi.math.cornell.edu/~kbrown/scan/1987.0044.0045.pdf) and [Cannon, Floyd and Parry](https://www.imo.universite-paris-saclay.fr/~emmanuel.breuillard/Cannon.pdf).
+- J. Meier, H. Meinert and L. VanWyk, [Higher generation subgroup sets and the Σ-invariants of graph groups](https://ems.press/journals/cmh/articles/217). See also S. Witzel and M. C. B. Zaremsky, [The Σ-invariants of Thompson’s group F via Morse theory](https://arxiv.org/abs/1501.06682). These give context for the geometric hypotheses. They are not Lean dependencies.
+- The proof of `extendSeed` modifies the back-and-forth argument in [Mathlib](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Order/CountableDenseLinearOrder.lean), copyright 2020 David Wärn, Apache-2.0. It starts with a prescribed finite partial isomorphism.
+- The definition of `TypeF` adapts the CW formulation in [OpenAI’s UniversalFInfinity challenge](https://github.com/openai/math/blob/main/lean/ComparatorChallenges/UniversalFInfinity.lean) to finite degrees. No theorem from that development is imported.
 
 ## AI disclosure
 
 GPT-6.3 Astra had access to Wolfram Alpha and Visual Studio Code and provided substantial assistance with developing the proof, writing the manuscript and preparing the Lean formalization. The author takes full responsibility for the contents of this work.
+
+## Authorship and licence
+
+Yi Taifeng is the author and responsible maintainer. No independent human review is claimed. The repository is released under the [Apache License 2.0](LICENSE).

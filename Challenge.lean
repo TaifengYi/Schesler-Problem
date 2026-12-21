@@ -926,5 +926,59 @@ end
 theorem dyadic_torsion_free (d : ℕ) (g : Ambient DyadicAction.action d) (m : ℕ)
     (hm : 0 < m) (h : g ^ m = 1) : g = 1 := by sorry
 
+namespace DyadicAction
+theorem two_generators : ∃ a b : F, Subgroup.closure ({a,b} : Set F) = ⊤ := by sorry
+theorem fg : Group.FG F := by sorry
+end DyadicAction
+theorem ambient_fg [Group.FG U] (A : OrderAction U X) (hd : 0 < d)
+    (hp : Oligo (Set.range A.go)) : Group.FG (Ambient A d) := by sorry
+theorem kernel_fg [Group.FG U] (A : OrderAction U X) (hd : 0 < d)
+    (hp : Oligo (Set.range A.go)) {v : Vec d} (hv : Primitive v) (hw : 1 < weight v) :
+    Group.FG (character A v).ker := by sorry
+
+namespace Resolution
+theorem fp_one_of_cayley (J : Type) [Monoid J] (R : Type) [CommRing R]
+    (S : Set J) (hs : S.Finite)
+    (hc : ∀ P : J → Prop, P 1 → (∀ g s, s ∈ S → (P g ↔ P (g*s))) → ∀ g, P g) :
+    TypeFP J R 1 := by sorry
+theorem fp_one_of_fg (J : Type) [Group J] [Group.FG J] (R : Type) [CommRing R] :
+    TypeFP J R 1 := by sorry
+theorem cayley_of_fp_one (J : Type) [Monoid J] (R : Type) [CommRing R] [Nontrivial R]
+    (h : TypeFP J R 1) : ∃ S : Set J, S.Finite ∧
+      ∀ P : J → Prop, P 1 → (∀ g s, s ∈ S → (P g ↔ P (g*s))) → ∀ g, P g := by sorry
+theorem fg_of_fp_one (J : Type) [Group J] (R : Type) [CommRing R] [Nontrivial R]
+    (h : TypeFP J R 1) : Group.FG J := by sorry
+theorem sigma_one_graph [Group.FG H] (L : GraphAction H V) (χ : H → ℝ)
+    (hc : RealCharacter H χ) (ho : OrbitTest L ⊤ 1)
+    (hs : ∀ v : V, ∃ g : H, L.act g v = v ∧ χ g ≠ 0)
+    (hz : ∃ z : H, 0 < χ z ∧ ∀ g : H, Commute z g)
+    (R : Type) [CommRing R] :
+    HomSigma (ProductGroup L) R (fun g => χ g.right) 1 := by sorry
+theorem sigma_one_formula [Infinite X] [Group.FG U] (A : OrderAction U X)
+    (hp : Oligo (Set.range A.go)) (hd : 0 < d) (R : Type) [CommRing R] [Nontrivial R]
+    (w : Fin d → ℝ) (hw : w ≠ 0) :
+    HomSigma (Ambient A d) R (realLift A w) 1 ↔
+      ∀ v : Vec d, Primitive v → weight v ≤ 1 → ¬ OnRay w v := by sorry
+theorem dyadic_kernel_fg (hd : 0 < d) {v : Vec d} (hv : Primitive v) :
+    Group.FG (character DyadicAction.action v).ker ↔ 1 < weight v := by sorry
+theorem dyadic_sigma_one (hd : 0 < d) (R : Type) [CommRing R] [Nontrivial R]
+    (w : Fin d → ℝ) (hw : w ≠ 0) :
+    HomSigma (Ambient DyadicAction.action d) R (realLift DyadicAction.action w) 1 ↔
+      ∀ v : Vec d, Primitive v → weight v ≤ 1 → ¬ OnRay w v := by sorry
+theorem sharp_second_degree (R : Type) [CommRing R] [Nontrivial R] :
+    Group.FG (character DyadicAction.action (slope 1)).ker ∧
+    TypeFP (character DyadicAction.action (slope 1)).ker R 1 ∧
+    ¬ TypeFP (character DyadicAction.action (slope 1)).ker R 2 ∧
+    HomSigma (Ambient DyadicAction.action 2) R (sigmaPath DyadicAction.action 1) 1 ∧
+    ¬ HomSigma (Ambient DyadicAction.action 2) R (sigmaPath DyadicAction.action 1) 2 := by sorry
+theorem fp_zero (J : Type) [Monoid J] (R : Type) [CommRing R] : TypeFP J R 0 := by sorry
+theorem first_two_drops (R : Type) [CommRing R] [Nontrivial R] (n : ℕ) (hn : n ≤ 1) :
+    {χ | HomSigma (Ambient DyadicAction.action 2) R χ (n+1)} ⊂
+      {χ | HomSigma (Ambient DyadicAction.action 2) R χ n} := by sorry
+theorem first_two_lengths (R : Type) [CommRing R] [Nontrivial R] (n : ℕ) (hn : n ≤ 1) :
+    TypeFP (character DyadicAction.action (slope n)).ker R n ∧
+      ¬ TypeFP (character DyadicAction.action (slope n)).ker R (n+1) := by sorry
+end Resolution
+
 end
 end Schesler

@@ -4639,5 +4639,1377 @@ theorem dyadic_torsion_free (d : ℕ) (g : Ambient DyadicAction.action d) (m : �
   ambient_torsion_free DyadicAction.action d g m hm
     (fun b => DyadicAction.F_torsion_free b m hm) h
 
+namespace DyadicAction
+
+/-- An aligned dyadic interval, represented by its rational endpoints. -/
+def Aligned (a b : ℚ) : Prop :=
+  ∃ (k m : ℕ), a = (k : ℚ) / 2^m ∧ b = ((k : ℚ)+1) / 2^m
+
+def Span (g : F) (a b c d : ℚ) : Prop :=
+  ∀ (x : D) (t : ℚ), 0 ≤ t → t ≤ 1 → (x : ℚ) = a + (b-a)*t →
+    (g.val x : ℚ) = c + (d-c)*t
+
+def Rot (f : F) : Prop :=
+  Span f 0 (1/4) 0 (1/2) ∧ Span f (1/4) (1/2) (1/2) (3/4) ∧ Span f (1/2) 1 (3/4) 1
+
+def rotQ (x : ℚ) := if x ≤ 1/4 then 2*x else if x ≤ 1/2 then x+1/4 else (x+1)/2
+
+/-- The basic tree rotation. It replaces the three leaves 00, 01, 1 by
+0, 10, 11, preserving the coordinate inside each corresponding interval. -/
+theorem rotation : ∃ f : F, Rot f := by
+  let q := powTwo (-2)
+  let h := powTwo (-1)
+  have eq : (q : ℚ) = 1/4 := by
+    change (2:ℚ)^(-2:ℤ) = 1/4
+    norm_num
+  have eh : (h : ℚ) = 1/2 := by
+    change (2:ℚ)^(-1:ℤ) = 1/2
+    norm_num
+  have hq0 : (0:D) ≤ q := show (0:ℚ) ≤ (q:ℚ) by linarith
+  have hqh : q ≤ h := show (q:ℚ) ≤ (h:ℚ) by linarith
+  have hh1 : h ≤ (1:D) := show (h:ℚ) ≤ 1 by linarith
+  obtain ⟨a,ha,ea⟩ := affine 0 0 1
+  obtain ⟨b,hb,eb⟩ := affine 0 q 0
+  obtain ⟨c,hc,ec⟩ := affine 1 1 (-1)
+  have fa (x : D) : (a x : ℚ) = 2 * (x:ℚ) := by
+    rw [ea]
+    change (0:ℚ) + 2^(1:ℤ) * ((x:ℚ) - 0) = _
+    norm_num
+  have fb (x : D) : (b x : ℚ) = (x:ℚ) + 1/4 := by
+    rw [eb]
+    change (q:ℚ) + 2^(0:ℤ) * ((x:ℚ) - 0) = _
+    rw [eq,zpow_zero]
+    ring
+  have fc (x : D) : (c x : ℚ) = ((x:ℚ) + 1)/2 := by
+    rw [ec]
+    change (1:ℚ) + 2^(-1:ℤ) * ((x:ℚ) - 1) = _
+    rw [zpow_neg,zpow_one]
+    ring
+  obtain ⟨u,hu,ul,ur⟩ := stitch pl_one ha 0 (by
+    change (0:D) = a 0
+    apply Subtype.ext
+    rw [fa]
+    change (0:ℚ) = 2 * 0
+    norm_num)
+  obtain ⟨v,hv,vl,vr⟩ := stitch hu hb q (by
+    rw [ur _ hq0]
+    apply Subtype.ext
+    rw [fa,fb]
+    linarith)
+  obtain ⟨w,hw,wl,wr⟩ := stitch hv hc h (by
+    rw [vr _ hqh]
+    apply Subtype.ext
+    rw [fb,fc]
+    linarith)
+  obtain ⟨f,hf,fl,fr⟩ := stitch hw pl_one 1 (by
+    rw [wr _ hh1]
+    change c 1 = 1
+    apply Subtype.ext
+    rw [fc]
+    change ((1:ℚ)+1)/2 = 1
+    norm_num)
+  have supp : Supported f 0 1 := by
+    intro x hx
+    rcases hx with hx|hx
+    · have xq := hx.trans hq0
+      have xh := xq.trans hqh
+      rw [fl x (xh.trans hh1), wl x xh, vl x xq]
+      exact ul _ hx
+    · exact fr _ hx
+  refine ⟨⟨f,hf,supp⟩,?_,?_,?_⟩
+  · intro x t ht ht' hx
+    have h0 : (0:D) ≤ x := show (0:ℚ) ≤ (x:ℚ) by linarith
+    have hq : x ≤ q := show (x:ℚ) ≤ (q:ℚ) by linarith
+    have hh := hq.trans hqh
+    change (f x : ℚ) = _
+    rw [fl x (hh.trans hh1),wl x hh,vl x hq,ur x h0,fa]
+    linarith
+  · intro x t ht ht' hx
+    have hq : q ≤ x := show (q:ℚ) ≤ (x:ℚ) by linarith
+    have hh : x ≤ h := show (x:ℚ) ≤ (h:ℚ) by linarith
+    change (f x : ℚ) = _
+    rw [fl x (hh.trans hh1),wl x hh,vr x hq,fb]
+    linarith
+  · intro x t ht ht' hx
+    have hh : h ≤ x := show (h:ℚ) ≤ (x:ℚ) by linarith
+    have h1 : x ≤ (1:D) := show (x:ℚ) ≤ 1 by linarith
+    change (f x : ℚ) = _
+    rw [fl x h1,wr x hh,fc]
+    linarith
+
+def rightAffine : D ≃o D where
+  toFun x := (1 + x) * powTwo (-1)
+  invFun x := x + x - 1
+  left_inv x := by
+    apply Subtype.ext
+    change (1 + (x:ℚ)) * (2:ℚ)^(-1:ℤ) + (1 + (x:ℚ)) * (2:ℚ)^(-1:ℤ) - 1 = (x:ℚ)
+    norm_num
+    ring
+  right_inv x := by
+    apply Subtype.ext
+    change (1 + ((x:ℚ) + (x:ℚ) - 1)) * (2:ℚ)^(-1:ℤ) = (x:ℚ)
+    norm_num
+    ring
+  map_rel_iff' := by
+    intro x y
+    change (1 + (x:ℚ)) * (2:ℚ)^(-1:ℤ) ≤ (1 + (y:ℚ)) * (2:ℚ)^(-1:ℤ) ↔ (x:ℚ) ≤ (y:ℚ)
+    norm_num
+
+theorem rightAffine_apply (x : D) :
+    (rightAffine x : ℚ) = (1 + (x:ℚ)) / 2 := by
+  change (1 + (x:ℚ)) * (2:ℚ)^(-1:ℤ) = _
+  rw [zpow_neg_one]
+  exact (div_eq_mul_inv _ _).symm
+
+theorem rightAffine_symm (x : D) :
+    (rightAffine.symm x : ℚ) = 2 * (x:ℚ) - 1 := by
+  change (x:ℚ) + (x:ℚ) - 1 = _
+  rw [two_mul]
+
+theorem pl_rightAffine : PL rightAffine := by
+  refine ⟨∅,fun x y _ _ => ⟨-1,fun z _ _ => ?_⟩⟩
+  rw [rightAffine_apply,rightAffine_apply,zpow_neg_one]
+  ring
+
+theorem right_support (g : F) (x : D) (hx : (x:ℚ) ≤ 1/2 ∨ 1 ≤ (x:ℚ)) :
+    rightAffine (g.val (rightAffine.symm x)) = x := by
+  have h : rightAffine.symm x ≤ 0 ∨ 1 ≤ rightAffine.symm x := by
+    change (rightAffine.symm x : ℚ) ≤ 0 ∨ 1 ≤ (rightAffine.symm x : ℚ)
+    rw [rightAffine_symm]
+    rcases hx with h|h
+    · left; linarith
+    · right; linarith
+  rw [g.property.2 _ h, rightAffine.apply_symm_apply]
+
+/-- Rescale an element to the right half of the interval. -/
+def liftRight : F →* F where
+  toFun g := ⟨rightAffine * g.val * rightAffine⁻¹,
+    pl_mul (pl_mul pl_rightAffine g.property.1) (pl_inv pl_rightAffine), by
+      intro x hx
+      apply right_support
+      rcases hx with h|h
+      · left
+        have : (x:ℚ) ≤ 0 := h
+        linarith
+      · exact Or.inr h⟩
+  map_one' := Subtype.ext (show rightAffine * 1 * rightAffine⁻¹ = 1 from by simp)
+  map_mul' g h := by
+    apply Subtype.ext
+    change rightAffine * (g.val * h.val) * rightAffine⁻¹ =
+      (rightAffine * g.val * rightAffine⁻¹) * (rightAffine * h.val * rightAffine⁻¹)
+    simp only [mul_assoc,inv_mul_cancel_left]
+
+theorem lift_left (g : F) (x : D) (hx : (x:ℚ) ≤ 1/2) :
+    (liftRight g).val x = x := right_support g x (Or.inl hx)
+
+theorem lift_span {g : F} {a b c d : ℚ} (hs : Span g a b c d) :
+    Span (liftRight g) ((1+a)/2) ((1+b)/2) ((1+c)/2) ((1+d)/2) := by
+  intro x t ht ht' hx
+  change (rightAffine (g.val (rightAffine.symm x)) : ℚ) = _
+  rw [rightAffine_apply,hs _ t ht ht' (by rw [rightAffine_symm,hx]; ring)]
+  ring
+
+def RotSub (f : F) : Subgroup F := Subgroup.closure ({f, liftRight f} : Set F)
+
+private theorem rot_tail {f : F} (hf : Rot f) (x : D)
+    (hx : rightAffine 0 ≤ x) (hx' : x ≤ 1) : f.val x = rightAffine x := by
+  have hl : (rightAffine 0 : ℚ) ≤ (x:ℚ) := hx
+  rw [rightAffine_apply] at hl
+  change (1+(0:ℚ))/2 ≤ (x:ℚ) at hl
+  have hu : (x:ℚ) ≤ 1 := hx'
+  apply Subtype.ext
+  rw [rightAffine_apply,hf.2.2 x (2*(x:ℚ)-1) (by linarith) (by linarith) (by ring)]
+  ring
+
+/-- On the right half the rotation is exactly the affine rescaling. Hence
+conjugating a rescaled map by it carries out a second rescaling. -/
+theorem lift_twice {f : F} (hf : Rot f) (g : F) :
+    liftRight (liftRight g) = f * liftRight g * f⁻¹ := by
+  have hb : rightAffine 0 ≤ (1:D) := by
+    change (rightAffine 0 : ℚ) ≤ 1
+    rw [rightAffine_apply]
+    change (1+(0:ℚ))/2 ≤ 1
+    norm_num
+  have hl (x : D) (hx : x ≤ rightAffine 0) : (liftRight g).val x = x := by
+    apply lift_left
+    have hh : (x:ℚ) ≤ (rightAffine 0 : ℚ) := hx
+    rw [rightAffine_apply] at hh
+    change (x:ℚ) ≤ (1+(0:ℚ))/2 at hh
+    simpa using hh
+  apply eq_mul_inv_iff_mul_eq.mpr
+  apply Subtype.ext
+  apply OrderIso.ext
+  funext x
+  change rightAffine ((liftRight g).val (rightAffine.symm (f.val x))) =
+    f.val ((liftRight g).val x)
+  rcases le_total x (rightAffine 0) with h|h
+  · have hh : rightAffine.symm (f.val x) ≤ rightAffine 0 := by
+      apply rightAffine.le_iff_le.mp
+      rw [rightAffine.apply_symm_apply, ← rot_tail hf _ le_rfl hb]
+      exact f.val.monotone h
+    rw [hl _ hh, rightAffine.apply_symm_apply, hl x h]
+  rcases le_total x 1 with ht|ht
+  · have hm : rightAffine 0 ≤ (liftRight g).val x := by
+      exact (hl _ le_rfl).symm.le.trans ((liftRight g).val.monotone h)
+    have hm' : (liftRight g).val x ≤ 1 :=
+      ((liftRight g).val.monotone ht).trans (fixes_one _).le
+    rw [rot_tail hf x h ht, rightAffine.symm_apply_apply,rot_tail hf _ hm hm']
+  · change (liftRight (liftRight g)).val (f.val x) = _
+    rw [f.property.2 x (Or.inr ht), (liftRight g).property.2 x (Or.inr ht),
+      f.property.2 x (Or.inr ht), (liftRight (liftRight g)).property.2 x (Or.inr ht)]
+
+/-- The subgroup generated by the two rotations is closed under rescaling
+to the right half. -/
+theorem lift_mem {f g : F} (hf : Rot f) (hg : g ∈ RotSub f) : liftRight g ∈ RotSub f := by
+  have h : RotSub f ≤ (RotSub f).comap liftRight := by
+    apply (Subgroup.closure_le _).mpr
+    have hu : f ∈ RotSub f := Subgroup.subset_closure (by simp)
+    have hv : liftRight f ∈ RotSub f := Subgroup.subset_closure (by simp)
+    intro x hx
+    change liftRight x ∈ RotSub f
+    rcases hx with hx|hx
+    · rw [show x = f from hx]
+      exact hv
+    · have he : x = liftRight f := hx
+      rw [he, lift_twice hf]
+      exact (RotSub f).mul_mem ((RotSub f).mul_mem hu hv) ((RotSub f).inv_mem hu)
+  exact h hg
+
+private theorem aligned_le {a b : ℚ} (h : Aligned a b) : a ≤ b := by
+  obtain ⟨k, m, rfl, rfl⟩ := h
+  exact div_le_div_of_nonneg_right (by linarith) (by positivity)
+
+theorem right_aligned {a b : ℚ} (ha : 1/2 ≤ a) (hb : b ≤ 1) (h : Aligned a b) :
+    Aligned (2*a-1) (2*b-1) := by
+  obtain ⟨k, m, rfl, rfl⟩ := h
+  cases m with
+  | zero =>
+    rw [pow_zero, div_one] at ha hb
+    linarith
+  | succ m =>
+    have hk : 2^m ≤ k := by
+      rw [le_div_iff₀ (by positivity), pow_succ] at ha
+      have hx : (2 : ℚ)^m ≤ k := by linarith
+      exact_mod_cast hx
+    refine ⟨k-2^m, m, ?_, ?_⟩ <;>
+      rw [Nat.cast_sub hk, Nat.cast_pow, Nat.cast_ofNat, pow_succ] <;>
+      field_simp
+    ring
+
+private theorem rotQ_right {x : ℚ} (hx : 1/2 ≤ x) : rotQ x = (x+1)/2 := by
+  rw [rotQ, ite_eq_right (by linarith : ¬ x ≤ 1/4)]
+  split <;> linarith
+
+private theorem rotQ_middle {x : ℚ} (hx : 1/4 ≤ x) (hy : x ≤ 1/2) :
+    rotQ x = x + 1/4 := by
+  rw [rotQ, ite_eq_left hy]
+  split <;> linarith
+
+private theorem rotQ_left {x : ℚ} (hx : x ≤ 1/4) : rotQ x = 2*x :=
+  ite_eq_left hx
+
+private theorem aligned_fine {a b : ℚ} (h : Aligned a b)
+    (hs : a = 0 → b ≤ 1/4) (ha : a < 1/2) :
+    ∃ k m : ℕ, a = (k : ℚ) / 2^(m+2) ∧ b = ((k : ℚ)+1) / 2^(m+2) := by
+  obtain ⟨k, m, rfl, rfl⟩ := h
+  match m with
+  | 0 =>
+    have hk : (k : ℚ) < 1 := by norm_num at ha; linarith
+    have hk' : k < 1 := by exact_mod_cast hk
+    have h0 : k = 0 := by omega
+    subst k
+    norm_num at hs
+  | 1 =>
+    have hk : (k : ℚ) < 1 := by norm_num at ha; linarith
+    have hk' : k < 1 := by exact_mod_cast hk
+    have h0 : k = 0 := by omega
+    subst k
+    norm_num at hs
+  | m+2 => exact ⟨k, m, rfl, rfl⟩
+
+theorem rot_aligned {a b : ℚ} (ha : 0 ≤ a) (hb : b ≤ 1) (h : Aligned a b)
+    (hs : a = 0 → b ≤ 1/4) :
+    Aligned (rotQ a) (rotQ b) ∧
+    ∀ t : ℚ, 0 ≤ t → t ≤ 1 →
+      rotQ (a + (b-a)*t) = rotQ a + (rotQ b - rotQ a)*t := by
+  have hab := aligned_le h
+  have ht (t : ℚ) (h₀ : 0 ≤ t) (h₁ : t ≤ 1) :
+      a ≤ a + (b-a)*t ∧ a + (b-a)*t ≤ b := by
+    constructor
+    · linarith [mul_nonneg (sub_nonneg.mpr hab) h₀]
+    · linarith [mul_nonneg (sub_nonneg.mpr hab) (sub_nonneg.mpr h₁)]
+  by_cases hr : 1/2 ≤ a
+  · rw [rotQ_right hr, rotQ_right (hr.trans hab)]
+    constructor
+    · obtain ⟨k, m, rfl, rfl⟩ := h
+      refine ⟨k+2^m, m+1, ?_, ?_⟩ <;>
+        rw [Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat, pow_succ] <;>
+        field_simp
+      ring
+    · intro t h₀ h₁
+      rw [rotQ_right (hr.trans (ht t h₀ h₁).1)]
+      ring
+  obtain ⟨k, m, ha', hb'⟩ := aligned_fine h hs (lt_of_not_ge hr)
+  by_cases hk : k < 2^m
+  · have hq : (k : ℚ)+1 ≤ 2^m := by exact_mod_cast Nat.succ_le_of_lt hk
+    have hl : b ≤ 1/4 := by
+      rw [hb', div_le_iff₀ (by positivity), pow_add]
+      linarith
+    rw [rotQ_left (hab.trans hl), rotQ_left hl]
+    constructor
+    · refine ⟨k, m+1, ?_, ?_⟩
+      · rw [ha', pow_succ]
+        field_simp
+      · rw [hb', pow_succ]
+        field_simp
+    · intro t h₀ h₁
+      rw [rotQ_left ((ht t h₀ h₁).2.trans hl)]
+      ring
+  have hka : (2 : ℚ)^m ≤ k := by exact_mod_cast le_of_not_gt hk
+  have hkb : k < 2*2^m := by
+    have hx : (k : ℚ) < 2*2^m := by
+      rw [not_le, ha', div_lt_iff₀ (by positivity), pow_add] at hr
+      linarith
+    exact_mod_cast hx
+  have hkb' : (k : ℚ)+1 ≤ 2*2^m := by exact_mod_cast Nat.succ_le_of_lt hkb
+  have hl : 1/4 ≤ a := by
+    rw [ha', le_div_iff₀ (by positivity), pow_add]
+    linarith
+  have hu : b ≤ 1/2 := by
+    rw [hb', div_le_iff₀ (by positivity), pow_add]
+    linarith
+  rw [rotQ_middle hl (hab.trans hu), rotQ_middle (hl.trans hab) hu]
+  constructor
+  · refine ⟨k+2^m, m+2, ?_, ?_⟩
+    · rw [ha', Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat, pow_add]
+      field_simp
+      ring
+    · rw [hb', Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat, pow_add]
+      field_simp
+      ring
+  · intro t h₀ h₁
+    obtain ⟨h₁', h₂'⟩ := ht t h₀ h₁
+    rw [rotQ_middle (hl.trans h₁') (h₂'.trans hu)]
+    ring
+
+/-- Every dyadic rational becomes integral after multiplication by a sufficiently
+large power of two. -/
+theorem clear_denominator (x : D) : ∃ n : ℕ, ∃ z : ℤ, (x:ℚ) * 2^n = z := by
+  obtain ⟨q,hq⟩ := x
+  change ∃ n : ℕ, ∃ z : ℤ, q * 2^n = z
+  induction hq using Subring.closure_induction with
+  | mem q hq =>
+    rw [Set.mem_singleton_iff] at hq
+    exact ⟨1,1,by rw [hq]; norm_num⟩
+  | zero => exact ⟨0,0,by simp⟩
+  | one => exact ⟨0,1,by simp⟩
+  | add a b _ _ ha hb =>
+    obtain ⟨n,k,hk⟩ := ha
+    obtain ⟨m,l,hl⟩ := hb
+    refine ⟨n+m,k*2^m + l*2^n,?_⟩
+    push_cast
+    rw [pow_add,←hk,←hl]
+    ring
+  | neg a _ ha =>
+    obtain ⟨n,k,hk⟩ := ha
+    exact ⟨n,-k,by rw [neg_mul,hk,Int.cast_neg]⟩
+  | mul a b _ _ ha hb =>
+    obtain ⟨n,k,hk⟩ := ha
+    obtain ⟨m,l,hl⟩ := hb
+    refine ⟨n+m,k*l,?_⟩
+    rw [pow_add,Int.cast_mul,←hk,←hl]
+    ring
+
+private def depthOf (x : D) : ℕ := (clear_denominator x).choose
+
+private theorem cleared_at (x : D) {N : ℕ} (hx : depthOf x ≤ N) :
+    ∃ z : ℤ, (x:ℚ) * 2^N = z := by
+  obtain ⟨a,ha⟩ : ∃ z : ℤ, (x:ℚ) * 2^(depthOf x) = z := (clear_denominator x).choose_spec
+  obtain ⟨m,rfl⟩ := Nat.exists_eq_add_of_le hx
+  refine ⟨a*2^m,by push_cast; rw [pow_add,← mul_assoc,ha]⟩
+
+private def Piece (g : F) (a b : D) (k : ℤ) : Prop :=
+  ∀ z : D, a ≤ z → z ≤ b →
+    (g.val z:ℚ) - (g.val a:ℚ) = (2:ℚ)^k * ((z:ℚ) - (a:ℚ))
+
+private def pieceSlope (g : F) (a b : D) : ℤ := by
+  classical
+  exact if h : ∃ k, Piece g a b k then h.choose else 0
+
+private theorem piece_spec (g : F) (a b : D) (h : ∃ k, Piece g a b k) :
+    Piece g a b (pieceSlope g a b) := by
+  classical
+  unfold pieceSlope
+  rw [dite_eq_left h]
+  exact h.choose_spec
+
+private def meshNode (N i : ℕ) : D := (i:D) * powTwo (-(N:ℤ))
+
+private theorem mesh_val (N i : ℕ) : (meshNode N i:ℚ) = (i:ℚ) / 2^N := by
+  change ((i:D):ℚ) * (2:ℚ)^(-(N:ℤ)) = _
+  rw [zpow_neg,zpow_natCast,div_eq_mul_inv (i:ℚ)]
+  simp
+
+private theorem mesh_mult (N i : ℕ) : (meshNode N i:ℚ)*2^N = i := by
+  rw [mesh_val,div_mul_cancel₀ _ (pow_ne_zero _ (by norm_num))]
+
+private theorem mesh_first (N : ℕ) : meshNode N 0 = 0 := by
+  apply Subtype.ext
+  rw [mesh_val]
+  simp
+
+private theorem mesh_last (N : ℕ) : meshNode N (2^N) = 1 := by
+  apply Subtype.ext
+  rw [mesh_val]
+  push_cast
+  rw [div_self (pow_ne_zero _ (by norm_num : (2:ℚ) ≠ 0))]
+
+private theorem mesh_increasing (N : ℕ) : StrictMono (meshNode N) := by
+  intro i j hij
+  change (meshNode N i:ℚ) < (meshNode N j:ℚ)
+  rw [mesh_val,mesh_val]
+  exact div_lt_div_of_pos_right (by exact_mod_cast hij) (pow_pos (by norm_num) _)
+
+private theorem mesh_avoids {N : ℕ} (i : ℕ) (t : D) (ht : depthOf t ≤ N) :
+    ¬ (meshNode N i < t ∧ t < meshNode N (i+1)) := by
+  obtain ⟨z,hz⟩ := cleared_at t ht
+  rintro ⟨hx,hy⟩
+  have hp : 0 < (2:ℚ)^N := pow_pos (by norm_num) _
+  have hl : (meshNode N i:ℚ) * 2^N < (t:ℚ)*2^N := mul_lt_mul_of_pos_right hx hp
+  have hr : (t:ℚ)*2^N < (meshNode N (i+1):ℚ) * 2^N := mul_lt_mul_of_pos_right hy hp
+  rw [mesh_mult,hz] at hl
+  rw [mesh_mult,hz] at hr
+  have hz1 : (i:ℤ) < z := by exact_mod_cast hl
+  have hz2 : z < (i:ℤ)+1 := by exact_mod_cast hr
+  omega
+
+/-- A grid interval with no marked point inside is contained in some
+closed gap of the finite set of marked points. -/
+private theorem enclosing_gap (s : Finset D) (h0 : (0:D) ∈ s) (h1 : (1:D) ∈ s)
+    {x y : D} (hx : 0 ≤ x) (hy : y ≤ 1)
+    (hfree : ∀ t ∈ s, ¬ (x < t ∧ t < y)) :
+    ∃ a ∈ s, ∃ b ∈ s, a ≤ x ∧ y ≤ b ∧ ∀ t ∈ s, ¬ (a < t ∧ t < b) := by
+  let u := s.filter (· ≤ x)
+  let v := s.filter (y ≤ ·)
+  have hu : u.Nonempty := ⟨0,mem_filter.mpr ⟨h0,hx⟩⟩
+  have hv : v.Nonempty := ⟨1,mem_filter.mpr ⟨h1,hy⟩⟩
+  have ha := mem_filter.mp (u.max'_mem hu)
+  have hb := mem_filter.mp (v.min'_mem hv)
+  refine ⟨_,ha.1,_,hb.1,ha.2,hb.2,fun t ht h => hfree t ht ⟨?_,?_⟩⟩
+  · exact lt_of_not_ge fun hlo => h.1.not_ge (u.le_max' t (mem_filter.mpr ⟨ht,hlo⟩))
+  · exact lt_of_not_ge fun hhi => h.2.not_ge (v.min'_le t (mem_filter.mpr ⟨ht,hhi⟩))
+
+private theorem subspan {g : F} {a b x y : D} {k : ℤ} (h : Piece g a b k)
+    (ha : a ≤ x) (hxy : x ≤ y) (hb : y ≤ b) :
+    Span g (x:ℚ) (y:ℚ) (g.val x:ℚ) (g.val y:ℚ) := by
+  have hle : (x:ℚ) ≤ (y:ℚ) := hxy
+  intro z t ht0 ht1 he
+  have hxz : x ≤ z := by
+    change (x:ℚ) ≤ (z:ℚ)
+    rw [he]
+    exact le_add_of_nonneg_right (mul_nonneg (sub_nonneg.mpr hle) ht0)
+  have hzy : z ≤ y := by
+    change (z:ℚ) ≤ (y:ℚ)
+    rw [he]
+    linarith [mul_nonneg (sub_nonneg.mpr hle) (sub_nonneg.mpr ht1)]
+  have hz := h z (ha.trans hxz) (hzy.trans hb)
+  have hx := h x ha (hxy.trans hb)
+  have hy := h y (ha.trans hxy) hb
+  rw [he] at hz
+  linear_combination hz + (t-1) * hx - t * hy
+
+/-- The scaled endpoints differ by one. Their integrality follows by
+subtracting the value at the left endpoint of the larger affine piece. -/
+private theorem aligned_image {g : F} {a b : D} {k : ℤ} {N i : ℕ} (h : Piece g a b k)
+    (ha : a ≤ meshNode N i) (hb : meshNode N (i+1) ≤ b)
+    (hden : depthOf a ≤ N) (hbound : depthOf (g.val a) + k.toNat ≤ N) :
+    Aligned (g.val (meshNode N i):ℚ) (g.val (meshNode N (i+1)):ℚ) := by
+  let m := ((N:ℤ) - k).toNat
+  have hm : depthOf (g.val a) ≤ m := by dsimp [m]; omega
+  have he : k + (m:ℤ) = N := by dsimp [m]; omega
+  have hscale : (2:ℚ)^k * (2:ℚ)^m = (2:ℚ)^N := by
+    rw [← zpow_natCast,← zpow_add₀ (by norm_num : (2:ℚ) ≠ 0),he,zpow_natCast]
+  obtain ⟨r,hr⟩ := cleared_at a hden
+  obtain ⟨s,hs⟩ := cleared_at (g.val a) hm
+  have scaled (j : ℕ) (hja : a ≤ meshNode N j) (hjb : meshNode N j ≤ b) :
+      (g.val (meshNode N j):ℚ)*2^m = (s:ℚ) + j - r := by
+    have hf := congrArg (· * (2:ℚ)^m) (h _ hja hjb)
+    rw [sub_mul,hs,mul_right_comm ((2:ℚ)^k),hscale,mul_sub,mul_comm ((2:ℚ)^N),
+      mul_comm ((2:ℚ)^N),mesh_mult,hr] at hf
+    linarith
+  have hxy := (mesh_increasing N (Nat.lt_succ_self i)).le
+  have hl := scaled i ha (hxy.trans hb)
+  have hu := scaled (i+1) (ha.trans hxy) hb
+  have hx : 0 ≤ meshNode N i := by
+    rw [←mesh_first N]
+    exact (mesh_increasing N).monotone (Nat.zero_le _)
+  have hy : 0 ≤ (g.val (meshNode N i):ℚ) :=
+    show (0:D) ≤ _ from (fixes_zero g).ge.trans (g.val.monotone hx)
+  have hp : (0:ℚ) < 2^m := pow_pos (by norm_num) _
+  have hn : 0 ≤ s + (i:ℤ) - r := by
+    have hpos := mul_nonneg hy hp.le
+    rw [hl] at hpos
+    exact_mod_cast hpos
+  let l := (s + (i:ℤ) - r).toNat
+  have hcast : (l:ℚ) = (s:ℚ) + i - r := by
+    have hl' : (l:ℤ) = s + (i:ℤ) - r := Int.toNat_of_nonneg hn
+    exact_mod_cast hl'
+  refine ⟨l,m,(eq_div_iff hp.ne').mpr (hl.trans hcast.symm),(eq_div_iff hp.ne').mpr ?_⟩
+  rw [hcast,hu,Nat.cast_add,Nat.cast_one]
+  ring
+
+/-- Every element of Thompson's group admits a uniform domain subdivision
+whose image intervals are aligned dyadic intervals. -/
+theorem aligned_partition (g : F) :
+    ∃ (N : ℕ) (y : ℕ → ℚ), y 0 = 0 ∧ y (2^N) = 1 ∧
+    ∀ i : ℕ, i < 2^N → Aligned (y i) (y (i+1)) ∧
+      Span g ((i : ℚ)/2^N) (((i : ℚ)+1)/2^N) (y i) (y (i+1)) := by
+  obtain ⟨s,hs⟩ := g.property.1
+  let t := insert (0:D) (insert 1 s)
+  have h0 : (0:D) ∈ t := mem_insert_self ..
+  have h1 : (1:D) ∈ t := mem_insert_of_mem (mem_insert_self ..)
+  let bound (a b : D) := depthOf (g.val a) + (pieceSlope g a b).toNat
+  let N := max (t.sup depthOf) (t.sup (fun a => t.sup (bound a)))
+  have hden (a : D) (ha : a ∈ t) : depthOf a ≤ N :=
+    (Finset.le_sup (f := depthOf) ha).trans (le_max_left ..)
+  have hbound (a b : D) (ha : a ∈ t) (hb : b ∈ t) : bound a b ≤ N :=
+    (Finset.le_sup (f := bound a) hb).trans
+      ((Finset.le_sup (f := fun c => t.sup (bound c)) ha).trans (le_max_right ..))
+  refine ⟨N, fun i => (g.val (meshNode N i):ℚ),?_,?_,?_⟩
+  · dsimp only
+    rw [mesh_first,fixes_zero]
+    rfl
+  · dsimp only
+    rw [mesh_last,fixes_one]
+    rfl
+  intro i hi
+  have hx : 0 ≤ meshNode N i := by
+    rw [←mesh_first N]
+    exact (mesh_increasing N).monotone (Nat.zero_le _)
+  have hy : meshNode N (i+1) ≤ 1 := by
+    rw [←mesh_last N]
+    exact (mesh_increasing N).monotone hi
+  have hxy := mesh_increasing N (Nat.lt_succ_self i)
+  obtain ⟨a,ha,b,hb,hax,hyb,hgap⟩ :=
+    enclosing_gap t h0 h1 hx hy (fun u hu => mesh_avoids i u (hden _ hu))
+  have hp := piece_spec g a b (hs a b (hax.trans_lt (hxy.trans_le hyb))
+    (fun u hu => hgap u (mem_insert_of_mem (mem_insert_of_mem hu))))
+  refine ⟨aligned_image hp hax hyb (hden _ ha) (hbound _ _ ha hb),?_⟩
+  have hspan := subspan hp hax hxy.le hyb
+  rw [mesh_val, mesh_val, Nat.cast_succ] at hspan
+  exact hspan
+
+private theorem rot_eval {f : F} (hf : Rot f) (x : D) (h0 : (0:ℚ) ≤ x) (h1 : (x:ℚ) ≤ 1) :
+    (f.val x : ℚ) = rotQ x := by
+  unfold rotQ
+  split
+  next h =>
+    rw [hf.1 x (4*x) (by linarith) (by linarith) (by ring)]
+    ring
+  next h =>
+    split
+    next h' =>
+      rw [hf.2.1 x (4*x-1) (by linarith) (by linarith) (by ring)]
+      ring
+    next h' =>
+      rw [hf.2.2 x (2*x-1) (by linarith) (by linarith) (by ring)]
+      ring
+
+private def Mesh (n : ℕ) (y : ℕ → ℚ) : Prop :=
+  y 0 = 0 ∧ y n = 1 ∧ ∀ i < n, Aligned (y i) (y (i+1))
+
+private theorem grows {a b : ℚ} (h : Aligned a b) : a < b := by
+  obtain ⟨k,m,rfl,rfl⟩ := h
+  exact (div_lt_div_iff_of_pos_right (by positivity : (0 : ℚ) < 2^m)).mpr (by linarith)
+
+private theorem mesh_mono {y : ℕ → ℚ} (h : Mesh n y) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ n) :
+    y i ≤ y j := by
+  induction hij with
+  | refl => exact le_rfl
+  | step e ih => exact (ih (by omega)).trans (grows (h.2.2 _ (by omega))).le
+
+private theorem span_comp {f g : F} {a b c d e k : ℚ}
+    (hg : Span g a b c d) (hf : Span f c d e k) : Span (f*g) a b e k :=
+  fun x t h ht hx => hf (g.val x) t h ht (hg x t h ht hx)
+
+private theorem normalize_first {f : F} (hf : Rot f) (n : ℕ) (y : ℕ → ℚ)
+    (h : Mesh (n+2) y) :
+    ∃ (u : F) (z : ℕ → ℚ), u ∈ RotSub f ∧ Mesh (n+2) z ∧ z 1 = 1/2 ∧
+      ∀ i < n+2, Span u (y i) (y (i+1)) (z i) (z (i+1)) := by
+  have hy : ∃ k : ℕ, y 1 = 1/(2:ℚ)^(k+1) := by
+    obtain ⟨k,m,he,he'⟩ := h.2.2 0 (by omega)
+    rw [h.1,eq_div_iff (by positivity),zero_mul] at he
+    rw [zero_add,← he,zero_add] at he'
+    cases m with
+    | zero =>
+      have h1 := grows (h.2.2 1 (by omega))
+      have h2 := mesh_mono h (i:=2) (j:=n+2) (by omega) le_rfl
+      rw [h.2.1] at h2
+      norm_num at he'
+      linarith
+    | succ m => exact ⟨m,he'⟩
+  obtain ⟨k,hk⟩ := hy
+  induction k generalizing y with
+  | zero =>
+    refine ⟨1,y,(RotSub f).one_mem,h,by simpa using hk,?_⟩
+    exact fun _ _ _ _ _ _ hx => hx
+  | succ k ih =>
+    let z := rotQ ∘ y
+    have small : y 1 ≤ 1/4 := by
+      rw [hk]
+      apply one_div_le_one_div_of_le (by norm_num)
+      have hh : (1:ℚ) ≤ 2^k := one_le_pow₀ (by norm_num)
+      rw [pow_succ, pow_succ]
+      linarith
+    have aux (i) (hi : i < n+2) : Aligned (z i) (z (i+1)) ∧
+        Span f (y i) (y (i+1)) (z i) (z (i+1)) := by
+      have h0 : 0 ≤ y i := h.1 ▸ mesh_mono h (Nat.zero_le i) hi.le
+      have h1 : y (i+1) ≤ 1 := h.2.1 ▸ mesh_mono h (j:=n+2) hi le_rfl
+      have hs : y i = 0 → y (i+1) ≤ 1/4 := by
+        intro he
+        by_cases hh : i = 0
+        · subst i; exact small
+        have h2 := mesh_mono h (i:=1) (j:=i) (by omega) hi.le
+        have h3 := grows (h.2.2 0 (by omega))
+        rw [h.1] at h3
+        linarith
+      obtain ⟨ha,hb⟩ := rot_aligned h0 h1 (h.2.2 _ hi) hs
+      refine ⟨ha,fun x t ht ht' hx => ?_⟩
+      have ht0 := grows (h.2.2 _ hi)
+      rw [rot_eval hf x (by nlinarith) (by nlinarith),hx]
+      exact hb t ht ht'
+    have hm : Mesh (n+2) z := by
+      refine ⟨?_,?_,fun i hi => (aux i hi).1⟩
+      · simp [z,h.1,rotQ]
+      · norm_num [z,h.2.1,rotQ]
+    have he : z 1 = 1 / 2 ^ (k+1) := by
+      change rotQ (y 1) = _
+      rw [rotQ,ite_eq_left small,hk,pow_succ _ (k+1)]
+      ring
+    obtain ⟨u,w,hu,hw,hw1,hs⟩ := ih z hm he
+    exact ⟨u*f,w,(RotSub f).mul_mem hu (Subgroup.subset_closure (by simp)),hw,hw1,
+      fun i hi => span_comp (aux i hi).2 (hs i hi)⟩
+
+/-- A canonical partition obtained by repeatedly bisecting the last interval. -/
+private def comb (n i : ℕ) : ℚ := if i < n then 1 - (1/2:ℚ)^i else 1
+
+private theorem comb_succ (n i : ℕ) : comb (n+1) (i+1) = (1+comb n i)/2 := by
+  unfold comb
+  split <;> split <;> first | omega | ring
+
+/-- The two rotations take every standard binary partition to the same
+right comb, acting affinely on each of the original intervals. -/
+private theorem normalize {f : F} (hf : Rot f) (n : ℕ) (y : ℕ → ℚ)
+    (h : Mesh (n+1) y) :
+    ∃ u ∈ RotSub f, ∀ i < n+1, Span u (y i) (y (i+1)) (comb (n+1) i) (comb (n+1) (i+1)) := by
+  induction n generalizing y with
+  | zero =>
+    refine ⟨1,(RotSub f).one_mem,?_⟩
+    intro i hi
+    obtain rfl : i = 0 := by omega
+    have h1 : y 1 = 1 := h.2.1
+    norm_num [comb,h.1,h1]
+    exact fun _ _ _ _ hx => hx
+  | succ n ih =>
+    obtain ⟨u,z,hu,hz,hz1,huz⟩ := normalize_first hf n y h
+    let w := fun i => 2*z (i+1)-1
+    have hw : Mesh (n+1) w := by
+      refine ⟨by norm_num [w,hz1],by norm_num [w,hz.2.1],?_⟩
+      intro i hi
+      apply right_aligned _ _ (hz.2.2 _ (by omega))
+      · rw [← hz1]
+        exact mesh_mono hz (by omega) (by omega)
+      · exact (mesh_mono hz (j:=n+2) (by omega) le_rfl).trans hz.2.1.le
+    obtain ⟨v,hv,hs⟩ := ih w hw
+    refine ⟨liftRight v * u,(RotSub f).mul_mem (lift_mem hf hv) hu,?_⟩
+    intro i hi
+    apply span_comp (huz i hi)
+    cases i with
+    | zero =>
+      have c0 : comb (n+2) 0 = 0 := by simp [comb]
+      have c1 : comb (n+2) 1 = 1/2 := by
+        rw [comb,ite_eq_left (by omega)]
+        norm_num
+      rw [hz.1,hz1,c0,c1]
+      intro x t ht ht' hx
+      rw [lift_left v x (by linarith)]
+      exact hx
+    | succ i =>
+      have he (j : ℕ) : (1+w j)/2 = z (j+1) := by unfold w; ring
+      rw [comb_succ,comb_succ,← he i,← he (i+1)]
+      exact lift_span (hs i (by omega))
+
+private theorem grid_witness {x : ℚ} (h0 : 0 ≤ x) (h1 : x ≤ 1) (N : ℕ) :
+    ∃ i : ℕ, i < 2^N ∧ ∃ t : ℚ, 0 ≤ t ∧ t ≤ 1 ∧
+      x = (i:ℚ)/2^N + (((i:ℚ)+1)/2^N - (i:ℚ)/2^N)*t := by
+  have grid (k : ℕ) (hk : 0 < k) (u : ℚ) (hu : 0 ≤ u) (hu' : u ≤ k) :
+      ∃ i : ℕ, i < k ∧ (i:ℚ) ≤ u ∧ u ≤ (i:ℚ)+1 := by
+    induction k with
+    | zero => omega
+    | succ k ih =>
+      by_cases h : (k:ℚ) ≤ u
+      · exact ⟨k,by omega,h,by simpa using hu'⟩
+      have hk' : 0 < k := Nat.pos_of_ne_zero (by intro he; subst k; simp [hu] at h)
+      obtain ⟨i,hi,ha,hb⟩ := ih hk' (le_of_not_ge h)
+      exact ⟨i,by omega,ha,hb⟩
+  have hpos : 0 < (2:ℚ)^N := by positivity
+  obtain ⟨i,hi,ha,hb⟩ := grid (2^N) (by positivity) (x*2^N) (mul_nonneg h0 hpos.le)
+    (by push_cast; nlinarith)
+  refine ⟨i,hi,x*2^N-i,by linarith,by linarith,?_⟩
+  have eq : x * 2^N / 2^N = x := mul_div_cancel_right₀ x hpos.ne'
+  calc
+    _ = x * 2^N / 2^N := eq.symm
+    _ = _ := by ring
+
+private theorem generated_by_rotation {f : F} (hf : Rot f) (g : F) : g ∈ RotSub f := by
+  obtain ⟨N,y,h0,h1,hp⟩ := aligned_partition g
+  let x := fun i : ℕ => (i:ℚ)/2^N
+  have mx : Mesh (2^N) x := by
+    refine ⟨by simp [x], by simp [x],fun i _ => ⟨i,N,rfl,?_⟩⟩
+    simp [x]
+  have my : Mesh (2^N) y := ⟨h0,h1,fun i hi => (hp i hi).1⟩
+  obtain ⟨n,hn⟩ := Nat.exists_eq_succ_of_ne_zero (by positivity : (2:ℕ)^N ≠ 0)
+  rw [hn] at mx my
+  obtain ⟨u,hu,hs⟩ := normalize hf n x mx
+  obtain ⟨v,hv,ht⟩ := normalize hf n y my
+  have e : v * g = u := by
+    apply Subtype.ext
+    apply OrderIso.ext
+    funext t
+    by_cases h : t ≤ 0 ∨ 1 ≤ t
+    · exact ((v*g).property.2 _ h).trans (u.property.2 _ h).symm
+    push Not at h
+    obtain ⟨i,hi,a,ha,hb,he⟩ := grid_witness (x:=t) h.1.le h.2.le N
+    have hi' : i < n+1 := by omega
+    have hg : Span g (x i) (x (i+1)) (y i) (y (i+1)) := by simpa [x] using (hp i hi).2
+    have he' : (t:ℚ) = x i + (x (i+1) - x i)*a := by simpa [x] using he
+    apply Subtype.ext
+    exact (span_comp hg (ht i hi') t a ha hb he').trans (hs i hi' t a ha hb he').symm
+  rw [show g = v⁻¹ * u by rw [←e,inv_mul_cancel_left]]
+  exact (RotSub f).mul_mem ((RotSub f).inv_mem hv) hu
+
+/-- The rotation and its rescaling on the right half generate the whole group. -/
+theorem two_generators : ∃ a b : F, Subgroup.closure ({a,b} : Set F) = ⊤ := by
+  obtain ⟨f,hf⟩ := rotation
+  exact ⟨f,liftRight f,top_unique (fun g _ => generated_by_rotation hf g)⟩
+
+theorem fg : Group.FG F := by
+  obtain ⟨a,b,h⟩ := two_generators
+  exact Group.fg_iff.mpr ⟨{a,b},h,(Set.finite_singleton _).insert _⟩
+
+end DyadicAction
+
+section FiniteGeneration
+open SemidirectProduct
+
+/-- Generate a semidirect product by the acting group together with
+one letter per color. Equal colors are required to imply conjugacy
+under the given action. -/
+private theorem finite_semidirect {N : Type} [Group N] [Group.FG H]
+    (φ : H →* MulAut N) (gen : V → N)
+    (hg : ∀ P : Subgroup N, (∀ x, gen x ∈ P) → ∀ n, n ∈ P)
+    (ho : Few (fun x y => ∃ g : H, φ g (gen x) = gen y)) :
+    Group.FG (N ⋊[φ] H) := by
+  obtain ⟨S,hS,hgen⟩ := Group.exists_finite_of_isMulFG H
+  obtain ⟨k,c,hc⟩ := ho
+  let reps : Set.range c → V := fun i => i.property.choose
+  let left : N →* N ⋊[φ] H := inl
+  let right : H →* N ⋊[φ] H := inr
+  let rep (i : Set.range c) := left (gen (reps i))
+  let T := (right '' S) ∪ Set.range rep
+  refine Group.isMulFG_iff_finite.mpr ⟨T,(hS.image right).union (Set.finite_range _),?_⟩
+  let P := Subgroup.closure T
+  have hr : ∀ g, right g ∈ P := by
+    have hle : Subgroup.closure S ≤ P.comap right := by
+      apply (Subgroup.closure_le _).mpr
+      intro g hg
+      exact Subgroup.subset_closure (Set.mem_union_left _ ⟨g,hg,rfl⟩ : right g ∈ T)
+    rw [hgen] at hle
+    exact fun g => hle (Subgroup.mem_top g)
+  have hl : ∀ n, left n ∈ P := by
+    apply hg (P.comap left)
+    intro y
+    let i : Set.range c := ⟨c y,y,rfl⟩
+    obtain ⟨g,hg⟩ := hc (reps i) y i.property.choose_spec
+    have hrep : left (gen (reps i)) ∈ P :=
+      Subgroup.subset_closure (Set.mem_union_right _ ⟨i,rfl⟩ : rep i ∈ T)
+    change (inl (gen y) : N ⋊[φ] H) ∈ P
+    rw [← hg, inl_aut]
+    exact P.mul_mem (P.mul_mem (hr g) hrep) (hr g⁻¹)
+  apply top_unique
+  intro x _
+  exact (inl_left_mul_inr_right x) ▸ P.mul_mem (hl x.left) (hr x.right)
+
+/-- Single-vertex orbit finiteness suffices for the Artin group extension. -/
+theorem productGroup_fg [Group.FG H] (L : GraphAction H V)
+    (ho : OrbitTest L ⊤ 1) : Group.FG (ProductGroup L) := by
+  refine finite_semidirect (artinAction L) (letter L)
+    (fun P => PresentedGroup.generated_by (relations L) P) ?_
+  let singletonClique (x : V) : Cliques L 1 :=
+    ⟨fun _ => x,fun i j h => False.elim (h (Subsingleton.elim i j))⟩
+  obtain ⟨k,c,hc⟩ := ho 1 le_rfl
+  refine ⟨k,fun x => c (singletonClique x),fun x y e => ?_⟩
+  obtain ⟨g,_,hg⟩ := hc _ _ e
+  exact ⟨g,(perm_letter L g x).trans (congrArg (letter L) (hg 0))⟩
+
+/-- The endpoint lamps require only finitely many single-point orbits. -/
+theorem wreath_fg [Group.FG U] (A : OrderAction U X)
+    (hp : Oligo (Set.range A.go)) : Group.FG (Wreath A) := by
+  let gen : X → Multiplicative (X →₀ ℤ) := fun x => Multiplicative.ofAdd (Finsupp.single x 1)
+  apply finite_semidirect (gauges A) gen
+  · intro P h n
+    have hall : ∀ f : X →₀ ℤ, Multiplicative.ofAdd f ∈ P := by
+      intro f
+      induction f using Finsupp.induction with
+      | zero => exact P.one_mem
+      | single_add x b f _ _ ih =>
+        have hs : b • Finsupp.single x (1 : ℤ) = Finsupp.single x b := by
+          rw [Finsupp.smul_single,zsmul_eq_mul,mul_one,Int.cast_id]
+        rw [← hs]
+        exact P.mul_mem (P.zpow_mem (h x) b) ih
+    exact hall n.toAdd
+  · obtain ⟨k,c,hc⟩ := hp 1
+    let diag (x : X) : (Fin 1 → X) × (Fin 1 → X) := (fun _ => x,fun _ => x)
+    refine ⟨k,fun x => c (diag x),fun x y e => ?_⟩
+    obtain ⟨_,⟨g,rfl⟩,hg,_⟩ := hc _ _ e
+    refine ⟨g,?_⟩
+    apply congrArg Multiplicative.ofAdd
+    change Finsupp.domCongr (A.go g).toEquiv (Finsupp.single x (1 : ℤ)) = Finsupp.single y 1
+    rw [Finsupp.domCongr_apply,Finsupp.equivMapDomain_single]
+    exact congrArg (fun z => Finsupp.single z (1 : ℤ)) (hg 0)
+
+/-- Every translation sublattice gives a finitely generated acting subgroup. -/
+theorem over_fg [Group.FG U] (A : OrderAction U X) (hp : Oligo (Set.range A.go))
+    (D : AddSubgroup (Vec d)) : Group.FG (over A D) := by
+  have hw := wreath_fg A hp
+  have hd : IsAddFG D := D.fg_toIntSubmodule_iff.mp .of_finite
+  have hD : IsMulFG (D.toSubgroup) := D.fg_iff_mul_fg.mp hd
+  have he : over A D = (⊤ : Subgroup (Wreath A)).prod D.toSubgroup := by
+    ext g
+    exact ⟨fun h => ⟨trivial,h⟩,fun h => h.2⟩
+  rw [he]
+  infer_instance
+
+theorem preimage_fg (L : GraphAction H V) (K : Subgroup H)
+    (hk : Group.FG K) (ho : OrbitTest L K 1) : Group.FG (preimageGroup L K) := by
+  apply (isMulFG_congr (restrictEquiv L K)).mp
+  exact productGroup_fg (onSubgroup L K) ((restrictOrbits L K 1).mpr ho)
+
+/-- The whole ambient group is finitely generated. -/
+theorem ambient_fg [Group.FG U] (A : OrderAction U X) (hd : 0 < d)
+    (hp : Oligo (Set.range A.go)) : Group.FG (Ambient A d) := by
+  have hw := wreath_fg A hp
+  have ha : Group.FG (Actors A d) := by infer_instance
+  apply productGroup_fg
+  have he : (⊤ : Subgroup (Actors A d)) = over A ⊤ := by
+    ext; exact iff_of_true trivial trivial
+  rw [he,action_test A hd]
+  apply finite_of_avoids hp
+  intro v hv _
+  obtain ⟨i,hi⟩ := Function.ne_iff.mp hv
+  exact ⟨step (i,false),trivial,by simpa [pair,step,mul_ite] using hi⟩
+
+/-- Finite generation of every primitive kernel above the weight-one
+threshold. The arithmetic avoidance condition does not depend on X. -/
+theorem kernel_fg [Group.FG U] (A : OrderAction U X) (hd : 0 < d)
+    (hp : Oligo (Set.range A.go)) {v : Vec d} (hv : Primitive v) (hw : 1 < weight v) :
+    Group.FG (character A v).ker := by
+  change Group.FG (preimageGroup (arrows A d) (coord A v).ker)
+  rw [coord_kernel]
+  apply preimage_fg _ _ (over_fg A hp _)
+  rw [action_test A hd]
+  apply finite_of_avoids hp
+  have hq := full_order_oligo (X:=ℚ)
+  exact (orbit_threshold hq (perp v) 1).mp ((primitive_threshold hq hv 1).mpr hw)
+end FiniteGeneration
+
+namespace Resolution
+
+/-- A connected right Cayley graph with finitely many labels (ignoring edge directions)
+gives a resolution finite through degree one. Here connectivity is expressed
+by induction on vertices along the edges g -- g*s. -/
+theorem fp_one_of_cayley (J : Type) [Monoid J] (R : Type) [CommRing R]
+    (S : Set J) (hs : S.Finite)
+    (hc : ∀ P : J → Prop, P 1 → (∀ g s, s ∈ S → (P g ↔ P (g*s))) → ∀ g, P g) :
+    TypeFP J R 1 := by
+  classical
+  let := hs.fintype
+  let k := Fintype.card S
+  let t : Fin k ≃ S := (Fintype.equivFin S).symm
+  let ε : Free J R 1 →ₗ[R] R := Finsupp.lsum R (fun _ => LinearMap.id)
+  have hε (i : J × Fin 1) (a : R) : ε (Finsupp.single i a) = a := by
+    simp only [ε, Finsupp.lsum_single, LinearMap.id_apply]
+  have ha {n : ℕ} (g : J) (i : J × Fin n) (a : R) :
+      act g (Finsupp.single i a) = Finsupp.single (g * i.1, i.2) a := by
+    rw [act, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+  let p : Cover (fun _ : J => (LinearMap.id : R →ₗ[R] R)) :=
+    { rank := 1
+      proj := ε
+      onto := fun a => ⟨Finsupp.single (1,0) a, hε _ _⟩
+      equiv := by
+        intro g w
+        have he : ε.comp (act g) = ε := by
+          apply Finsupp.lhom_ext
+          intro i a
+          rw [LinearMap.comp_apply, ha, hε, hε]
+        exact DFunLike.congr_fun he w }
+  let bdy : Free J R k →ₗ[R] Free J R 1 :=
+    Finsupp.lmapDomain R R (fun i : J × Fin k => (i.1 * (t i.2).val, (0 : Fin 1))) -
+    Finsupp.lmapDomain R R (fun i : J × Fin k => (i.1, (0 : Fin 1)))
+  have hbdy (g : J) (i : Fin k) (a : R) :
+      bdy (Finsupp.single (g,i) a) =
+        Finsupp.single (g * (t i).val,0) a - Finsupp.single (g,0) a := by
+    simp only [bdy, LinearMap.sub_apply, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+  have hker (w : Free J R k) : bdy w ∈ p.proj.ker := by
+    have he : ε.comp bdy = 0 := by
+      apply Finsupp.lhom_ext
+      rintro ⟨g,i⟩ a
+      rw [LinearMap.comp_apply, hbdy, map_sub, hε, hε, sub_self, LinearMap.zero_apply]
+    exact LinearMap.mem_ker.mpr (DFunLike.congr_fun he w)
+  have htranslate (g : J) : bdy.comp (act g) = (act g).comp bdy := by
+    apply Finsupp.lhom_ext
+    rintro ⟨u,i⟩ a
+    simp only [LinearMap.comp_apply, ha, hbdy, map_sub, mul_assoc]
+  -- Telescoping along paths gives every difference from the origin.
+  have hdiff (a : R) (g : J) :
+      Finsupp.single (g,0) a - Finsupp.single (1,0) a ∈ bdy.range := by
+    apply hc (fun u => Finsupp.single (u,0) a - Finsupp.single (1,0) a ∈ bdy.range)
+    · rw [sub_self]
+      exact bdy.range.zero_mem
+    intro u s h
+    obtain ⟨i, hi⟩ := t.surjective (⟨s,h⟩ : S)
+    have he : Finsupp.single (u*s,0) a - Finsupp.single (u,0) a ∈ bdy.range := by
+      refine LinearMap.mem_range.mpr ⟨Finsupp.single (u,i) a, ?_⟩
+      rw [hbdy, hi]
+    constructor
+    · intro hu
+      have hh := bdy.range.add_mem he hu
+      rwa [sub_add_sub_cancel] at hh
+    · intro hu
+      have hh := bdy.range.add_mem (bdy.range.neg_mem he) hu
+      rwa [neg_sub, sub_add_sub_cancel] at hh
+  have hall (w : Free J R 1) :
+      w - Finsupp.single (1,0) (ε w) ∈ bdy.range := by
+    induction w using Finsupp.induction_linear with
+    | zero =>
+      rw [map_zero, Finsupp.single_zero, sub_zero]
+      exact bdy.range.zero_mem
+    | add u v hu hv =>
+      rw [map_add, Finsupp.single_add, add_sub_add_comm]
+      exact bdy.range.add_mem hu hv
+    | single i a =>
+      obtain ⟨g,j⟩ := i
+      have hj : j = 0 := Subsingleton.elim _ _
+      rw [hj, hε]
+      exact hdiff a g
+  refine ⟨p, ⟨{ rank := k, proj := bdy.codRestrict _ hker, onto := ?_, equiv := ?_ }⟩⟩
+  · rintro ⟨w,hw⟩
+    have he : ε w = 0 := LinearMap.mem_ker.mp hw
+    have hh := hall w
+    rw [he, Finsupp.single_zero, sub_zero] at hh
+    obtain ⟨u,hu⟩ := LinearMap.mem_range.mp hh
+    exact ⟨u, Subtype.ext hu⟩
+  · intro g w
+    exact Subtype.ext (DFunLike.congr_fun (htranslate g) w)
+
+/-- Finite group generation implies type FP₁ over any commutative ring. -/
+theorem fp_one_of_fg (J : Type) [Group J] [Group.FG J] (R : Type) [CommRing R] :
+    TypeFP J R 1 := by
+  obtain ⟨S,hS,hs⟩ := Group.fg_iff.mp (inferInstance : Group.FG J)
+  apply fp_one_of_cayley J R S hs
+  intro P h1 hstep x
+  have hx : x ∈ Subgroup.closure S := by rw [hS]; exact Subgroup.mem_top _
+  have h : ∀ g, P g ↔ P (g*x) := by
+    induction hx using Subgroup.closure_induction with
+    | mem s hs => exact fun g => hstep g s hs
+    | one => simp
+    | mul a b _ _ ha hb =>
+      intro g
+      rw [← mul_assoc]
+      exact (ha g).trans (hb (g*a))
+    | inv a _ ha =>
+      intro g
+      simpa only [inv_mul_cancel_right] using (ha (g*a⁻¹)).symm
+  simpa only [one_mul] using (h 1).mp h1
+
+/-- A central positive element makes the character monoid connected by
+undirected right multiplication by a finite set. Raise each group generator
+by a central power. Intermediate products can be raised independently. -/
+theorem center_connected (J : Type) [Group J] [Group.FG J] (χ : J → ℝ)
+    (hc : RealCharacter J χ) (hcpos : ∃ z, 0 < χ z ∧ ∀ g, Commute z g) :
+    ∃ S : Set (nonnegative χ hc), S.Finite ∧
+      ∀ P : (nonnegative χ hc) → Prop, P 1 →
+        (∀ g s, s ∈ S → (P g ↔ P (g*s))) → ∀ g, P g := by
+  obtain ⟨z,hz,hcZ⟩ := hcpos
+  obtain ⟨T,hgen,ht⟩ := Group.fg_iff.mp (inferInstance : Group.FG J)
+  have hp (n : ℕ) : χ (z^n) = (n : ℝ) * χ z := by
+    induction n with
+    | zero =>
+      have h := hc.1 1 1
+      rw [one_mul] at h
+      rw [pow_zero,Nat.cast_zero,zero_mul]
+      linarith
+    | succ n ih =>
+      rw [pow_succ,hc.1,ih,Nat.cast_succ,add_mul,one_mul]
+  have hr (g : J) : ∃ n : ℕ, g * z^n ∈ nonnegative χ hc := by
+    obtain ⟨n,hn⟩ := exists_nat_gt (-χ g / χ z)
+    refine ⟨n,?_⟩
+    change 0 ≤ χ (g * z^n)
+    rw [hc.1,hp]
+    linarith [(div_lt_iff₀ hz).mp hn]
+  choose e he using hr
+  let lift (g : J) : nonnegative χ hc := ⟨g * z^(e g), he g⟩
+  let Z : nonnegative χ hc := ⟨z,hz.le⟩
+  refine ⟨insert Z (lift '' T),(ht.image lift).insert _,?_⟩
+  intro P h1 hs
+  have hpz (x : nonnegative χ hc) (n : ℕ) : P x ↔ P (x * Z^n) := by
+    induction n with
+    | zero => rw [pow_zero,mul_one]
+    | succ n ih =>
+      rw [pow_succ,← mul_assoc]
+      exact ih.trans (hs _ _ (Set.mem_insert _ _))
+  have coeZ (n : ℕ) : (Z^n).val = z^n :=
+    map_pow (nonnegative χ hc).subtype Z n
+  have hi (g : J) (hg : g ∈ Subgroup.closure T) :
+      ∀ (x y : nonnegative χ hc) (n : ℕ), x.val * g * z^n = y.val → (P x ↔ P y) := by
+    induction hg using Subgroup.closure_induction with
+    | mem g hg =>
+      intro x y n h
+      have H : x * lift g * Z^n = y * Z^(e g) := by
+        apply Subtype.ext
+        simp only [Submonoid.coe_mul, coeZ]
+        change x.val * (g * z^(e g)) * z^n = y.val * z^(e g)
+        rw [← h, ← mul_assoc, mul_assoc, ((hcZ (z^n)).pow_left (e g)).eq, ← mul_assoc]
+      have H' := (hs x (lift g) (Set.mem_insert_of_mem _ ⟨g,hg,rfl⟩)).trans (hpz _ n)
+      rw [H] at H'
+      exact H'.trans (hpz _ _).symm
+    | one =>
+      intro x y n h
+      have H : x * Z^n = y := by
+        apply Subtype.ext
+        rw [Submonoid.coe_mul,coeZ]
+        simpa using h
+      rw [← H]
+      exact hpz _ _
+    | mul g h _ _ ig ih =>
+      intro x y n H
+      let u := lift (x.val * g)
+      have H' : u.val * h * z^n = (y * Z^(e (x.val*g))).val := by
+        rw [Submonoid.coe_mul,coeZ,← H]
+        change x.val * g * z^(e (x.val * g)) * h * z^n = _
+        rw [mul_assoc (x.val*g), ((hcZ h).pow_left _).eq, ← mul_assoc, mul_assoc,
+          ((hcZ (z^n)).pow_left _).eq, ← mul_assoc, mul_assoc x.val g h]
+      exact ((ig x u _ rfl).trans (ih _ _ _ H')).trans (hpz _ _).symm
+    | inv g _ ig =>
+      intro x y n H
+      have H' : y.val * g * z^0 = (x * Z^n).val := by
+        rw [Submonoid.coe_mul,coeZ,← H,pow_zero,mul_one,mul_assoc,((hcZ g).pow_left n).eq,
+          ← mul_assoc,inv_mul_cancel_right]
+      exact (hpz x n).trans (ig y _ 0 H').symm
+  intro g
+  have hg : g.val ∈ Subgroup.closure T := by rw [hgen]; exact Subgroup.mem_top _
+  exact (hi _ hg 1 g 0 (by simp)).mp h1
+
+/-- A nonzero character on a vertex stabilizer allows a given transporter
+to be replaced by one of nonnegative height. -/
+private theorem positive_vertex_orbits (L : GraphAction H V) (χ : H → ℝ)
+    (hc : RealCharacter H χ) (ho : OrbitTest L ⊤ 1)
+    (hs : ∀ v : V, ∃ g : H, L.act g v = v ∧ χ g ≠ 0) :
+    Few (fun x y => ∃ g : nonnegative χ hc, L.act g.val x = y) := by
+  have h1 : χ 1 = 0 := by
+    have h := hc.1 1 1
+    rw [one_mul] at h
+    linarith
+  have pos (x : V) : ∃ t : H, L.act t x = x ∧ 0 < χ t := by
+    obtain ⟨t,ht,hn⟩ := hs x
+    rcases lt_or_gt_of_ne hn with h|h
+    · refine ⟨t⁻¹,?_,?_⟩
+      · calc
+          L.act t⁻¹ x = L.act t⁻¹ (L.act t x) := congrArg _ ht.symm
+          _ = x := by rw [← L.mul,inv_mul_cancel,L.one]
+      · have hh := hc.1 t⁻¹ t
+        rw [inv_mul_cancel,h1] at hh
+        linarith
+    · exact ⟨t,ht,h⟩
+  let vertexClique (x : V) : Cliques L 1 :=
+    ⟨fun _ => x,fun i j h => (h (Subsingleton.elim i j)).elim⟩
+  obtain ⟨k,c,hc'⟩ := ho 1 le_rfl
+  refine ⟨k,fun x => c (vertexClique x),fun x y e => ?_⟩
+  obtain ⟨g,_,hg⟩ := hc' _ _ e
+  obtain ⟨t,ht,hpos⟩ := pos x
+  have fix (n : ℕ) : L.act (t^n) x = x := by
+    induction n with
+    | zero => rw [pow_zero,L.one]
+    | succ n ih => rw [pow_succ,L.mul,ht,ih]
+  have height (n : ℕ) : χ (t^n) = n * χ t := by
+    induction n with
+    | zero => simp [h1]
+    | succ n ih => rw [pow_succ,hc.1,ih,Nat.cast_succ,add_mul,one_mul]
+  obtain ⟨n,hn⟩ := exists_nat_gt (-χ g / χ t)
+  have hl := (div_lt_iff₀ hpos).mp hn
+  refine ⟨⟨g * t^n, ?_⟩, ?_⟩
+  · change 0 ≤ χ (g * t^n)
+    rw [hc.1,height]
+    linarith
+  · change L.act (g * t^n) x = y
+    rw [L.mul,fix]
+    exact hg 0
+
+/-- If a predicate on the Artin group is unchanged by right multiplication
+by every vertex generator, it is unchanged on the whole group. -/
+private theorem vertex_connected (L : GraphAction H V) (P : RAAG L → Prop)
+    (h1 : P 1) (hf : ∀ a v, P a ↔ P (a * letter L v)) : ∀ a, P a := by
+  let B : Subgroup (RAAG L) := {
+    carrier := {b | ∀ a, P a ↔ P (a * b)}
+    one_mem' := fun a => by simp
+    mul_mem' := by
+      intro b c hb hc a
+      rw [← mul_assoc]
+      exact (hb a).trans (hc (a*b))
+    inv_mem' := by
+      intro b hb a
+      have he := hb (a*b⁻¹)
+      rw [inv_mul_cancel_right] at he
+      exact he.symm }
+  intro a
+  have h : a ∈ B := PresentedGroup.generated_by (relations L) B (fun v b => hf b v) a
+  simpa using (h 1).mp h1
+
+/-- Degree-one homological Sigma criterion for characters on the acting
+factor. A positive central element connects that factor, and nonzero
+stabilizer values allow all vertex edges to be reached from finitely
+many representatives without descending below height zero. -/
+theorem sigma_one_graph [Group.FG H] (L : GraphAction H V) (χ : H → ℝ)
+    (hc : RealCharacter H χ) (ho : OrbitTest L ⊤ 1)
+    (hs : ∀ v : V, ∃ g : H, L.act g v = v ∧ χ g ≠ 0)
+    (hz : ∃ z : H, 0 < χ z ∧ ∀ g : H, Commute z g)
+    (R : Type) [CommRing R] :
+    HomSigma (ProductGroup L) R (fun g => χ g.right) 1 := by
+  let ψ (g : ProductGroup L) := χ g.right
+  have hψ : RealCharacter (ProductGroup L) ψ := by
+    obtain ⟨h,hh⟩ := hc.2
+    exact ⟨fun a b => hc.1 a.right b.right,⟨1,h⟩,hh⟩
+  obtain ⟨S,hS,hconn⟩ := center_connected H χ hc hz
+  obtain ⟨k,c,hc'⟩ := positive_vertex_orbits L χ hc ho hs
+  let pairG (a : RAAG L) (h : nonnegative χ hc) : nonnegative ψ hψ :=
+    ⟨⟨a,h.val⟩,h.property⟩
+  let rep (i : Set.range c) := pairG (letter L i.property.choose) 1
+  let T := pairG 1 '' S ∪ Set.range rep
+  refine ⟨hψ,fp_one_of_cayley _ R T ((hS.image _).union (Set.finite_range _)) ?_⟩
+  intro P pone step
+  have right (a : RAAG L) (h : nonnegative χ hc) :
+      P (pairG a 1) ↔ P (pairG a h) := by
+    refine hconn (fun t => P (pairG a 1) ↔ P (pairG a t)) Iff.rfl ?_ h
+    intro t s hs'
+    have he : pairG a t * pairG 1 s = pairG a (t*s) := by
+      apply Subtype.ext
+      apply SemidirectProduct.ext
+      · change a * artinAction L t.val 1 = a
+        rw [map_one,mul_one]
+      · rfl
+    rw [← he]
+    exact iff_congr Iff.rfl (step _ _ (Set.mem_union_left _ ⟨s,hs',rfl⟩))
+  have left (a : RAAG L) : P (pairG a 1) := by
+    apply vertex_connected L (fun b => P (pairG b 1)) pone _ a
+    intro b v
+    let i : Set.range c := ⟨c v,v,rfl⟩
+    obtain ⟨t,ht⟩ := hc' i.property.choose v i.property.choose_spec
+    have he : pairG b t * rep i = pairG (b * letter L v) t := by
+      apply Subtype.ext
+      apply SemidirectProduct.ext
+      · change b * permute L t.val (letter L i.property.choose) = b * letter L v
+        rw [perm_letter,ht]
+      · exact mul_one t.val
+    have he' := step (pairG b t) (rep i) (Set.mem_union_right _ ⟨i,rfl⟩)
+    rw [he] at he'
+    exact (right b t).trans (he'.trans (right _ t).symm)
+  intro g
+  exact (right g.val.left ⟨g.val.right,g.property⟩).mp (left g.val.left)
+
+/-- A finite resolution through degree one forces connectivity of some
+right Cayley graph with finitely many labels (ignoring edge directions), even for monoids. -/
+theorem cayley_of_fp_one (J : Type) [Monoid J] (R : Type) [CommRing R] [Nontrivial R]
+    (h : TypeFP J R 1) : ∃ S : Set J, S.Finite ∧
+      ∀ P : J → Prop, P 1 → (∀ g s, s ∈ S → (P g ↔ P (g*s))) → ∀ g, P g := by
+  classical
+  obtain ⟨p, ⟨q⟩⟩ := h
+  obtain ⟨w,hw⟩ := p.onto 1
+  let z : Fin q.rank → Free J R p.rank :=
+    fun i => (q.proj (Finsupp.single (1,i) 1)).val
+  let S : Finset J := (w.support ∪ Finset.univ.biUnion fun i => (z i).support).image Prod.fst
+  refine ⟨S, S.finite_toSet, ?_⟩
+  intro P h1 hstep x
+  -- Test the first differential against the indicator of an invariant set.
+  let c : J → R := fun g => if P g then 1 else 0
+  let f : Free J R p.rank →ₗ[R] R :=
+    Finsupp.lsum R (fun i : J × Fin p.rank =>
+      c i.1 • (p.proj.comp (Finsupp.lsingle i)))
+  have ha {n : ℕ} (g : J) (i : J × Fin n) (a : R) :
+      act g (Finsupp.single i a) = Finsupp.single (g * i.1, i.2) a := by
+    rw [act, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+  have hf (g : J) (u : Free J R p.rank) (hu : ∀ i ∈ u.support, i.1 ∈ S) :
+      f (act g u) = c g * p.proj u := by
+    rw [← Finsupp.sum_single u]
+    simp only [Finsupp.sum, map_sum, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i hi
+    have he : c (g*i.1) = c g := by simp only [c, ← hstep g i.1 (hu i hi)]
+    have hp := p.equiv g (Finsupp.single i (u i))
+    rw [ha, LinearMap.id_apply] at hp
+    simp only [ha, f, Finsupp.lsum_single, LinearMap.smul_apply, LinearMap.comp_apply,
+      Finsupp.lsingle_apply, smul_eq_mul, he, hp]
+  have hzero (u : Free J R q.rank) : f (q.proj u).val = 0 := by
+    induction u using Finsupp.induction_linear with
+    | zero => simp
+    | add u v hu hv => simp only [map_add, Submodule.coe_add, hu, hv, zero_add]
+    | single i a =>
+      obtain ⟨g,j⟩ := i
+      have hu : Finsupp.single (g,j) a =
+          a • act g (Finsupp.single (1,j) (1 : R)) := by
+        rw [ha, mul_one, Finsupp.smul_single, smul_eq_mul, mul_one]
+      rw [hu, map_smul, q.equiv, Submodule.coe_smul_of_tower, map_smul]
+      change a • f (act g (z j)) = 0
+      have hz : p.proj (z j) = 0 :=
+        LinearMap.mem_ker.mp (q.proj (Finsupp.single (1,j) 1)).property
+      rw [hf g (z j) (fun i hi => Finset.mem_image_of_mem Prod.fst
+        (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨j,Finset.mem_univ j,hi⟩))),
+        hz, mul_zero, smul_zero]
+  have he : act x w - act (1 : J) w ∈ p.proj.ker := by
+    rw [LinearMap.mem_ker, map_sub, p.equiv, p.equiv, sub_self]
+  obtain ⟨u,hu⟩ := q.onto ⟨_,he⟩
+  have hh := hzero u
+  rw [hu] at hh
+  change f (act x w - act (1 : J) w) = 0 at hh
+  have hwS : ∀ i ∈ w.support, i.1 ∈ S :=
+    fun i hi => Finset.mem_image_of_mem Prod.fst (Finset.mem_union_left _ hi)
+  rw [map_sub, hf x w hwS, hf 1 w hwS, hw, mul_one, mul_one, sub_eq_zero] at hh
+  by_contra hx
+  simp [c, hx, h1] at hh
+
+/-- Over a nonzero ring, type FP₁ implies finite generation. -/
+theorem fg_of_fp_one (J : Type) [Group J] (R : Type) [CommRing R] [Nontrivial R]
+    (h : TypeFP J R 1) : Group.FG J := by
+  obtain ⟨S,hs,hc⟩ := cayley_of_fp_one J R h
+  refine Group.fg_iff.mpr ⟨S, (Subgroup.closure S).eq_top_iff'.mpr ?_, hs⟩
+  apply hc (fun j => j ∈ Subgroup.closure S) (Subgroup.one_mem _)
+  intro g s h
+  exact ((Subgroup.closure S).mul_mem_cancel_right (Subgroup.subset_closure h)).symm
+
+/-- Exact homological degree-one formula on the entire translation
+subspace. Neither a classifying-space theorem nor a Sigma comparison
+theorem is needed. -/
+theorem sigma_one_formula [Infinite X] [Group.FG U] (A : OrderAction U X)
+    (hp : Oligo (Set.range A.go)) (hd : 0 < d) (R : Type) [CommRing R] [Nontrivial R]
+    (w : Fin d → ℝ) (hw : w ≠ 0) :
+    HomSigma (Ambient A d) R (realLift A w) 1 ↔
+      ∀ v : Vec d, Primitive v → weight v ≤ 1 → ¬ OnRay w v := by
+  refine ⟨hom_sigma_necessary A R w 1,fun h => ?_⟩
+  have hm := (stabilizer_rays A hd w hw 1).mpr h
+  let := wreath_fg A hp
+  have ho : OrbitTest (arrows A d) ⊤ 1 := by
+    have he : (⊤ : Subgroup (Actors A d)) = over A ⊤ := by ext; exact iff_of_true trivial trivial
+    rw [he,action_test A hd]
+    exact all_translations hp d 1
+  apply sigma_one_graph (arrows A d) _ (real_coord_character A w hw) ho _ _ R
+  · intro a
+    let c : Cliques (arrows A d) 1 :=
+      ⟨fun _ => a,fun i j hne => False.elim (hne (Subsingleton.elim i j))⟩
+    obtain ⟨g,hg,hχ⟩ := hm 1 le_rfl c
+    exact ⟨g,hg.2 0,hχ⟩
+  · obtain ⟨g,hg⟩ := (real_coord_character A w hw).2
+    have cent (u : Vec d) (b : Actors A d) :
+        Commute ((1,Multiplicative.ofAdd u) : Actors A d) b := by
+      show (_,_) * b = b * (_, _)
+      ext <;> simp [mul_comm]
+    rcases lt_or_gt_of_ne hg with hn|hn
+    · exact ⟨(1,Multiplicative.ofAdd (-Z g)), by
+        change 0 < evalR w (-Z g)
+        simpa [evalR,sum_neg_distrib] using neg_pos.mpr hn, cent _⟩
+    · exact ⟨(1,Multiplicative.ofAdd (Z g)),hn,cent _⟩
+
+/-- Finite generation is sharp for every primitive kernel in the dyadic model. -/
+theorem dyadic_kernel_fg (hd : 0 < d) {v : Vec d} (hv : Primitive v) :
+    Group.FG (character DyadicAction.action v).ker ↔ 1 < weight v := by
+  let : Infinite DyadicAction.Points := DyadicAction.infinite_points
+  let := DyadicAction.fg
+  refine ⟨fun h => ?_,kernel_fg _ hd DyadicAction.oligo hv⟩
+  by_contra! hle
+  exact kernel_not_fp DyadicAction.action ℤ v hv (typeFP_of_le hle (fp_one_of_fg _ ℤ))
+
+/-- Unconditional degree-one membership and obstruction, for every R. -/
+theorem dyadic_sigma_one (hd : 0 < d) (R : Type) [CommRing R] [Nontrivial R]
+    (w : Fin d → ℝ) (hw : w ≠ 0) :
+    HomSigma (Ambient DyadicAction.action d) R (realLift DyadicAction.action w) 1 ↔
+      ∀ v : Vec d, Primitive v → weight v ≤ 1 → ¬ OnRay w v := by
+  let : Infinite DyadicAction.Points := DyadicAction.infinite_points
+  let := DyadicAction.fg
+  exact sigma_one_formula _ DyadicAction.oligo hd R w hw
+
+/-- The kernel at slope one is finitely generated and fails FP₂
+over every nonzero commutative ring. -/
+theorem sharp_second_degree (R : Type) [CommRing R] [Nontrivial R] :
+    Group.FG (character DyadicAction.action (slope 1)).ker ∧
+    TypeFP (character DyadicAction.action (slope 1)).ker R 1 ∧
+    ¬ TypeFP (character DyadicAction.action (slope 1)).ker R 2 ∧
+    HomSigma (Ambient DyadicAction.action 2) R (sigmaPath DyadicAction.action 1) 1 ∧
+    ¬ HomSigma (Ambient DyadicAction.action 2) R (sigmaPath DyadicAction.action 1) 2 := by
+  let : Infinite DyadicAction.Points := DyadicAction.infinite_points
+  have hv : Primitive (slope 1) := ⟨step (1,false),by simp [pair,step,slope]⟩
+  have hw : weight (slope 1) = 2 := by simp [weight,slope]
+  have fg := (dyadic_kernel_fg (by decide : 0 < 2) hv).mpr (by omega)
+  refine ⟨fg,fp_one_of_fg _ R,(all_degrees_not_fp 1).2 R,?_,by simpa using dyadic_omission 1 R⟩
+  let w := fun i : Fin 2 => if i = 0 then (1:ℝ) else 1
+  have hw' : w ≠ 0 := fun e => by have := congrFun e 0; simp [w] at this
+  apply (dyadic_sigma_one (by decide) R w hw').mpr
+  apply (stabilizer_rays DyadicAction.action (by decide) w hw' 1).mp
+  change (1:ℝ) ∈ Chart DyadicAction.action 1
+  rw [chart_formula]
+  intro a b hb ht he
+  rw [eq_div_iff (Int.cast_ne_zero.mpr hb),one_mul] at he
+  have e : b = a := by exact_mod_cast he
+  have := Int.natAbs_pos.mpr hb
+  omega
+
+end Resolution
+
+namespace Resolution
+
+/-- Every monoid has the obvious one-generator augmentation cover. -/
+theorem fp_zero (J : Type) [Monoid J] (R : Type) [CommRing R] : TypeFP J R 0 := by
+  let ε : Free J R 1 →ₗ[R] R := Finsupp.lsum R (fun _ => LinearMap.id)
+  have hε (i : J × Fin 1) (a : R) : ε (Finsupp.single i a) = a := by
+    simp only [ε,Finsupp.lsum_single,LinearMap.id_apply]
+  refine ⟨⟨1,ε,fun a => ⟨Finsupp.single (1,0) a,hε _ _⟩,?_⟩⟩
+  intro g w
+  have he : ε.comp (act g) = ε := by
+    apply Finsupp.lhom_ext
+    intro i a
+    rw [LinearMap.comp_apply,act_single,hε,hε]
+  exact DFunLike.congr_fun he w
+
+/-- Both initial homological inclusions are strict on the same explicit group. -/
+theorem first_two_drops (R : Type) [CommRing R] [Nontrivial R] (n : ℕ) (hn : n ≤ 1) :
+    {χ | HomSigma (Ambient DyadicAction.action 2) R χ (n+1)} ⊂
+      {χ | HomSigma (Ambient DyadicAction.action 2) R χ n} := by
+  refine ⟨?_,fun h => dyadic_omission n R (h (a:=sigmaPath DyadicAction.action n) ?_)⟩
+  · rintro χ ⟨hc,hf⟩
+    exact ⟨hc,typeFP_of_le (Nat.le_succ n) hf⟩
+  · change HomSigma _ _ _ _
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hn with rfl | rfl
+    · exact ⟨sigmaPath_character _ _,fp_zero _ _⟩
+    · simpa using (sharp_second_degree R).2.2.2.1
+
+/-- Over every nonzero commutative ring the kernels at the first two slopes
+have exact homological finiteness lengths zero and one. -/
+theorem first_two_lengths (R : Type) [CommRing R] [Nontrivial R] (n : ℕ) (hn : n ≤ 1) :
+    TypeFP (character DyadicAction.action (slope n)).ker R n ∧
+      ¬ TypeFP (character DyadicAction.action (slope n)).ker R (n+1) := by
+  refine ⟨?_,(all_degrees_not_fp n).2 R⟩
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hn with rfl | rfl
+  · exact fp_zero _ _
+  · exact (sharp_second_degree R).2.1
+
+end Resolution
+
 end
 end Schesler
