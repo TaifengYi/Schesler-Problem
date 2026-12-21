@@ -1,0 +1,1 @@
+Kernel replay passed on 100 project modules and 4083 unique declaration names.
