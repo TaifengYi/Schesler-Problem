@@ -1,31 +1,29 @@
 # Local verification record
 
-Checked on 21 December 2026. The unit of comparison is the set of 25 declarations in `comparator.json`.
+Checked on 21 December 2026. The 84 comparison targets are identified by the enclosed `comparator.json`. The main geometric result is an implication with four explicit hypotheses. A successful axiom audit checks the implication and does not supply its hypotheses.
 
-## Results
-
-| Check | Observed result |
+| Check | Result |
 | --- | --- |
 | Lean | 4.37.1, commit `6be762c4573d467cf3159beda61a8e74cc269a36` |
 | Mathlib | v4.37.1, commit `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` |
-| Source build | Both libraries compiled. A fresh project directory gave the same result and axiom report. |
-| Solution | 1,976 lines. No proof holes, custom axioms or native decision procedures. |
-| Challenge | 583 lines, 25,824 bytes. Exactly 25 deliberate statement holes. |
-| Axiom audit | Each listed declaration depends on `propext`, `Classical.choice` and `Quot.sound` only. |
-| Comparator | The supplied targets matched and the default Lean kernel accepted the Solution from the local exports. |
-| con-ron | Verified comparison accepted 19,225 Solution declarations and 15,103 Challenge declarations in the exported closures. All 25 Challenge targets were justified by the Solution. |
+| Lake | Both modules compiled twice. An empty project build directory yielded the same axiom report. |
+| Solution | 6,249 lines. No holes, extra axioms, native decision procedures or build warnings. |
+| Challenge | 904 lines, 48,806 bytes, 84 intentional statement holes. |
+| Axiom audit | All 84 targets use only `propext`, `Classical.choice` and `Quot.sound`. |
+| Comparison | Lean’s default kernel and con-ron in verified mode accepted the comparison on the exported declarations. |
 
-The Challenge exceeds Palomar’s 300-line advisory threshold. It includes the explicit group presentations, actions, CW definitions and assumptions for auditability. It is below the published hard limits of 1,000 lines and 100 KiB.
+The Challenge exceeds Palomar’s advisory size thresholds. It falls below the hard limits of 1,000 lines and 100 KiB. The definitions expose the actual groups, actions, cochains, CW conditions, monoid resolutions and hypotheses for review.
 
-## How these checks were run
+## Scope of these checks
 
-The project was built by Lake against local copies of the pinned dependencies. Local package overrides selected the dependency source trees and Mathlib cache. The Mathlib release archive records the same commit as the manifest. The archive supplied here contains only canonical Git dependencies. A fresh network checkout by the registry was not tested.
+Lake used local package overrides for the pinned dependency sources and the Mathlib cache. The supplied manifest contains canonical Git references. A network checkout by the registry has not been tested. The toolchain’s `leanexport` exported the target list, permitted axioms and standard primitive declarations for both modules. The comparison used the resulting exports. The local sandbox could not initialize its loopback interface, so the comparison ran with the sandbox disabled. Its warning is preserved below. The second checker independently read the two exports with `--verified --compare`. Neither run constitutes registry verification, human review or publication. A standard sandboxed run in a fresh checkout remains appropriate before submission.
 
-The toolchain’s `leanexport` exported the selected declarations, the permitted axioms and the built-in constants used by Lake. Comparator first compared the statements and checked their axioms. The local sandbox could not initialize its loopback interface. For the local data-only comparison, Comparator was run on those two precomputed exports with its sandbox disabled. Its warning and result are reproduced below. con-ron separately read the two exports with `--verified --compare`. These checks do not certify a sandboxed build, registry review, rendering, or registration. For a normal verification environment, use the standard sandboxed `lake comparator` procedure from a fresh checkout.
+## Compared files
 
-The result of the comparison is an implication wherever the Challenge includes hypotheses. In particular the code does not construct proofs of `OrderInput` or `GraphWreathInput`. No claim about the validity of the full informal paper follows from the kernel output alone.
+- Solution.lean SHA-256 `718d7852e41c60346487863859353dfa383521e3eedf0336ab61db4bc76eebe5`
+- Challenge.lean SHA-256 `9401bb500a0f920cd2034303af12898a348d99c3f1abd2a12b4d907edf7842fc`
 
-## Comparator output
+## Comparator
 
 ```text
 WARNING: Sandbox disabled, this run is not trustworthy.
@@ -34,12 +32,12 @@ Lean default kernel accepts the solution
 Your solution is okay!
 ```
 
-## Independent checker output
+## Independent comparison
 
-The local path in the first line is shortened to a filename.
+Only the local absolute path has been shortened.
 
 ```text
-con-ron: accepted 15103 declarations, 25 axioms justified by the solution Solution.ndjson (19225 declarations accepted) (--verified)
+con-ron: accepted 15731 declarations, 84 axioms justified by the solution Solution.ndjson (24774 declarations accepted) (--verified)
 con-ron: theorem Schesler.gauge_criterion justified by the solution
 con-ron: theorem Schesler.stabilizer_projection justified by the solution
 con-ron: theorem Schesler.orbit_threshold justified by the solution
@@ -65,11 +63,68 @@ con-ron: theorem Schesler.restricted_criterion justified by the solution
 con-ron: theorem Schesler.artin_criterion justified by the solution
 con-ron: theorem Schesler.lattice_threshold justified by the solution
 con-ron: theorem Schesler.schesler_reduction justified by the solution
+con-ron: theorem Schesler.DyadicAction.segment justified by the solution
+con-ron: theorem Schesler.DyadicAction.interpolate justified by the solution
+con-ron: theorem Schesler.DyadicAction.oligo justified by the solution
+con-ron: theorem Schesler.DyadicAction.infinite_points justified by the solution
+con-ron: theorem Schesler.DyadicAction.stabilizer_exists justified by the solution
+con-ron: theorem Schesler.DyadicAction.pointwise_all justified by the solution
+con-ron: theorem Schesler.DyadicAction.order_input justified by the solution
+con-ron: theorem Schesler.DyadicAction.concrete_orbits justified by the solution
+con-ron: theorem Schesler.DyadicAction.concrete_reduction justified by the solution
+con-ron: theorem Schesler.sigma_precomp justified by the solution
+con-ron: theorem Schesler.sigma_scale justified by the solution
+con-ron: theorem Schesler.central_witnesses justified by the solution
+con-ron: theorem Schesler.real_lift_character justified by the solution
+con-ron: theorem Schesler.proper_in_ambient justified by the solution
+con-ron: theorem Schesler.continuous_sigmaPath justified by the solution
+con-ron: theorem Schesler.sigma_nonvanishing justified by the solution
+con-ron: theorem Schesler.sigma_formula justified by the solution
+con-ron: theorem Schesler.sigma_chart justified by the solution
+con-ron: theorem Schesler.sigma_chart_limit justified by the solution
+con-ron: theorem Schesler.three_properties justified by the solution
+con-ron: theorem Schesler.schesler_three justified by the solution
+con-ron: theorem Schesler.Bar.orbit_classes justified by the solution
+con-ron: theorem Schesler.Bar.lattice_classes justified by the solution
+con-ron: theorem Schesler.Bar.kernel_classes justified by the solution
+con-ron: theorem Schesler.Bar.all_degrees justified by the solution
+con-ron: theorem Schesler.Resolution.not_fp_of_classes justified by the solution
+con-ron: theorem Schesler.Resolution.kernel_not_fp justified by the solution
+con-ron: theorem Schesler.Resolution.all_degrees_not_fp justified by the solution
+con-ron: theorem Schesler.Resolution.graph_not_fp justified by the solution
+con-ron: theorem Schesler.Resolution.positive_not_fp justified by the solution
+con-ron: theorem Schesler.Resolution.typeFP_of_le justified by the solution
+con-ron: theorem Schesler.Resolution.positive_not_fp_of_le justified by the solution
+con-ron: theorem Schesler.Resolution.hom_sigma_necessary justified by the solution
+con-ron: theorem Schesler.Resolution.hom_sigma_stabilizers justified by the solution
+con-ron: theorem Schesler.Resolution.dyadic_omission justified by the solution
+con-ron: theorem Schesler.Resolution.transport_classes justified by the solution
+con-ron: theorem Schesler.Resolution.proper_obstructions justified by the solution
+con-ron: theorem Schesler.raag_torsion_free justified by the solution
+con-ron: theorem Schesler.dyadic_torsion_free justified by the solution
+con-ron: theorem Schesler.DyadicAction.two_generators justified by the solution
+con-ron: theorem Schesler.DyadicAction.fg justified by the solution
+con-ron: theorem Schesler.ambient_fg justified by the solution
+con-ron: theorem Schesler.kernel_fg justified by the solution
+con-ron: theorem Schesler.Resolution.fp_one_of_cayley justified by the solution
+con-ron: theorem Schesler.Resolution.fp_one_of_fg justified by the solution
+con-ron: theorem Schesler.Resolution.cayley_of_fp_one justified by the solution
+con-ron: theorem Schesler.Resolution.fg_of_fp_one justified by the solution
+con-ron: theorem Schesler.Resolution.sigma_one_graph justified by the solution
+con-ron: theorem Schesler.Resolution.sigma_one_formula justified by the solution
+con-ron: theorem Schesler.Resolution.dyadic_kernel_fg justified by the solution
+con-ron: theorem Schesler.Resolution.dyadic_sigma_one justified by the solution
+con-ron: theorem Schesler.Resolution.sharp_second_degree justified by the solution
+con-ron: theorem Schesler.Resolution.fp_zero justified by the solution
+con-ron: theorem Schesler.Resolution.first_two_drops justified by the solution
+con-ron: theorem Schesler.Resolution.first_two_lengths justified by the solution
+con-ron: theorem Schesler.Resolution.fg_ker_iff_fp_one justified by the solution
+con-ron: theorem Schesler.Resolution.discrete_hom_sigma_one justified by the solution
+con-ron: theorem Schesler.translation_split justified by the solution
+con-ron: theorem Schesler.extra_character justified by the solution
 ```
 
 ## Axiom audit
-
-To regenerate this output after the build, run `lake env lean Audit.lean`.
 
 ```text
 'Schesler.gauge_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -97,4 +152,63 @@ To regenerate this output after the build, run `lake env lean Audit.lean`.
 'Schesler.artin_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Schesler.lattice_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Schesler.schesler_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.oligo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.infinite_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.stabilizer_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.pointwise_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.order_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.concrete_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.concrete_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.sigma_precomp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.sigma_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.central_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.real_lift_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.proper_in_ambient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.continuous_sigmaPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.sigma_nonvanishing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.sigma_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.sigma_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.sigma_chart_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.three_properties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.schesler_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Bar.orbit_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Bar.lattice_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Bar.kernel_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Bar.all_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.not_fp_of_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.kernel_not_fp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.all_degrees_not_fp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.graph_not_fp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.positive_not_fp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.typeFP_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.positive_not_fp_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.hom_sigma_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.hom_sigma_stabilizers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.dyadic_omission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.transport_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.proper_obstructions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.raag_torsion_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.dyadic_torsion_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.two_generators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.DyadicAction.fg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.ambient_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.kernel_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.fp_one_of_cayley' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.fp_one_of_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.cayley_of_fp_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.fg_of_fp_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.sigma_one_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.sigma_one_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.dyadic_kernel_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.dyadic_sigma_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.sharp_second_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.fp_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.first_two_drops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.first_two_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.fg_ker_iff_fp_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Resolution.discrete_hom_sigma_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.translation_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.extra_character' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```

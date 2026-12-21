@@ -95,7 +95,7 @@ The proof uses the complete graph on the complement of a marked finite set to id
 
 The restriction to an acting subgroup K is handled by an explicit isomorphism between the Artin product for the restricted action and the preimage of K. Applying this to the lattice subgroups gives the conditional finiteness threshold. Finally, for an epimorphism $\chi:G\to\mathbb Z$, the subgroup $\chi^{-1}((n+2)\mathbb Z)$ has index $n+2$. Dividing the restricted character by $n+2$ preserves the kernel up to isomorphism.
 
-The group is based on a linear order with a fixed cut. The manuscript also uses a circle construction and a further extension to control all real characters. The formal translation subspace does not exhaust the character space of this model. There is no proof here of the manuscript’s specified first Betti number, full sphere formula or measure statement. Even on the translation subspace the all-degree positive homological inclusion has not been established. The character path suffices for the conditional nonopenness conclusion, since a continuous preimage of an open set would be open.
+The group is based on a linear order with a fixed cut. The manuscript also uses a circle construction and a further extension to control all real characters. Lean checks that the translation subspace is proper. The sum of all Artin letter exponents is an additional real character. It is nonzero on an Artin generator, where every translation character vanishes. There is no proof here of the manuscript’s specified first Betti number, full sphere formula or measure statement. Even on the translation subspace the all-degree positive homological inclusion has not been established. The character path suffices for the conditional nonopenness conclusion, since a continuous preimage of an open set would be open.
 
 ## Guide to all compared declarations
 
@@ -142,7 +142,8 @@ All names below have prefix `Schesler.`. Read `Challenge.lean` for the exact sta
 | `fp_one_of_cayley`, `fp_one_of_fg`, `cayley_of_fp_one`, `fg_of_fp_one` | Characterizations of degree-one finiteness for monoids and groups. |
 | `sigma_one_graph`, `sigma_one_formula`, `dyadic_kernel_fg`, `dyadic_sigma_one` | Degree-one sufficiency and the exact finite-generation and homological character tests. |
 | `sharp_second_degree`, `fp_zero`, `first_two_drops`, `first_two_lengths` | The slope-one kernel, trivial augmentation cover, two strict homological drops and the first two exact homological lengths. |
-
+| `fg_ker_iff_fp_one`, `discrete_hom_sigma_one` | An integral epimorphism has finitely generated kernel exactly when both signed nonnegative monoids have type $FP_1(R)$. |
+| `translation_split`, `extra_character` | The integral translation lattice is a split quotient. The real exponent-sum character lies outside the translation subspace. |
 ## Building and reviewing
 
 From the project root with the pinned Lean toolchain available, run
@@ -153,7 +154,7 @@ lake build
 lake env lean Audit.lean
 ```
 
-For a fresh checkout on a system supporting the required sandbox, run `lake comparator` with the supplied `comparator.json`. The 80 deliberate statement holes in `Challenge.lean` are the comparison targets. The Solution imports Mathlib directly and contains no holes or additional axioms. [VERIFICATION.md](VERIFICATION.md) records the local checks, including their environment limits.
+For a fresh checkout on a system supporting the required sandbox, run `lake comparator` with the supplied `comparator.json`. The 84 deliberate statement holes in `Challenge.lean` are the comparison targets. The Solution imports Mathlib directly and contains no holes or additional axioms. [VERIFICATION.md](VERIFICATION.md) records the local checks, including their environment limits.
 
 ## Sources and credits
 

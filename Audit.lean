@@ -81,3 +81,7 @@ import Solution
 #print axioms Schesler.Resolution.fp_zero
 #print axioms Schesler.Resolution.first_two_drops
 #print axioms Schesler.Resolution.first_two_lengths
+#print axioms Schesler.Resolution.fg_ker_iff_fp_one
+#print axioms Schesler.Resolution.discrete_hom_sigma_one
+#print axioms Schesler.translation_split
+#print axioms Schesler.extra_character

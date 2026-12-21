@@ -5895,6 +5895,191 @@ theorem fg_of_fp_one (J : Type) [Group J] (R : Type) [CommRing R] [Nontrivial R]
   intro g s h
   exact ((Subgroup.closure S).mul_mem_cancel_right (Subgroup.subset_closure h)).symm
 
+section DiscreteBNS
+variable {J : Type} [Group J] (χ : J →* Multiplicative ℤ)
+    (t : J) (ht : (χ t).toAdd = 1)
+
+private theorem bns_horiz (ht : (χ t).toAdd = 1) (x : J) :
+    x * (t ^ (χ x).toAdd)⁻¹ ∈ χ.ker := by
+  rw [MonoidHom.mem_ker]
+  apply Multiplicative.toAdd.injective
+  rw [map_mul, map_inv, map_zpow, toAdd_mul, toAdd_inv, toAdd_zpow, ht, toAdd_one]
+  simp
+
+private theorem bns_ker_positive (ht : (χ t).toAdd = 1)
+    (R : Type) [CommRing R] [h : Group.FG χ.ker] : TypeFP (positive χ) R 1 := by
+  let f : χ.ker → positive χ := fun x => ⟨x.val, by
+    change 0 ≤ (χ x.val).toAdd
+    rw [MonoidHom.mem_ker.mp x.property,toAdd_one]⟩
+  let u : positive χ := ⟨t,show 0 ≤ (χ t).toAdd by rw [ht]; decide⟩
+  obtain ⟨S,hs,hc⟩ := cayley_of_fp_one χ.ker ℤ (fp_one_of_fg χ.ker ℤ)
+  apply fp_one_of_cayley _ R (insert u (f '' S)) ((hs.image f).insert _)
+  intro P h1 hstep x
+  have hker : ∀ y, P (f y) := by
+    apply hc (fun y => P (f y)) h1
+    intro g s h
+    exact hstep (f g) (f s) (Set.mem_insert_of_mem _ (Set.mem_image_of_mem f h))
+  have hpow (y : χ.ker) (i : ℕ) : P (f y * u ^ i) := by
+    induction i with
+    | zero => simpa using hker y
+    | succ i ih =>
+      rw [pow_succ, ← mul_assoc]
+      exact (hstep _ u (Set.mem_insert _ _)).mp ih
+  let y : χ.ker := ⟨_,bns_horiz χ t ht x.val⟩
+  have hx : 0 ≤ (χ x.val).toAdd := x.property
+  have he : f y * u ^ (χ x.val).toAdd.toNat = x := by
+    apply Subtype.ext
+    change x.val * (t ^ (χ x.val).toAdd)⁻¹ * t ^ (χ x.val).toAdd.toNat = x.val
+    rw [← zpow_natCast, Int.toNat_of_nonneg hx, inv_mul_cancel_right]
+  exact he ▸ hpow y _
+
+/-- A finite set in the kernel whose nonnegative conjugates generate it. -/
+private theorem bns_shift (ht : (χ t).toAdd = 1) (R : Type) [CommRing R] [Nontrivial R]
+    (h : TypeFP (positive χ) R 1) :
+    ∃ S : Set J, S.Finite ∧ S ⊆ χ.ker ∧ ∀ L : Subgroup J,
+      (∀ y ∈ S, ∀ i : ℕ, MulAut.conj (t ^ i) y ∈ L) → χ.ker ≤ L := by
+  obtain ⟨S,hs,hc⟩ := cayley_of_fp_one _ R h
+  let f : J → J := fun x => x * (t ^ (χ x).toAdd)⁻¹
+  refine ⟨(fun x : positive χ => f x.val) '' S, hs.image _, ?_, ?_⟩
+  · rintro _ ⟨x,_,rfl⟩
+    exact bns_horiz χ t ht _
+  intro L hL
+  have hpos : ∀ g : positive χ, f g.val ∈ L := by
+    apply hc (fun g => f g.val ∈ L)
+    · change f 1 ∈ L
+      simp [f]
+    intro x y hy
+    have hx : 0 ≤ (χ x.val).toAdd := x.property
+    have hxy := hL (f y.val) ⟨y,hy,rfl⟩ (χ x.val).toAdd.toNat
+    rw [← zpow_natCast, Int.toNat_of_nonneg hx] at hxy
+    have he : f (x*y).val = f x.val * MulAut.conj (t ^ (χ x.val).toAdd) (f y.val) := by
+      change f (x.val*y.val) = _
+      simp only [f, map_mul, toAdd_mul, zpow_add, mul_inv_rev, MulAut.conj_apply,
+        mul_assoc, inv_mul_cancel_left]
+    rw [he]
+    exact (L.mul_mem_cancel_right hxy).symm
+  intro x hx
+  have he := MonoidHom.mem_ker.mp hx
+  have hpos' : x ∈ positive χ := by
+    change 0 ≤ (χ x).toAdd
+    rw [he,toAdd_one]
+  have hh : f x ∈ L := hpos ⟨x,hpos'⟩
+  simpa [f,he] using hh
+
+private theorem bns_bound (L : ℕ → Subgroup J) (hL : Monotone L) (A : Set J)
+    (hA : A.Finite) (h : A ⊆ (↑(⨆ n, L n) : Set J)) : ∃ n, A ⊆ (L n : Set J) := by
+  induction A, hA using Set.Finite.induction_on with
+  | empty => exact ⟨0, Set.empty_subset _⟩
+  | @insert x A _ _ ih =>
+    obtain ⟨i,hi⟩ := (Subgroup.mem_iSup_of_directed hL.directed_le).mp (h (Set.mem_insert x A))
+    obtain ⟨j,hj⟩ := ih (fun _ h' => h (Set.mem_insert_of_mem _ h'))
+    refine ⟨max i j, ?_⟩
+    intro y hy
+    rcases Set.mem_insert_iff.mp hy with rfl|hy
+    · exact hL (le_max_left i j) hi
+    · exact hL (le_max_right i j) (hj hy)
+
+/-- A surjective discrete character has finitely generated kernel precisely when
+both nonnegative half-monoids have type FP₁ over a nonzero commutative ring. -/
+theorem fg_ker_iff_fp_one (hχ : Surjective χ) (R : Type) [CommRing R] [Nontrivial R] :
+    Group.FG χ.ker ↔ TypeFP (positive χ) R 1 ∧ TypeFP (positive χ⁻¹) R 1 := by
+  obtain ⟨t,ht⟩ := hχ (Multiplicative.ofAdd 1)
+  have hpos : (χ t).toAdd = 1 := by rw [ht]; rfl
+  have hneg : (χ⁻¹ t⁻¹).toAdd = 1 := by
+    rw [MonoidHom.inv_apply, map_inv χ, inv_inv,hpos]
+  have hk : (χ⁻¹).ker = χ.ker := by
+    ext x
+    rw [MonoidHom.mem_ker, MonoidHom.mem_ker, MonoidHom.inv_apply, inv_eq_one]
+  constructor
+  · intro h
+    have h' : Group.FG (χ⁻¹).ker := hk.symm ▸ h
+    exact ⟨bns_ker_positive χ t hpos R,bns_ker_positive χ⁻¹ t⁻¹ hneg R⟩
+  rintro ⟨hp,hm⟩
+  obtain ⟨A,hA,hAk,hAp⟩ := bns_shift χ t hpos R hp
+  obtain ⟨B,hB,hBk,hBm⟩ := bns_shift χ⁻¹ t⁻¹ hneg R hm
+  rw [hk] at hBk hBm
+  -- Increase a finite band of negative shifts until it contains A and t B t⁻¹.
+  let W (n : ℕ) : Set J := ⋃ i ∈ Set.Iic n, (MulAut.conj (t⁻¹ ^ i)) '' B
+  let L (n : ℕ) := Subgroup.closure (W n)
+  have hmono : Monotone L := by
+    intro n m hnm
+    apply Subgroup.closure_mono
+    intro x hx
+    obtain ⟨i,hi,he⟩ := Set.mem_iUnion₂.mp hx
+    exact Set.mem_iUnion₂.mpr ⟨i, Set.mem_Iic.mpr ((Set.mem_Iic.mp hi).trans hnm),he⟩
+  have hK : χ.ker ≤ ⨆ n, L n := by
+    apply hBm
+    intro y hy i
+    apply (Subgroup.mem_iSup_of_directed hmono.directed_le).mpr
+    exact ⟨i, Subgroup.subset_closure
+      (Set.mem_iUnion₂.mpr ⟨i,Set.mem_Iic.mpr le_rfl,Set.mem_image_of_mem _ hy⟩)⟩
+  obtain ⟨n,hn⟩ := bns_bound L hmono (A ∪ MulAut.conj t '' B) (hA.union (hB.image _)) (by
+    rintro x (hx | ⟨y,hy,rfl⟩)
+    · exact hK (hAk hx)
+    · apply hK
+      rw [MulAut.conj_apply]
+      exact Subgroup.Normal.conj_mem y (hBk hy) _)
+  -- Conjugating this band by t sends each generator back into its closure.
+  have hs : L n ≤ (L n).comap (MulAut.conj t).toMonoidHom := by
+    apply (Subgroup.closure_le _).mpr
+    intro x hx
+    obtain ⟨i,hi,y,hy,rfl⟩ := Set.mem_iUnion₂.mp hx
+    change MulAut.conj t (MulAut.conj (t⁻¹ ^ i) y) ∈ L n
+    cases i with
+    | zero =>
+      rw [pow_zero, map_one, MulAut.one_apply]
+      exact hn (Or.inr (Set.mem_image_of_mem _ hy))
+    | succ i =>
+      rw [← MulAut.mul_apply, ← map_mul, pow_succ', mul_inv_cancel_left]
+      exact Subgroup.subset_closure (Set.mem_iUnion₂.mpr
+        ⟨i, Set.mem_Iic.mpr (Nat.le_of_succ_le (Set.mem_Iic.mp hi)), Set.mem_image_of_mem _ hy⟩)
+  rw [Group.fg_iff_subgroup_fg, Subgroup.fg_iff]
+  refine ⟨W n, le_antisymm ?_ ?_, (Set.finite_Iic n).biUnion fun i _ => hB.image _⟩
+  · apply (Subgroup.closure_le _).mpr
+    intro x hx
+    obtain ⟨i,_,y,hy,rfl⟩ := Set.mem_iUnion₂.mp hx
+    change MulAut.conj _ _ ∈ χ.ker
+    rw [MulAut.conj_apply]
+    exact Subgroup.Normal.conj_mem y (hBk hy) _
+  · apply hAp
+    intro y hy i
+    induction i with
+    | zero =>
+      rw [pow_zero, map_one, MulAut.one_apply]
+      exact hn (Or.inl hy)
+    | succ i ih =>
+      rw [pow_succ', map_mul, MulAut.mul_apply]
+      exact hs ih
+
+end DiscreteBNS
+
+/-- The homological analogue of the discrete criterion in degree one. -/
+theorem discrete_hom_sigma_one {J : Type} [Group J] (χ : J →* Multiplicative ℤ)
+    (hχ : Surjective χ) (R : Type) [CommRing R] [Nontrivial R] :
+    TypeFP χ.ker R 1 ↔ HomSigma J R (fun g => ((χ g).toAdd : ℝ)) 1 ∧
+      HomSigma J R (fun g => -((χ g).toAdd : ℝ)) 1 := by
+  have hs (ψ : J →* Multiplicative ℤ) (hψ : Surjective ψ) :
+      HomSigma J R (fun g => ((ψ g).toAdd : ℝ)) 1 ↔ TypeFP (positive ψ) R 1 := by
+    have hc : RealCharacter J (fun g => ((ψ g).toAdd : ℝ)) := by
+      refine ⟨fun g k => by simp only [map_mul,toAdd_mul,Int.cast_add],?_⟩
+      obtain ⟨g,hg⟩ := hψ (Multiplicative.ofAdd 1)
+      exact ⟨g, by simp [hg]⟩
+    have e : nonnegative _ hc = positive ψ := by
+      ext g
+      change 0 ≤ ((ψ g).toAdd : ℝ) ↔ 0 ≤ (ψ g).toAdd
+      exact_mod_cast Iff.rfl
+    rw [← e]
+    exact ⟨fun ⟨_,h⟩ => h,fun h => ⟨hc,h⟩⟩
+  have hi : Surjective (χ⁻¹ : J →* Multiplicative ℤ) := by
+    intro x
+    obtain ⟨g,hg⟩ := hχ x⁻¹
+    exact ⟨g,by rw [MonoidHom.inv_apply,hg,inv_inv]⟩
+  have he : (fun g => -((χ g).toAdd : ℝ)) = (fun g => ((χ⁻¹ g).toAdd : ℝ)) := by
+    funext g
+    rw [MonoidHom.inv_apply,toAdd_inv,Int.cast_neg]
+  rw [he, hs χ hχ, hs χ⁻¹ hi, ← fg_ker_iff_fp_one χ hχ R]
+  exact ⟨fg_of_fp_one _ R,fun h => @fp_one_of_fg χ.ker _ h R _⟩
+
 /-- Exact homological degree-one formula on the entire translation
 subspace. Neither a classifying-space theorem nor a Sigma comparison
 theorem is needed. -/
@@ -6010,6 +6195,55 @@ theorem first_two_lengths (R : Type) [CommRing R] [Nontrivial R] (n : ℕ) (hn :
   · exact (sharp_second_degree R).2.1
 
 end Resolution
+
+/-- The translation lattice is a split quotient. -/
+theorem translation_split (A : OrderAction U X) (d : ℕ) :
+    ∃ (π : Ambient A d →* Multiplicative (Vec d)) (s : Multiplicative (Vec d) →* Ambient A d),
+      (∀ x, π (s x) = x) ∧ (∀ g, (π g).toAdd = Z g.right) := by
+  let π := (MonoidHom.snd (Wreath A) (Multiplicative (Vec d))).comp
+    (SemidirectProduct.rightHom : Ambient A d →* Actors A d)
+  let s : Multiplicative (Vec d) →* Ambient A d :=
+    SemidirectProduct.inr.comp (MonoidHom.inr (Wreath A) (Multiplicative (Vec d)))
+  exact ⟨π,s,fun _ => rfl,fun _ => rfl⟩
+
+/-- The sum of exponents of all letters is unchanged by every actor. -/
+private theorem letter_total (L : GraphAction H V) :
+    ∃ χ : ProductGroup L →* Multiplicative ℤ, ∀ v, (χ ⟨letter L v,1⟩).toAdd = 1 := by
+  let p : RAAG L →* Multiplicative ℤ :=
+    PresentedGroup.toGroup (f:=fun _ => Multiplicative.ofAdd (1:ℤ)) (by
+      rintro _ ⟨a,b,_,rfl⟩
+      simp [FreeGroup.lift_apply_of])
+  have h (v) : p (letter L v) = Multiplicative.ofAdd (1:ℤ) :=
+    PresentedGroup.toGroup.of _
+  let χ : ProductGroup L →* Multiplicative ℤ :=
+    SemidirectProduct.lift p 1 (by
+      intro g
+      apply PresentedGroup.ext
+      intro v
+      change p (permute L g (letter L v)) = MulAut.conj (1 : Multiplicative ℤ) (p (letter L v))
+      rw [perm_letter,h,h, MulAut.conj_apply,one_mul,inv_one,mul_one]
+      )
+  refine ⟨χ,fun v => ?_⟩
+  change (p (letter L v) * 1).toAdd = 1
+  rw [mul_one,h]
+  rfl
+
+/-- A limitation of the linear-order model. The sum of the Artin
+exponents detects a character outside the translation subspace. -/
+theorem extra_character [Nonempty X] (A : OrderAction U X) (hd : 0 < d) :
+    ∃ χ : Ambient A d → ℝ, RealCharacter _ χ ∧ ∀ w : Fin d → ℝ, χ ≠ realLift A w := by
+  obtain ⟨x⟩ := (inferInstance : Nonempty X)
+  let j : Fin d := ⟨0,hd⟩
+  let a : Arrow X d := ⟨j,x,x,(j,false),0,fun _ => rfl,fun _ => rfl⟩
+  obtain ⟨χ,hχ⟩ := letter_total (arrows A d)
+  let g : Ambient A d := ⟨letter (arrows A d) a,1⟩
+  have hg : (χ g).toAdd = 1 := hχ a
+  refine ⟨fun z => ((χ z).toAdd : ℝ),⟨fun u v => by simp [toAdd_mul],g,?_⟩,?_⟩
+  · simp [hg]
+  · intro w h
+    have e := congrFun h g
+    change ((χ g).toAdd : ℝ) = evalR w 0 at e
+    simp [hg,evalR] at e
 
 end
 end Schesler

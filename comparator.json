@@ -81,7 +81,11 @@
     "Schesler.Resolution.sharp_second_degree",
     "Schesler.Resolution.fp_zero",
     "Schesler.Resolution.first_two_drops",
-    "Schesler.Resolution.first_two_lengths"
+    "Schesler.Resolution.first_two_lengths",
+    "Schesler.Resolution.fg_ker_iff_fp_one",
+    "Schesler.Resolution.discrete_hom_sigma_one",
+    "Schesler.translation_split",
+    "Schesler.extra_character"
   ],
   "permitted_axioms": [
     "propext",
