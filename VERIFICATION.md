@@ -2,58 +2,61 @@
 
 **21 December 2026** · Lean 4.37.1 · Mathlib v4.37.1
 
-The original definitions and the seven-argument reduction are unchanged. The new theorem `Schesler.Circle.full_solution` has exactly the existential conclusion of `Schesler.Circle.full_reduction`. Every geometric argument has a closed proof. The positive-rank theorem `Schesler.Circle.extension_unconditional` likewise discharges the hypotheses of `extension_formula`.
+The proof uses the Lean files at [4e662f8a98ccce839cf1341702f70bb2687047d8](https://github.com/TaifengYi/Schesler-Problem/commit/4e662f8a98ccce839cf1341702f70bb2687047d8). The manuscript, this record and the checksums are distributed alongside those sources. Use the complete archive or the repository revision that contains this record for the checksum commands.
 
-| Check on the packaged sources | Result | Record |
+## What was verified
+
+[Challenge.lean](Challenge.lean) specifies two theorems independently of the proof. The configured proof module is [Geometry.lean](Geometry.lean).
+
+- `Schesler.Circle.extension_unconditional` gives the structural conclusions and both all-degree formulas for every positive rank. The witnesses are the constructed group and its projection. There is no geometric premise.
+- `Schesler.Circle.full_solution` requires the same properties in rank two and all three answers on the same group. The proof applies the earlier reduction to the seven proved results. The direct instantiation on `Circle.G 2` is also available as `Circle.rank_two_solution`.
+
+| Check | Local result | Log |
 | --- | --- | --- |
-| Clean default Lake build | Completed with zero warnings | [Build](checks/Build.txt) |
-| Original Lean axiom audit | 104 of 104 passed | [Audit](checks/Audit.txt) |
-| Additional Lean axiom audit | 47 of 47 passed | [GeometryAudit](checks/GeometryAudit.txt) |
-| Fresh kernel replay over imported dependencies | 99 local modules and 4,067 unique declaration names | [Replay](checks/Replay.txt) |
-| Statement-only challenge build | 104 deliberate placeholders | [ChallengeBuild](checks/ChallengeBuild.txt) |
-| con-ron in verified comparison mode | 114 of 114 targets justified, 35,160 declarations accepted on the solution side | [ExtendedComparison](checks/ExtendedComparison.txt) |
+| Project source checks | 107 Lean files with module headers, maximum 9,940 lines | [Source](checks/Source.txt) |
+| Clean default build | 100 local modules, no warnings | [Build](checks/Build.txt) |
+| Axiom reports | 104 original, 47 geometric and concluding, 10 companion declarations | [Original](checks/Audit.txt), [Geometry](checks/GeometryAudit.txt), [Companion](paper/CompanionAudit.txt) |
+| Kernel replay through Geometry | 100 modules and 4,075 distinct declaration names | [Replay](checks/Replay.txt) |
+| Kernel replay including Paper | 101 modules and 4,118 distinct declaration names | [Companion replay](paper/CompanionReplay.txt) |
+| Two independent statement files | 2 and 104 intentional placeholders | [Statement builds](checks/ChallengeBuild.txt) |
+| con-ron verified comparison, default | 2/2 justified, 33,288 solution declarations accepted | [Default](checks/PrimaryComparison.txt) |
+| Historical comparison | 104/104 justified | [Historical](checks/LegacyComparison.txt) |
+| Extended comparison | 114/114 justified, 35,167 solution declarations accepted | [Extended](checks/ExtendedComparison.txt) |
 
-Both axiom audits report exactly `propext`, `Classical.choice` and `Quot.sound` for each listed theorem. In particular, this holds for the seven individual proofs, `seven_inputs`, `all_degrees_unconditional`, `extension_unconditional`, `rank_two_solution`, `full_solution`, `strict_descent`, `missed_countable`, `missed_null` and `both_dense`.
+The lists overlap. The extended set includes the two default targets. All 161 axiom reports list exactly `propext`, `Classical.choice` and `Quot.sound`. The replay scripts use private module data to see the bodies of the declarations. They reject either statement module in the proof closure, local axioms and proof holes, and replay the local declarations in the Lean kernel against the imported external dependencies.
 
-## Reproduce the checks
+## Reproduce
 
-Use a clean extraction of the archive. From the directory containing `lakefile.toml`, check the manifest and build with the pinned toolchain.
+From a clean checkout or extraction, run the following commands in the directory containing `lakefile.toml`. The optional source check uses Python 3.11 or newer.
 
 ```sh
 sha256sum --check SHA256SUMS
+sha256sum --check paper/SHA256SUMS
+python3 check_sources.py
 lake exe cache get
 lake build
 lake env lean Audit.lean
 lake env lean GeometryAudit.lean
 lake env lean Replay.lean
+lake env lean -o .lake/build/lib/lean/Paper.olean Paper.lean
+lake env lean paper/ReplayPaper.lean
 ```
 
-The first two Lean scripts independently report dependencies of the selected theorems. The last script imports Geometry and Lean's replay facility. It rejects any local axiom, proof hole or import of Challenge in the proof closure. It then replays the local declarations against a fresh kernel environment with the external dependencies loaded.
-
-For comparison against the statement side, also run
+For the comparisons, put Lean's `leanexport` and `con-ron` executables on the search path. Run
 
 ```sh
-lake build Challenge
+lake build Challenge LegacyChallenge
 lake env python3 verify_extended.py
+lake env python3 verify_extended.py --legacy
 ```
 
-Python 3, `leanexport` and `con-ron` must be available. The script uses only the Python standard library. The default Lake build intentionally excludes the statement-side module. Its 104 expected warnings concern the original target statements.
+The first Python invocation runs the default and extended comparisons. Use `--primary` or `--extended` to select one. The second invocation independently compares the original 104 targets against Solution. The script exports the targets from each module separately and invokes `con-ron --verified --jobs=4 --compare`. It checks that the reported justified names match the requested names.
 
-## What the extended comparison checks
+The default [configuration](comparator.json) selects two goals. The [historical configuration](legacy-comparator.json) uses the earlier statements now in LegacyChallenge. For the extended comparison a temporary statement module adds `brown_input`, `Circle.lift_all`, `graph_wreath`, `central_action`, `f_index`, `sigma_index`, `comparison_input`, `seven_inputs` and the two unconditional results. All names have prefix `Schesler.`. The default Lake build excludes the statement files.
 
-[comparator.json](comparator.json) lists the original 104 targets for Challenge and Solution. [verify_extended.py](verify_extended.py) keeps that list intact and adds the following ten goals in an isolated temporary module importing only Challenge.
+## Scope and provenance
 
-| Count | Additional goals in the Schesler namespace |
-| --- | --- |
-| 7 | `brown_input`, `Circle.lift_all`, `graph_wreath`, `central_action`, `f_index`, `sigma_index`, `comparison_input` |
-| 1 | `seven_inputs` |
-| 2 | `Circle.extension_unconditional`, `Circle.full_solution` |
-
-The script supplies only the ten statements on the comparison side. It exports both sides separately and invokes `con-ron --verified --jobs=4 --compare ExtendedChallenge.ndjson Geometry.ndjson`. The statement-side placeholders generate deliberate warnings. The checker requires actual proofs in the solution export. The other direct corollaries in Geometry are included in the Lean audits and kernel replay. Their separate names are outside this 114-target comparison.
-
-## Provenance and limits
-
-- The baseline matches commit `0459cd497b8ac18b56ccdfe8db5b144f64044854` of the source project. The SHA-256 values for Solution and Challenge remain `7ed27f5ab322957cb2c5bccfc8d1d2016455cb712535070017b052e1ae754118` and `335d4c5a3be829e75d62f14b9410a510f80e6371eb3558f6b22285d751841d42`.
-- Lean commit `6be762c4573d467cf3159beda61a8e74cc269a36` and Mathlib commit `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` were used. The project build directory was empty at the start. Lake used local path overrides for the pinned dependency checkouts and the Mathlib cache. The archive contains canonical dependency references. A fresh network fetch was not tested.
-- The original comparator configuration is preserved. The extended comparison was run directly with con-ron in verified mode. No new registry submission, sandboxed registry verdict or independent human mathematical review is claimed.
-- The separate general statement called `DiscreteInput` in the older reduction is outside the seven inputs. Its application to the fixed-cut example is bypassed in [FixedCut.lean](FixedCut.lean). The geometric conventions and the exact scope of both constructions are described in [PROOF_GUIDE.md](PROOF_GUIDE.md).
+- [SolutionCore.lean](SolutionCore.lean) contains the construction and most of the reduction. [Solution.lean](Solution.lean) imports it and supplies the character formulas and concluding reduction. Naming the canonical subgroup instance explicitly in both statements and solution avoids a difference in automatically generated proof names after the split. Its proof is `inferInstance`.
+- Lean commit `6be762c4573d467cf3159beda61a8e74cc269a36` and Mathlib commit `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` were used with a new project build directory. Lake used local overrides for the pinned dependency checkouts and the existing Mathlib cache. The distribution uses canonical Git references. A fresh network download was not tested.
+- The seven geometric inputs are closed proofs. The earlier `DiscreteInput` is outside their conjunction and neither final theorem assumes it. See [the mathematical guide](PROOF_GUIDE.md) for the distinct character spaces in the two constructions.
+- [Palomar](https://palomar-registry.org/how-to-submit) requires a public repository and an immutable commit. The root contains the project, metadata, licence and comparison configuration. The source check is a local safeguard. The registry has its own protected Comparator run, independent checkers, rendering and review. No registration, registry verdict or independent human review is claimed.

@@ -4,6 +4,12 @@
 
 [Geometry.lean](Geometry.lean) proves all seven inputs of the original moving-cut reduction. The main theorem `Schesler.Circle.full_solution` has no geometric hypotheses. It gives one group and one split projection of rank two satisfying `VerifiedPart`, `AllDegrees` and `ThreeProperties` together. The general theorem `Schesler.Circle.all_degrees_unconditional` works on the explicit projection in every positive rank.
 
+[Read the manuscript](paper/Schesler.pdf) · [Check the formal statements](Challenge.lean) · [Reproduce the checks](VERIFICATION.md)
+
+The default [comparison](comparator.json) names the unconditional existence theorem for each positive rank and the combined answer in rank two. In the first, fix a dimension and look at an integer direction whose coordinates have no common factor. The sum of the absolute coordinates is the first degree in which that direction disappears. This determines the finiteness of every lattice subgroup preimage as well. In the second, the very same rank-two group witnesses strict descent, a non-open intersection and a sequence of proper subgroups with kernels of every finite finiteness length.
+
+The 279-line statement file imports only Mathlib modules. Neither it nor the file of historical targets is imported by the proof. [Paper.lean](Paper.lean) gives the formulas in the notation of the paper and verifies the three-arrow example of Figures 2 and 3.
+
 ## Check the result
 
 From the project root, with the pinned Lean toolchain and dependencies available, run
@@ -44,7 +50,7 @@ In rank two the intersection fails to be relatively open. For each $n\ge0$ the s
 
 ## The seven original inputs
 
-All names in this table have prefix `Schesler.`. The definitions and original reduction remain in the unchanged [Solution.lean](Solution.lean).
+All names in this table have prefix `Schesler.`. The original construction and reduction are divided between [SolutionCore.lean](SolutionCore.lean) and [Solution.lean](Solution.lean).
 
 | Required statement | Proof | Entry module |
 | --- | --- | --- |
@@ -75,7 +81,7 @@ To transfer the obstruction, `includeExpanded_transversal` supplies four represe
 
 ## Earlier fixed-cut model
 
-In the following sections $G_d$ denotes the earlier ordered model. Its obstruction proofs are also used in the circle construction. The theorem `extra_character` concerns this earlier model alone.
+From here through the discussion of the earlier model, $G_d$ is local notation for the fixed-cut example. The manuscript reserves $G_d$ for the moving-cut extension. Its obstruction proofs are also used in the circle construction. The theorem `extra_character` concerns this earlier model alone.
 
 Fix the ordered dyadic action defined below. The group $G_d$ constructed in the proof is torsion-free and finitely generated for $d>0$. It carries a family of integral characters indexed by vectors $v$ in $\mathbb Z^d$. For each primitive $v$, the character is onto. Write $q=\|v\|_1$ and $K_v$ for its kernel. Lean proves the following without any assumed geometric finiteness criterion.
 
@@ -157,7 +163,7 @@ The exponent-sum character in the fixed-cut construction is nonzero on an Artin 
 
 ## Original comparison targets
 
-All names below have prefix `Schesler.`. The moving-cut rows use the namespace `Schesler.Circle`. Read `Challenge.lean` for the exact statements and `Solution.lean` for their proofs.
+All names below have prefix `Schesler.`. The moving-cut rows use the namespace `Schesler.Circle`. See [LegacyChallenge.lean](LegacyChallenge.lean) for these earlier statements and the two Solution modules for their proofs. They remain available as a separate regression test.
 
 | Declaration | Meaning |
 | --- | --- |
@@ -213,8 +219,8 @@ All names below have prefix `Schesler.`. The moving-cut rows use the namespace `
 
 ## Sources and credits
 
-- Yi Taifeng, *Strict descent of the BNSR invariants in every degree*, research draft, 21 December 2026, sections 1 and 3–6.
-- E. Schesler, [Some problems in geometric group theory](https://eduardschesler.de/Questions___homepage.pdf#page=3), Problem 3.2. See also [The Kourovka Notebook](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt-2.pdf#page=203), issue 21, Problem 21.119.
+- Yi Taifeng, *Strict descent of the BNSR invariants in every degree*, [research manuscript](paper/Schesler.pdf), 21 December 2026, Theorem 1 and Corollary 2.
+- E. Schesler, [Some problems in geometric group theory](https://eduardschesler.de/Questions___homepage.pdf#page=3), Problem 3.2 (former PDF location, [online list under revision](https://eduardschesler.de/openproblems.html)). See also [The Kourovka Notebook](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt-2.pdf#page=203), issue 21, Problem 21.119.
 - P. H. Kropholler and A. Martino, [Graph-wreath products and finiteness conditions](https://arxiv.org/abs/1407.0302), Theorems A and B, Theorem 2.4 and Lemma 2.5. The discussion before Corollary 6.4 describes the dyadic action. For the intended Thompson group input see also [Brown](https://pi.math.cornell.edu/~kbrown/scan/1987.0044.0045.pdf) and [Cannon, Floyd and Parry](https://www.imo.universite-paris-saclay.fr/~emmanuel.breuillard/Cannon.pdf).
 - J. Meier, H. Meinert and L. VanWyk, [Higher generation subgroup sets and the Σ-invariants of graph groups](https://ems.press/journals/cmh/articles/217). See also S. Witzel and M. C. B. Zaremsky, [The Σ-invariants of Thompson’s group F via Morse theory](https://arxiv.org/abs/1501.06682). These give context for the geometric hypotheses. They are not Lean dependencies.
 - The proof of `extendSeed` modifies the back-and-forth argument in [Mathlib](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Order/CountableDenseLinearOrder.lean), copyright 2020 David Wärn, Apache-2.0. It starts with a prescribed finite partial isomorphism.
@@ -223,7 +229,7 @@ All names below have prefix `Schesler.`. The moving-cut rows use the namespace `
 
 ## AI disclosure
 
-GPT-6.3 Astra had access to Wolfram Alpha and Visual Studio Code and provided substantial assistance with developing the proof, writing the manuscript and preparing the Lean formalization. The author takes full responsibility for the contents of this work. Additional AI-assisted Lean development supplied the seven proofs, the unconditional assembly and the verification scripts in this package.
+GPT-6.3 Astra had access to Wolfram Alpha and Visual Studio Code and provided substantial assistance with developing the proof, writing the manuscript and preparing the Lean formalization. The author takes full responsibility for the contents of this work. Additional AI-assisted Lean development supplied the seven proofs, the unconditional assembly and the verification scripts in this package. Further assistance covered the module conversion, comparison targets, manuscript revision and formal check of the illustrated clique.
 
 ## Authorship and licence
 

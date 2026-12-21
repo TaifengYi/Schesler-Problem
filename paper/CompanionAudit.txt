@@ -1,3 +1,4 @@
+'Schesler.Paper.triangle_check' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Schesler.Paper.below_q' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Schesler.Paper.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Schesler.Paper.coordinates_apply' depends on axioms: [propext, Classical.choice, Quot.sound]

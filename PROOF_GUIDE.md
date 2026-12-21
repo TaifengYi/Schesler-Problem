@@ -1,6 +1,6 @@
 # Guide to the all-degree proof
 
-Start with [Geometry.lean](Geometry.lean). The theorem `Schesler.seven_inputs` is the conjunction of the original seven obligations. The proof of `Schesler.Circle.full_solution` applies `full_reduction` to the seven closed terms. The theorem `rank_two_solution` also gives the conclusion directly for `Circle.G 2`. For the exact definitions of the target properties, see `TypeF`, `InSigma`, `ThreeProperties`, `Resolution.TypeFP`, `Resolution.HomSigma`, `Circle.VerifiedPart` and `Circle.AllDegrees` in [Solution.lean](Solution.lean).
+Start with [Geometry.lean](Geometry.lean). The theorem `Schesler.seven_inputs` is the conjunction of the original seven obligations. The proof of `Schesler.Circle.full_solution` applies `full_reduction` to the seven closed terms. The theorem `rank_two_solution` also gives the conclusion directly for `Circle.G 2`. For the exact definitions of the target properties, see `TypeF`, `InSigma`, `ThreeProperties`, `Resolution.TypeFP`, `Resolution.HomSigma`, `Circle.VerifiedPart` and `Circle.AllDegrees` across [SolutionCore.lean](SolutionCore.lean) and [Solution.lean](Solution.lean).
 
 ## 1. CW models and finite index
 
