@@ -33,6 +33,7 @@ public import Mathlib.Algebra.Order.Archimedean.Basic
 public import Mathlib.RingTheory.FiniteType
 public import Mathlib.Algebra.Module.Projective
 public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
 @[expose] public section
 
 open Finset Function
@@ -1977,8 +1978,6 @@ theorem schesler_reduction (input : OrderInput) (km : GraphWreathInput) :
   have h := reduction (ordered_seed input crit) crit
   exact ⟨h,proper_of_single h⟩
 
-
-
 namespace DyadicAction
 
 /-- The subring of dyadic rationals. -/
@@ -2063,8 +2062,6 @@ def action : OrderAction F Points where
     map_rel_iff' := g.val.le_iff_le }
   unit _ := rfl
   comp _ _ _ := rfl
-
-
 
 /-- Splice two dyadic maps at a common value. -/
 theorem stitch {g h : D ≃o D} (hg : PL g) (hh : PL h) (r : D) (he : g r = h r) :
@@ -2219,8 +2216,6 @@ theorem segment {a b c d : D} (hab : a < b) (hcd : c < d) :
   · rw [hl a hap,eg,sub_self,mul_zero,add_zero]
   · rw [hr b hpb,eh,sub_self,mul_zero,add_zero]
 
-
-
 /-- Build a piecewise linear increasing bijection from a finite order pattern.
 The right endpoint is allowed to vary in the recursion. -/
 private theorem interpolateBelow {I : Type} (x y : I → Points)
@@ -2310,9 +2305,6 @@ theorem infinite_points : Infinite Points := by
     exact ⟨⟨y,x.property.1.trans hy,hz⟩,hy⟩
   infer_instance
 
-
-
-
 /-- A subgroup on an arbitrary dyadic interval with internal marked points.
 For an empty set this is a rescaled copy of Thompson's group. -/
 private def block (a b : D) (s : Finset D) : Subgroup (D ≃o D) where
@@ -2374,7 +2366,6 @@ private theorem atom_equiv {a b : D} (h : a < b) :
     apply Subtype.ext
     change g * (f.val * h.val) * g⁻¹ = (g * f.val * g⁻¹) * (g * h.val * g⁻¹)
     simp [mul_assoc]
-
 
 private theorem sep_comm {a b x : D} {u v : D ≃o D}
     (hu : Supported u a x) (hv : Supported v x b) : u * v = v * u := by
@@ -2445,7 +2436,6 @@ private theorem split_block {a b x : D} {s : Finset D}
     refine ⟨(⟨f,hL⟩,⟨_,hR⟩),Subtype.ext ?_⟩
     change f * (f⁻¹ * g.val) = g.val
     exact mul_inv_cancel_left _ _
-
 
 private def oneCopy : F ≃* (Fin 1 → F) where
   toFun f _ := f
@@ -2521,8 +2511,6 @@ theorem pointwise_all (hb : BrownInput) (s : Finset Points) : AllF (keep action 
   obtain ⟨Y,t,t2,conn,cw,hc,⟨y,⟨f⟩⟩,he⟩ := hb s.card m
   exact ⟨Y,t,t2,conn,cw,hc,⟨y,⟨f.trans (stabilizer s).symm⟩⟩,he⟩
 
-
-
 /-- The concrete group supplies the ordered seed once its powers are of type F∞. -/
 theorem order_input (brown : BrownInput) : OrderInput :=
   ⟨Points, F, inferInstance, infinite_points, inferInstance, action, oligo, pointwise_all brown⟩
@@ -2538,7 +2526,6 @@ theorem concrete_reduction (brown : BrownInput) (km : GraphWreathInput) :
   schesler_reduction (order_input brown) km
 
 end DyadicAction
-
 
 section Geometric
 variable {G Y : Type}
@@ -2609,7 +2596,6 @@ def CentralActionInput : Prop :=
 def realLift (A : OrderAction U X) (w : Fin d → ℝ) (g : Ambient A d) : ℝ :=
   evalR w (Z g.right)
 
-
 section SigmaInvariance
 variable {G K : Type} [Group G] [Group K]
 
@@ -2662,8 +2648,6 @@ theorem sigma_scale (χ : G → ℝ) {t : ℝ} (ht : 0 < t) (m : ℕ) :
   refine ⟨fun h => ?_,sigma_dilate ht⟩
   simpa only [← mul_assoc,inv_mul_cancel₀ ht.ne',one_mul] using sigma_dilate (inv_pos.mpr ht) h
 end SigmaInvariance
-
-
 
 section Antipode
 
@@ -2752,8 +2736,6 @@ def antipode (d : ℕ) : Ambient A d ≃* Ambient A d where
 
 end Antipode
 
-
-
 /-- Central representatives of the witnesses to nonvanishing.
 The marked lamp projection keeps the entire translation coordinate. -/
 theorem central_witnesses (A : OrderAction U X) (w : Fin d → ℝ)
@@ -2768,8 +2750,6 @@ theorem central_witnesses (A : OrderAction U X) (w : Fin d → ℝ)
     funext i
     exact congrFun (congrArg Multiplicative.toAdd hb) (Sum.inr i)
   exact ⟨b,hc,by rw [hz];exact hne⟩
-
-
 
 theorem real_coord_character (A : OrderAction U X) (w : Fin d → ℝ) (hw : w ≠ 0) :
     RealCharacter (Actors A d) (fun g => evalR w (Z g)) := by
@@ -2796,8 +2776,6 @@ theorem real_lift_antipode (A : OrderAction U X) (w : Fin d → ℝ) (g : Ambien
     realLift A w (antipode A d g) = -realLift A w g := by
   change evalR w (- Z g.right) = -evalR w (Z g.right)
   simp [evalR,sum_neg_distrib]
-
-
 
 section SigmaFormula
 variable [Infinite X] (A : OrderAction U X)
@@ -2851,8 +2829,6 @@ theorem sigma_formula (hd : 0 < d) (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ) 
 
 end SigmaFormula
 
-
-
 /-- The proper finite-index witnesses can all be chosen inside this
 specific group, without changing the ambient group used for the rays. -/
 theorem proper_in_ambient [Infinite X] (A : OrderAction U X)
@@ -2878,8 +2854,6 @@ theorem proper_in_ambient [Infinite X] (A : OrderAction U X)
   have hi := (hK i).1
   rw [he,(hK j).1] at hi
   omega
-
-
 
 /-- The slopes (x,1) form a continuous family for the topology of
 pointwise convergence on real functions on the ambient group. -/
@@ -2944,8 +2918,6 @@ theorem three_properties : ThreeProperties (Ambient A 2) := by
     exact hs.preimage (continuous_sigmaPath A)
 end Three
 
-
-
 /-- The three conclusions for a fixed group, conditional on four general inputs. -/
 theorem schesler_three (brown : DyadicAction.BrownInput) (km : GraphWreathInput)
     (disc : DiscreteInput) (suff : CentralActionInput) :
@@ -2974,7 +2946,6 @@ def IndependentClasses (G R : Type) [Group G] [CommRing R] (n : ℕ) : Prop :=
     ∀ (s : Finset ℕ) (a : ℕ → R) (b : List G → R), Fixed b n →
       (∀ l : List G, l.length = n+1 → ∑ i ∈ s, a i * z i l = del b l) →
       ∀ i ∈ s, a i = 0
-
 
 def prism (g : G) (b : List G → R) : List G → R
   | [] => 0
@@ -3133,8 +3104,6 @@ theorem box_boundary (gs : List G) (hc : gs.Pairwise Commute)
       simp [box, del, prism]
     · rw [ih htail (prism g b) hfix hgs, neg_zero]
 
-
-
 /-- Evaluate an integral linear combination of vertices. -/
 def lin (f : V → R) : (V →₀ ℤ) →+ R :=
   Finsupp.liftAddHom (fun i => AddMonoidHom.mk' (fun k : ℤ => k • f i)
@@ -3218,8 +3187,6 @@ theorem cup_translate (c : G → V →₀ ℤ) (g : G) (e : V →₀ ℤ)
   induction xs generalizing F x with
   | nil => rfl
   | cons y ys ih => simp only [List.map_cons, cup, he, add_sub_add_left_eq_sub, ih]
-
-
 
 /-- Insert one vertex into every position, with alternating signs. -/
 def alternatingInsert (v : V) (F : List V → R) : List V → R
@@ -3324,8 +3291,6 @@ theorem alternating_sorted {r : V → V → Prop} (ha : ∀ x y, r x y → ¬ r 
         exact ha v x ((List.pairwise_cons.mp hs).1 x (by simp))
           ((List.pairwise_cons.mp (hf _ hw)).1 v (by simp))
       rw [alternatingInsert, hz, sub_zero]
-
-
 
 private theorem lin_transport (e : V ≃ V) (u : V →₀ ℤ) (F : V → R) :
     lin F (Finsupp.domCongr e u) = lin (F ∘ e) u := by
@@ -3509,7 +3474,6 @@ theorem orbit_classes (R : Type) [CommRing R] (n : ℕ) (hn : n ≠ 0)
 
 end Graph
 
-
 private theorem cycleSorted (X : Type) [LinearOrder X] [Infinite X]
     (v : Vec d) (j : Fin d) (hj : 0 < v j) (hv : weight v = n+1) :
     ∃ p : Pattern X d (n+1), ClosedEdges p.x p.y univ ∧ signature p.c univ = v ∧ StrictMono p.x := by
@@ -3595,7 +3559,6 @@ theorem kernel_classes [Infinite X] (A : OrderAction U X)
   rw [he]
   exact lattice_classes A R (perp v) v hne (fun _ hz => hz)
 
-
 /-- All positive degrees in one group, with arbitrary nontrivial coefficients. -/
 theorem all_degrees (n : ℕ) :
     Surjective (character DyadicAction.action (slope n)) ∧
@@ -3607,6 +3570,1074 @@ theorem all_degrees (n : ℕ) :
   have hw : weight (slope n) = n+1 := by simp [weight,Fin.sum_univ_two,slope]
   exact hw ▸ kernel_classes DyadicAction.action R (slope n) hv
 end Bar
+
+namespace Resolution
+
+/-- Free R[G]-module of rank k, displayed as an R-module with a G-action. -/
+abbrev Free (G R : Type) [CommRing R] (k : ℕ) := (G × Fin k) →₀ R
+
+variable {G R M : Type} [Monoid G] [CommRing R] [AddCommGroup M] [Module R M]
+
+/-- Left translation on the free module. -/
+def act {k : ℕ} (g : G) : Free G R k →ₗ[R] Free G R k :=
+  Finsupp.lmapDomain R R fun i => (g * i.1, i.2)
+
+/-- One stage of a finite free resolution. -/
+structure Cover (ρ : G → M →ₗ[R] M) where
+  rank : ℕ
+  proj : Free G R rank →ₗ[R] M
+  onto : Surjective proj
+  equiv : ∀ g x, proj (act g x) = ρ g (proj x)
+
+variable {ρ : G → M →ₗ[R] M}
+
+/-- G acts on the next syzygy by restriction. -/
+def kerAct (p : Cover ρ) (g : G) : p.proj.ker →ₗ[R] p.proj.ker :=
+  (act g).restrict fun x hx => by
+    rw [LinearMap.mem_ker] at hx ⊢
+    rw [p.equiv, hx, map_zero]
+
+/-- Finite free modules in degrees zero through n, exact below degree n. -/
+def finiteRes (G R : Type) [Monoid G] [CommRing R] :
+    ℕ → (M : Type) → [AddCommGroup M] → [Module R M] → (G → M →ₗ[R] M) → Prop
+  | 0, _, _, _, ρ => Nonempty (Cover ρ)
+  | n+1, _, _, _, ρ => ∃ p : Cover ρ, finiteRes G R n p.proj.ker (kerAct p)
+
+/-- Type FP over R via a partial finite free resolution of the trivial module. -/
+def TypeFP (G R : Type) [Monoid G] [CommRing R] (n : ℕ) : Prop :=
+  finiteRes G R n R fun _ => LinearMap.id
+
+private structure Frame (K G : Type) [Group K] [Monoid G] where
+  inc : K →* G
+  back : G → K
+  equiv : ∀ g x, back (inc g * x) = g * back x
+
+variable {K : Type} [Group K]
+open Filter
+
+private theorem act_single {k : ℕ} (g : G) (i : G × Fin k) (a : R) :
+    act g (Finsupp.single i a) = Finsupp.single (g * i.1, i.2) a := by
+  rw [act, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+
+private theorem act_mul {k : ℕ} (g h : G) (u : Free G R k) :
+    act (g*h) u = act g (act h u) := by
+  have e : (act (R:=R) (k:=k) (g*h)) = (act g).comp (act h) := by
+    apply Finsupp.lhom_ext
+    intro i a
+    simp only [LinearMap.comp_apply, act_single, mul_assoc]
+  exact DFunLike.congr_fun e u
+
+private theorem act_one {k : ℕ} (u : Free G R k) : act (1 : G) u = u := by
+  have e : (act (R:=R) (k:=k) (1 : G)) = LinearMap.id := by
+    apply Finsupp.lhom_ext
+    intro i a
+    simp only [act_single, one_mul, Prod.mk.eta, LinearMap.id_apply]
+  exact DFunLike.congr_fun e u
+
+omit [Monoid G] in
+private theorem free_ext {k : ℕ} {f h : Free G R k →ₗ[R] R}
+    (e : ∀ i, f (Finsupp.single i 1) = h (Finsupp.single i 1)) : f = h := by
+  apply Finsupp.lhom_ext
+  intro i a
+  have aux : Finsupp.single i a = a • Finsupp.single i (1 : R) := by
+    rw [Finsupp.smul_single, smul_eq_mul, mul_one]
+  rw [aux, map_smul, map_smul, e]
+
+private abbrev Cochain (G R M : Type) [CommRing R] [AddCommGroup M] [Module R M] :=
+  List G → M →ₗ[R] R
+
+private def δ (b : Cochain G R M) : Cochain G R M
+  | [] => 0
+  | x :: xs => b xs - δ (fun ys => b (x :: ys)) xs
+
+/-- A family eventually vanishes uniformly on all positive translates of
+each fixed tuple and coefficient. -/
+private def Escapes (ρ : G → M →ₗ[R] M) (z : ℕ → Cochain G R M) : Prop :=
+  ∀ (l : List G) (x : M), ∀ᶠ i in atTop, ∀ g, z i (l.map (g * ·)) (ρ g x) = 0
+
+private def Invariant (f : Frame K G) (ρ : G → M →ₗ[R] M) (b : Cochain G R M) (r : ℕ) : Prop :=
+  ∀ g l, l.length = r → ∀ x, b (l.map (f.inc g * ·)) (ρ (f.inc g) x) = b l x
+
+private def Rich (f : Frame K G) (ρ : G → M →ₗ[R] M) (n : ℕ) : Prop :=
+  ∃ z : ℕ → Cochain G R M, (Surjective f.inc ∨ Escapes ρ z) ∧
+    (∀ i, Invariant f ρ (z i) (n+1) ∧ ∀ l, l.length = n+2 → δ (z i) l = 0) ∧
+    ∀ (s : Finset ℕ) (a : ℕ → R) (b : Cochain G R M), Invariant f ρ b n →
+      (n = 0 → b = 0) →
+      (∀ l : List G, l.length = n+1 → ∀ x, ∑ i ∈ s, a i * z i l x = δ b l x) →
+      ∀ i ∈ s, a i = 0
+
+section Differential
+omit [Monoid G]
+
+private theorem δ_eval (b : Cochain G R M) (l : List G) (x : M) :
+    δ b l x = Bar.del (fun t => b t x) l := by
+  induction l generalizing b with
+  | nil => rfl
+  | cons g l ih => rw [δ, Bar.del, LinearMap.sub_apply, ih]
+
+private theorem δ_sub (b c : Cochain G R M) (l : List G) :
+    δ (fun t => b t - c t) l = δ b l - δ c l := by
+  induction l generalizing b c with
+  | nil => simp [δ]
+  | cons g l ih =>
+    rw [δ, δ, δ, ih (fun t => b (g :: t)) (fun t => c (g :: t))]
+    abel
+
+private theorem δ_sq (b : Cochain G R M) (l : List G) : δ (δ b) l = 0 := by
+  induction l generalizing b with
+  | nil => rfl
+  | cons g l ih =>
+    rw [δ]
+    simp only [δ, δ_sub, ih, sub_zero, sub_self]
+
+private theorem δ_linear (s : Finset ℕ) (a : ℕ → R) (b : ℕ → Cochain G R M)
+    (l : List G) : δ (fun t => ∑ i ∈ s, a i • b i t) l =
+      ∑ i ∈ s, a i • δ (b i) l := by
+  induction l generalizing b with
+  | nil => simp [δ]
+  | cons g l ih =>
+    rw [δ, ih (fun i t => b i (g :: t))]
+    simp only [δ, smul_sub, sum_sub_distrib]
+
+private theorem del_mul (r : R) (b : List G → R) (l : List G) :
+    Bar.del (fun t => r * b t) l = r * Bar.del b l := by
+  induction l generalizing b with
+  | nil => simp [Bar.del]
+  | cons g l ih =>
+    rw [Bar.del, Bar.del, ih (fun t => b (g :: t)), mul_sub]
+
+private theorem del_map {T : Type} (b : List T → R) (c : List G → R) (f : G → T) (l : List G)
+    (e : ∀ t : List G, t.length + 1 = l.length → b (t.map f) = c t) :
+    Bar.del b (l.map f) = Bar.del c l := by
+  induction l generalizing b c with
+  | nil => rfl
+  | cons g l ih =>
+    rw [List.map_cons, Bar.del, Bar.del, e l rfl]
+    congr 1
+    apply ih
+    intro t ht
+    exact e (g::t) (by simp [ht])
+
+end Differential
+
+private theorem δ_inv {f : Frame K G} {b : Cochain G R M} (h : Invariant f ρ b n) :
+    Invariant f ρ (δ b) (n+1) := by
+  intro g l hl x
+  rw [δ_eval, δ_eval]
+  exact del_map _ _ _ _ fun t ht => h g t (by omega) x
+
+section Groups
+variable {J : Type} [Group J]
+
+private def fullFrame (J : Type) [Group J] : Frame J J := ⟨MonoidHom.id J, id, fun _ _ => rfl⟩
+
+private theorem rich_of_classes (h : Bar.IndependentClasses J R n) :
+    Rich (fullFrame J) (fun _ : J => (LinearMap.id : R →ₗ[R] R)) n := by
+  obtain ⟨z, hz, hind⟩ := h
+  refine ⟨fun i l => LinearMap.toSpanSingleton R R (z i l), Or.inl (fun x => ⟨x,rfl⟩), ?_, ?_⟩
+  · intro i
+    constructor
+    · intro g l hl x
+      dsimp only [fullFrame, MonoidHom.id_apply]
+      rw [(hz i).1 g l hl]
+      rfl
+    · intro l hl
+      apply LinearMap.ext
+      intro x
+      rw [δ_eval]
+      change Bar.del (fun t => x * z i t) l = 0
+      rw [del_mul, (hz i).2 l hl, mul_zero]
+  · intro s a b hb _ e
+    refine hind s a (fun l => b l 1) (fun g l hl => hb g l hl 1) ?_
+    intro l hl
+    simpa only [δ_eval, LinearMap.toSpanSingleton_apply, smul_eq_mul, one_mul] using e l hl 1
+end Groups
+
+/-- Degree zero is detected by the finite set of free generators. In the
+monoid case even their entire translates eventually vanish. -/
+private theorem rich_zero {f : Frame K G} [Nontrivial R] (h : Rich f ρ 0) (p : Cover ρ) : False := by
+  obtain ⟨z, ctrl, hz, hind⟩ := h
+  have same (i : ℕ) (g : G) : z i [g] = z i [1] := by
+    have e := (hz i).2 [1,g] rfl
+    simpa only [δ, sub_zero, sub_eq_zero] using e
+  have done (s : Finset ℕ) (a : ℕ → R)
+      (comb : (∑ i ∈ s, a i • (z i [1]).comp p.proj) = 0) : ∀ i ∈ s, a i = 0 := by
+    refine hind s a 0 (by intro _ _ _ _; rfl) (fun _ => rfl) ?_
+    rintro (_ | ⟨g, _ | ⟨j, l⟩⟩) hl x
+    · contradiction
+    · obtain ⟨u, rfl⟩ := p.onto x
+      simpa only [same, δ, Pi.zero_apply, sub_zero, LinearMap.zero_apply, LinearMap.sum_apply,
+        LinearMap.smul_apply, LinearMap.comp_apply, smul_eq_mul] using DFunLike.congr_fun comb u
+    · simp at hl
+  rcases ctrl with onto|esc
+  case inr =>
+    have ev : ∀ᶠ i in atTop, ∀ j : Fin p.rank, ∀ g : G,
+        z i [1] (p.proj (Finsupp.single (g,j) 1)) = 0 := by
+      rw [eventually_all]
+      intro j
+      filter_upwards [esc [1] (p.proj (Finsupp.single (1,j) 1))] with i hi g
+      have e := hi g
+      rw [← p.equiv, act_single, List.map_cons, List.map_nil, mul_one, same] at e
+      exact e
+    obtain ⟨i,hi⟩ := ev.exists
+    have ee : (z i [1]).comp p.proj = 0 := by
+      apply free_ext
+      rintro ⟨g,j⟩
+      exact hi j g
+    have he := done {i} (fun _ => 1) (by simp [ee]) i (by simp)
+    exact one_ne_zero he
+  let v : ℕ → Fin p.rank → R := fun i j => z i [1] (p.proj (Finsupp.single (1,j) 1))
+  apply Module.Finite.not_linearIndependent_of_infinite (R:=R) v
+  rw [linearIndependent_iff']
+  intro s a e
+  have gen (j : Fin p.rank) : ∑ i ∈ s, a i * v i j = 0 := by
+    simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] using congrFun e j
+  have aux (i : ℕ) (g : G) (j : Fin p.rank) :
+      z i [1] (p.proj (Finsupp.single (g,j) 1)) = v i j := by
+    obtain ⟨u, rfl⟩ := onto g
+    have ee := (hz i).1 u [1] rfl (p.proj (Finsupp.single (1,j) 1))
+    rw [← p.equiv, act_single, List.map_cons, List.map_nil, mul_one, same] at ee
+    exact ee
+  have comb : (∑ i ∈ s, a i • (z i [1]).comp p.proj) = 0 := by
+    apply free_ext
+    rintro ⟨g, j⟩
+    simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply, aux,
+      smul_eq_mul, gen, LinearMap.zero_apply]
+  exact done s a comb
+
+variable (p : Cover ρ)
+
+/-- Use the first coordinate of each basis element as a cone vertex. -/
+private def cone (z : Cochain G R M) : Cochain G R (Free G R p.rank) :=
+  fun l => Finsupp.linearCombination R (fun i : G × Fin p.rank =>
+    z (i.1 :: l) (p.proj (Finsupp.single i 1)))
+
+private theorem cone_single (z : Cochain G R M) (l : List G) (i : G × Fin p.rank) :
+    cone p z l (Finsupp.single i 1) = z (i.1 :: l) (p.proj (Finsupp.single i 1)) := by
+  rw [cone, Finsupp.linearCombination_single, one_smul]
+
+private theorem cone_inv {f : Frame K G} {z : Cochain G R M} (hz : Invariant f ρ z (n+1)) :
+    Invariant f (act (R:=R)) (cone p z) n := by
+  intro g l hl x
+  suffices (cone p z (l.map (f.inc g * ·))).comp (act (f.inc g)) = cone p z l from
+    DFunLike.congr_fun this x
+  apply free_ext
+  intro i
+  rw [LinearMap.comp_apply, act_single, cone_single, cone_single]
+  have e := hz g (i.1 :: l) (by simp [hl]) (p.proj (Finsupp.single i 1))
+  rw [← p.equiv, act_single] at e
+  exact e
+
+private theorem cone_boundary {z : Cochain G R M} (l : List G)
+    (hz : ∀ g : G, δ z (g::l) = 0) : δ (cone p z) l = (z l).comp p.proj := by
+  apply free_ext
+  intro i
+  have e := hz i.1
+  rw [δ, sub_eq_zero] at e
+  rw [δ_eval, LinearMap.comp_apply, e, δ_eval]
+  simp only [cone_single]
+
+private def nextClass (z : Cochain G R M) : Cochain G R p.proj.ker :=
+  fun l => (cone p z l).comp p.proj.ker.subtype
+
+private theorem next_closed {f : Frame K G} {z : Cochain G R M}
+    (hz : Invariant f ρ z (n+1+1) ∧ ∀ l, l.length = n+1+2 → δ z l = 0) :
+    Invariant f (kerAct p) (nextClass p z) (n+1) ∧
+    ∀ l, l.length = n+2 → δ (nextClass p z) l = 0 := by
+  constructor
+  · intro g l hl x
+    exact cone_inv p hz.1 g l hl x.val
+  · intro l hl
+    apply LinearMap.ext
+    intro x
+    rw [δ_eval]
+    change Bar.del (fun t => cone p z t x.val) l = 0
+    rw [← δ_eval, cone_boundary p l (fun g => hz.2 _ (by simp [hl])),
+      LinearMap.comp_apply, LinearMap.mem_ker.mp x.property, map_zero]
+
+private theorem escapes_next {z : ℕ → Cochain G R M} (h : Escapes ρ z) :
+    Escapes (M:=p.proj.ker) (kerAct p) (fun i => nextClass p (z i)) := by
+  intro l x
+  change ∀ᶠ i in atTop, ∀ g, cone p (z i) (l.map (g * ·)) (act g x.val) = 0
+  generalize x.val = u
+  induction u using Finsupp.induction with
+  | zero => exact Eventually.of_forall (by simp)
+  | single_add j a u _ _ ih =>
+    filter_upwards [h (j.1 :: l) (p.proj (Finsupp.single j 1)), ih] with i hi hu g
+    have e := hi g
+    rw [List.map_cons, ← p.equiv, act_single] at e
+    rw [map_add, map_add, hu g, add_zero, act_single, cone,
+      Finsupp.linearCombination_single, e, smul_zero]
+
+variable (q : Free G R p.rank →ₗ[R] p.proj.ker)
+
+/-- Extend a cochain on the kernel. Conjugating the linear retraction by
+the first vertex restores equivariance. In arity zero we only extend zero. -/
+private def prolong (f : Frame K G) (b : Cochain G R p.proj.ker) : Cochain G R (Free G R p.rank)
+  | [] => 0
+  | g :: l => (b (g::l)).comp ((kerAct p (f.inc (f.back g))).comp (q.comp (act (f.inc (f.back g)⁻¹))))
+
+private theorem prolong_inv {f : Frame K G} {b : Cochain G R p.proj.ker}
+    (hb : Invariant f (kerAct p) b n) : Invariant f act (prolong p q f b) n := by
+  intro g l hl u
+  cases l with
+  | nil => rfl
+  | cons h t =>
+    have e := hb g (h::t) hl (kerAct p (f.inc (f.back h)) (q (act (f.inc (f.back h)⁻¹) u)))
+    rw [List.map_cons, prolong, prolong]
+    simp only [LinearMap.comp_apply, f.equiv, mul_inv_rev, ← act_mul, ← map_mul, mul_assoc,
+      inv_mul_cancel, mul_one]
+    refine Eq.trans ?_ e
+    rw [List.map_cons]
+    congr 1
+    apply Subtype.ext
+    rw [map_mul]
+    exact act_mul _ _ _
+
+private theorem prolong_on_ker {f : Frame K G} (hq : q.comp p.proj.ker.subtype = LinearMap.id)
+    {b : Cochain G R p.proj.ker} (hb : n = 0 → b = 0)
+    (l : List G) (hl : l.length = n) (x : p.proj.ker) :
+    prolong p q f b l x.val = b l x := by
+  cases l with
+  | nil => rw [hb hl.symm]; rfl
+  | cons g t =>
+    have e : q (act (f.inc (f.back g)⁻¹) x.val) = kerAct p (f.inc (f.back g)⁻¹) x :=
+      DFunLike.congr_fun hq (kerAct p (f.inc (f.back g)⁻¹) x)
+    rw [prolong, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, e]
+    congr 1
+    apply Subtype.ext
+    change act (f.inc (f.back g)) (act (f.inc (f.back g)⁻¹) x.val) = x.val
+    rw [← act_mul, ← map_mul, mul_inv_cancel, map_one, act_one]
+
+private theorem δ_prolong {f : Frame K G} (hq : q.comp p.proj.ker.subtype = LinearMap.id)
+    {b : Cochain G R p.proj.ker} (hb : n = 0 → b = 0)
+    (l : List G) (hl : l.length = n+1) (x : p.proj.ker) :
+    δ (prolong p q f b) l x.val = δ b l x := by
+  rw [δ_eval, δ_eval]
+  have e := del_map (fun t => prolong p q f b t x.val) (fun t => b t x) id l
+    (fun t ht => by rw [List.map_id]; exact prolong_on_ker p q hq hb t (by omega) x)
+  rw [List.map_id] at e
+  exact e
+
+private theorem descend_inv {f : Frame K G} (s : M →ₗ[R] Free G R p.rank)
+    (hs : ∀ x, p.proj (s x) = x)
+    (w : Cochain G R (Free G R p.rank)) (hw : Invariant f act w n)
+    (hker : ∀ l : List G, l.length = n → ∀ x : p.proj.ker, w l x.val = 0) :
+    Invariant f ρ (fun l => (w l).comp s) n := by
+  intro g l hl x
+  have hk : s (ρ (f.inc g) x) - act (f.inc g) (s x) ∈ p.proj.ker := by
+    rw [LinearMap.mem_ker, map_sub, hs, p.equiv, hs, sub_self]
+  have e := hker (l.map (f.inc g * ·)) (by simp [hl]) ⟨_, hk⟩
+  change w (l.map (f.inc g * ·)) (s (ρ (f.inc g) x) - act (f.inc g) (s x)) = 0 at e
+  rw [map_sub, hw g l hl, sub_eq_zero] at e
+  exact e
+
+/-- If a combination becomes a boundary on the syzygy, subtract an
+extended boundary from the corresponding sum of cones. It descends
+to M and is a primitive for the original combination. -/
+private theorem rich_next {f : Frame K G} (s : M →ₗ[R] Free G R p.rank)
+    (hs : ∀ x, p.proj (s x) = x)
+    (hq : q.comp p.proj.ker.subtype = LinearMap.id) (h : Rich f ρ (n+1)) :
+    Rich (M:=p.proj.ker) f (kerAct p) n := by
+  obtain ⟨z, ctrl, hz, hind⟩ := h
+  refine ⟨fun i => nextClass p (z i), ctrl.imp_right (escapes_next p),
+    fun i => next_closed p (hz i), ?_⟩
+  intro t a b hb hb0 e
+  let w : Cochain G R (Free G R p.rank) :=
+    fun l => (∑ i ∈ t, a i • cone p (z i) l) - δ (prolong p q f b) l
+  have hw : Invariant f act w (n+1) := by
+    intro g l hl u
+    simp only [w, LinearMap.sub_apply, LinearMap.sum_apply, LinearMap.smul_apply,
+      δ_inv (prolong_inv p q hb) g l hl u]
+    congr 1
+    apply sum_congr rfl
+    intro i _
+    rw [cone_inv p (hz i).1 g l hl u]
+  have hk (l : List G) (hl : l.length = n+1) (x : p.proj.ker) : w l x.val = 0 := by
+    simp only [w, LinearMap.sub_apply, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
+      δ_prolong p q hq hb0 l hl x, sub_eq_zero]
+    exact e l hl x
+  refine hind t a _ (descend_inv p s hs w hw hk) (by simp) ?_
+  intro l hl x
+  rw [δ_eval]
+  change _ = Bar.del (fun u => w u (s x)) l
+  rw [← δ_eval]
+  unfold w
+  rw [δ_sub, δ_sq, sub_zero, δ_linear t a (fun i => cone p (z i)), LinearMap.sum_apply]
+  apply sum_congr rfl
+  intro i _
+  rw [LinearMap.smul_apply, cone_boundary p l (fun g => (hz i).2 _ (by simp [hl])),
+    LinearMap.comp_apply, hs, smul_eq_mul]
+
+private theorem rich_obstruction {f : Frame K G} [Nontrivial R] [Module.Projective R M]
+    (h : Rich f ρ n) : ¬ finiteRes G R n M ρ := by
+  induction n generalizing M with
+  | zero =>
+    rw [finiteRes]
+    rintro ⟨p⟩
+    exact rich_zero h p
+  | succ n ih =>
+    rw [finiteRes]
+    rintro ⟨p, hp⟩
+    obtain ⟨s, hs⟩ := Module.projective_lifting_property p.proj LinearMap.id p.onto
+    have hs' (x : M) : p.proj (s x) = x := DFunLike.congr_fun hs x
+    let q : Free G R p.rank →ₗ[R] p.proj.ker :=
+      (LinearMap.id - s.comp p.proj).codRestrict p.proj.ker (fun u => by
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.comp_apply,
+          map_sub, hs', sub_self])
+    have hq : q.comp p.proj.ker.subtype = LinearMap.id := by
+      apply LinearMap.ext
+      intro x
+      apply Subtype.ext
+      change x.val - s (p.proj x.val) = x.val
+      rw [LinearMap.mem_ker.mp x.property, map_zero, sub_zero]
+    let := Module.Projective.of_split p.proj.ker.subtype q hq
+    exact ih (rich_next p q s hs' hq h) hp
+
+/-- An infinite independent family in degree n obstructs FPₙ. -/
+theorem not_fp_of_classes {J : Type} [Group J] [Nontrivial R] (h : Bar.IndependentClasses J R n) :
+    ¬ TypeFP J R n :=
+  rich_obstruction (rich_of_classes h)
+
+/-- A primitive translation character gives an obstruction at its one-norm. -/
+theorem kernel_not_fp [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (v : Vec d) (hv : Primitive v) :
+    ¬ TypeFP (character A v).ker R (weight v) :=
+  not_fp_of_classes (Bar.kernel_classes A R v hv)
+
+/-- One group with kernel FP obstructions in every positive degree. -/
+theorem all_degrees_not_fp (n : ℕ) :
+    Surjective (character DyadicAction.action (slope n)) ∧
+      ∀ (R : Type) [CommRing R] [Nontrivial R],
+        ¬ TypeFP (character DyadicAction.action (slope n)).ker R (n+1) :=
+  ⟨(Bar.all_degrees n).1, fun R _ _ => not_fp_of_classes ((Bar.all_degrees n).2 R)⟩
+
+/-- Nonnegative monoid of a discrete character. -/
+def positive {J : Type} [Group J] (χ : J →* Multiplicative ℤ) : Submonoid J where
+  carrier := {g | 0 ≤ (χ g).toAdd}
+  one_mem' := by simp
+  mul_mem' {g h} hg hh := by
+    change 0 ≤ (χ (g*h)).toAdd
+    rw [map_mul, toAdd_mul]
+    exact add_nonneg hg hh
+
+open Bar
+
+private def heightFrame {J : Type} [Group J] (χ : J →* Multiplicative ℤ)
+    (onto : Surjective χ) : Frame χ.ker (positive χ) where
+  inc := {
+    toFun := fun x => ⟨x.val, by
+      change 0 ≤ (χ x.val).toAdd
+      rw [MonoidHom.mem_ker.mp x.property]
+      exact le_refl _⟩
+    map_one' := rfl
+    map_mul' := fun _ _ => rfl }
+  back x := ⟨x.val * (onto (χ x.val)).choose⁻¹, by
+    rw [MonoidHom.mem_ker, map_mul, map_inv, (onto _).choose_spec, mul_inv_cancel]⟩
+  equiv g x := by
+    apply Subtype.ext
+    change g.val * x.val * (onto (χ (g.val * x.val))).choose⁻¹ =
+      g.val * (x.val * (onto (χ x.val)).choose⁻¹)
+    rw [mul_assoc, map_mul, MonoidHom.mem_ker.mp g.property, one_mul]
+
+/-- A commuting test cycle in the subgroup for each cochain detects
+independence. If supports escape the monoid action, no partial finite
+free resolution through the indicated degree exists. -/
+private theorem obstruction [Nontrivial R] (f : Frame K G) (hn : n ≠ 0)
+    (z : ℕ → List G → R)
+    (hi : ∀ i g l, z i (l.map (f.inc g * ·)) = z i l)
+    (hc : ∀ i (l : List G), l.length = n+2 → del (z i) l = 0)
+    (he : ∀ l : List G, ∀ᶠ i in atTop, ∀ g : G, z i (l.map (g * ·)) = 0)
+    (t : ℕ → List K) (ht : ∀ i, (t i).length = n)
+    (hcom : ∀ i, (t i).Pairwise Commute)
+    (htest : ∀ i k, box (fun l => z i (l.map f.inc)) (t k) = if i = k then 1 else 0) :
+    ¬ TypeFP G R n := by
+  apply rich_obstruction (f:=f) (ρ:=fun _ : G => (LinearMap.id : R →ₗ[R] R))
+  refine ⟨fun i l => LinearMap.toSpanSingleton R R (z i l), Or.inr ?_, ?_, ?_⟩
+  · intro l x
+    filter_upwards [he l] with i hi' g
+    simp only [LinearMap.toSpanSingleton_apply, hi', smul_zero]
+  · intro i
+    constructor
+    · intro g l _ x
+      dsimp only
+      rw [hi]
+      rfl
+    · intro l hl
+      apply LinearMap.ext
+      intro x
+      rw [δ_eval]
+      change del (fun u => x * z i u) l = 0
+      rw [del_mul, hc i l hl, mul_zero]
+  intro s a b hb _ e k hk
+  let w := fun l : List K => b (l.map f.inc) 1
+  have hw : Fixed w n := by
+    intro g l hl
+    have hh := hb g (l.map f.inc) (by simp [hl]) 1
+    simpa only [w, List.map_map, Function.comp_def, map_mul, LinearMap.id_apply] using hh
+  have eq : box (fun l => ∑ i ∈ s, a i * z i (l.map f.inc)) (t k) = box (del w) (t k) := by
+    apply box_congr
+    intro l hl
+    have ee := e (l.map f.inc) (by simp [hl, ht]) 1
+    rw [δ_eval, del_map _ w f.inc l (fun _ _ => rfl)] at ee
+    simpa only [LinearMap.toSpanSingleton_apply, smul_eq_mul, one_mul] using ee
+  have bound : box (del w) (t k) = 0 :=
+    box_boundary _ (hcom k) w (fun g _ l hl => hw g l (hl.trans (ht k)))
+      (fun h => hn (by rw [← ht k, h];rfl))
+  rw [box_linear s a (fun i l => z i (l.map f.inc)), bound] at eq
+  simpa [htest, hk] using eq
+
+section
+open Bar Filter
+
+variable {A B G V R : Type} [CommRing R]
+
+private theorem cup_map (c : B → V →₀ ℤ) (F : List V → R) (f : A → B) (x : A) (xs : List A) :
+    cup c F (f x) (xs.map f) = cup (c ∘ f) F x xs := by
+  induction xs generalizing F x with
+  | nil => rfl
+  | cons y ys ih => simp only [List.map_cons, cup, Function.comp_apply, ih]
+
+/-- Pulling back a cochain amounts to pulling back its vertex coordinates. -/
+theorem cochain_map (c : B → V →₀ ℤ) (F : List V → R) (f : A → B) (l : List A) :
+    cochain c F (l.map f) = cochain (c ∘ f) F l := by
+  cases l with
+  | nil => rfl
+  | cons x xs => exact cup_map c F f x xs
+
+private theorem lin_escape (f : ℕ → G → V → R)
+    (hf : ∀ v, ∀ᶠ i in atTop, ∀ g, f i g v = 0) (a : V →₀ ℤ) :
+    ∀ᶠ i in atTop, ∀ g, lin (f i g) a = 0 := by
+  induction a using Finsupp.induction with
+  | zero => exact Eventually.of_forall (fun _ _ => map_zero _)
+  | single_add x k a _ _ ih =>
+    filter_upwards [hf x, ih] with i hi hi' g
+    simp [lin_single, hi g, hi' g]
+
+private theorem cup_escape_aux (c : G → V →₀ ℤ) (F : ℕ → G → List V → R)
+    (hf : ∀ l, ∀ᶠ i in atTop, ∀ g, F i g l = 0) (x : G) (xs : List G) :
+    ∀ᶠ i in atTop, ∀ g, cup c (F i g) x xs = 0 := by
+  induction xs generalizing x F with
+  | nil => exact hf []
+  | cons y ys ih =>
+    simp only [cup]
+    apply lin_escape (fun i g v => cup c (fun l => F i g (v :: l)) y ys)
+    intro v
+    exact ih (fun i g l => F i g (v :: l)) (fun l => hf (v :: l)) y
+
+variable [Monoid G]
+
+/-- Uniform escape on every vertex tuple passes to cochains because every
+successive increment has finite support. -/
+theorem cup_escape (c : G → V →₀ ℤ) (e : G → V ≃ V)
+    (hc : ∀ g a, c (g * a) = c g + Finsupp.domCongr (e g) (c a))
+    (flag : ℕ → List V → R) (hf : ∀ xs : List V, ∀ᶠ i in atTop, ∀ g : G,
+      flag i (xs.map (e g)) = 0) (l : List G) :
+    ∀ᶠ i in atTop, ∀ g : G, cochain c (flag i) (l.map (g * ·)) = 0 := by
+  cases l with
+  | nil => exact Eventually.of_forall (fun _ _ => rfl)
+  | cons x xs =>
+    filter_upwards [cup_escape_aux c (fun i g l => flag i (l.map (e g))) hf x xs]
+      with i hi g
+    change cup c (flag i) (g * x) (xs.map (g * ·)) = 0
+    rw [Bar.cup_transport c g (e g) (hc g)]
+    exact hi g
+
+end
+
+/-- A pointwise stabilizer in the kernel makes height well-defined on an
+ordered orbit. Levels tending to minus infinity eventually miss the entire
+positive orbit of each fixed tuple. -/
+private theorem levelFlags (L : GraphAction H V) (χ : H →* Multiplicative ℤ)
+    (R : Type) [CommRing R] (a : Cliques L n)
+    (hfix : ∀ g : H, (∀ i, L.act g (a.val i) = a.val i) → χ g = 1) :
+    ∃ F : ℕ → List V → R,
+      (∀ i l, F i l ≠ 0 → ∃ g, (List.ofFn a.val).map (L.act g) = l) ∧
+      (∀ i g, F i ((List.ofFn a.val).map (L.act g)) =
+        if (χ g).toAdd = -(i : ℤ) then 1 else 0) ∧
+      (∀ g, χ g = 1 → ∀ i l, F i (l.map (L.act g)) = F i l) ∧
+      ∀ l : List V, ∀ᶠ i in atTop, ∀ g, 0 ≤ (χ g).toAdd → F i (l.map (L.act g)) = 0 := by
+  classical
+  let move (g : H) := (List.ofFn a.val).map (L.act g)
+  let P (i : ℕ) (xs : List V) := ∃ g, (χ g).toAdd = -(i : ℤ) ∧ move g = xs
+  have mul (g h : H) : move (g*h) = (move h).map (L.act g) := by
+    unfold move
+    rw [List.map_map]
+    exact congrArg (fun f => (List.ofFn a.val).map f) (funext (L.mul g h))
+  have pull (g h : H) (xs : List V) (e : move g = xs.map (L.act h)) :
+      move (h⁻¹*g) = xs := by
+    rw [mul, e, List.map_map, show L.act h⁻¹ ∘ L.act h = id from funext (fun v => by
+      change L.act h⁻¹ (L.act h v) = v
+      rw [← L.mul, inv_mul_cancel, L.one]), List.map_id]
+  have unique (g h : H) (e : move g = move h) : χ g = χ h := by
+    have he := pull g h (List.ofFn a.val) e
+    unfold move at he
+    rw [List.map_ofFn, List.ofFn_inj] at he
+    have hf := hfix (h⁻¹*g) (fun i => congrFun he i)
+    rw [map_mul, map_inv, inv_mul_eq_one] at hf
+    exact hf.symm
+  refine ⟨fun i l => if P i l then 1 else 0, ?_, ?_, ?_, ?_⟩
+  · intro i xs h
+    have hP : P i xs := by
+      by_contra hnP
+      exact h (ite_eq_right hnP)
+    obtain ⟨g,_,he⟩ := hP
+    exact ⟨g,he⟩
+  · intro i h
+    have iff : P i (move h) ↔ (χ h).toAdd = -(i : ℤ) := by
+      constructor
+      · rintro ⟨g,hg,he⟩
+        rwa [← unique g h he]
+      · exact fun e => ⟨h,e,rfl⟩
+    exact if_congr iff rfl rfl
+  · intro h hh i xs
+    have iff : P i (xs.map (L.act h)) ↔ P i xs := by
+      constructor
+      · rintro ⟨g,hg,he⟩
+        exact ⟨h⁻¹*g, by rw [map_mul, map_inv, hh, inv_one, one_mul, hg], pull g h xs he⟩
+      · rintro ⟨g,hg,he⟩
+        exact ⟨h*g, by rw [map_mul, hh, one_mul, hg], by rw [mul, he]⟩
+    exact if_congr iff rfl rfl
+  · intro xs
+    by_cases hx : ∃ h, move h = xs
+    · obtain ⟨h,rfl⟩ := hx
+      filter_upwards [eventually_gt_atTop (-(χ h).toAdd).toNat] with i hi g hg
+      apply ite_eq_right
+      rintro ⟨u,hu,he⟩
+      rw [← mul] at he
+      rw [unique u (g*h) he, map_mul, toAdd_mul] at hu
+      omega
+    · refine Eventually.of_forall (fun i g _ => ite_eq_right ?_)
+      rintro ⟨u,_,he⟩
+      exact hx ⟨g⁻¹*u,pull u g xs he⟩
+
+/-- A sorted clique whose pointwise stabilizer is killed by a discrete character
+obstructs type FP of the positive monoid in the clique degree. -/
+theorem graph_not_fp (L : GraphAction H V) (χ : H →* Multiplicative ℤ)
+    (onto : Surjective χ) (R : Type) [CommRing R] [Nontrivial R] (hn : n ≠ 0)
+    (r : V → V → Prop) (ha : ∀ x y, r x y → ¬ r y x)
+    (hr : ∀ g : H, ∀ x y, r x y → r (L.act g x) (L.act g y))
+    (a : Cliques L n) (hs : ∀ i j, i < j → r (a.val i) (a.val j))
+    (hfix : ∀ g : H, (∀ i, L.act g (a.val i) = a.val i) → χ g = 1) :
+    ¬ TypeFP (positive (χ.comp (SemidirectProduct.rightHom : ProductGroup L →* H))) R n := by
+  let φ := χ.comp (SemidirectProduct.rightHom : ProductGroup L →* H)
+  have surj : Surjective φ := by
+    intro z
+    obtain ⟨g,hg⟩ := onto z
+    exact ⟨⟨1,g⟩,hg⟩
+  let f : Frame (preimageGroup L χ.ker) (positive φ) := heightFrame φ surj
+  let c (x : positive φ) := (expon L x.val.left).toAdd
+  let e (x : positive φ) := reindex L x.val.right
+  have hc (g x : positive φ) : c (g*x) = c g + Finsupp.domCongr (e g) (c x) := by
+    change (expon L (g.val.left * artinAction L g.val.right x.val.left)).toAdd = _
+    rw [map_mul,toAdd_mul,expon_act]
+    rfl
+  obtain ⟨F,hF,heval,hinv,hesc⟩ := levelFlags L χ R a hfix
+  let g (i : ℕ) := (onto (Multiplicative.ofAdd (-(i : ℤ)))).choose
+  have hg (i : ℕ) : (χ (g i)).toAdd = -(i : ℤ) :=
+    congrArg Multiplicative.toAdd (onto (Multiplicative.ofAdd (-(i : ℤ)))).choose_spec
+  let vs (i : ℕ) := (List.ofFn a.val).map (L.act (g i))
+  have sorted (h : H) : ((List.ofFn a.val).map (L.act h)).Pairwise r :=
+    (List.pairwise_ofFn.mpr (fun i j => hs i j)).map (L.act h) (hr h)
+  have supp (i : ℕ) (l : List V) (hl : F i l ≠ 0) : l.Pairwise r := by
+    obtain ⟨h,rfl⟩ := hF i l hl
+    exact sorted h
+  refine obstruction f hn (fun i => cochain c (F i)) ?_ (fun i => cocycle c (F i)) ?_
+    (fun i => (vs i).map (vertex L χ.ker)) (by simp [vs]) ?_ ?_
+  · intro i u l
+    have hu : χ u.val.right = 1 := u.property
+    have hi : (fun xs => F i (xs.map (e (f.inc u)))) = F i :=
+      funext (hinv u.val.right hu i)
+    cases l with
+    | nil => rfl
+    | cons x xs =>
+      change cup c (F i) (f.inc u*x) (xs.map (f.inc u * ·)) = cup c (F i) x xs
+      rw [cup_transport c _ _ (hc (f.inc u)), hi]
+  · apply cup_escape c e hc F
+    intro xs
+    filter_upwards [hesc xs] with i hi x
+    exact hi x.val.right x.property
+  · intro i
+    unfold vs
+    rw [List.pairwise_map,List.pairwise_map]
+    apply List.pairwise_ofFn.mpr
+    intro k j hkj
+    exact commute_vertex L χ.ker _ _ (L.preserve (g i) _ _ (a.property k j hkj.ne))
+  · intro i k
+    have hpull : (fun l => cochain c (F i) (l.map f.inc)) =
+        cochain (cross L χ.ker) (F i) := funext (cochain_map c (F i) f.inc)
+    rw [hpull, box_cup _ _ (cross_vertex L χ.ker), alternating_sorted ha _ (supp i) _ (sorted (g k))]
+    rw [heval, hg]
+    exact if_congr (by omega) rfl rfl
+
+/-- The sum of the label equations around a closed clique annihilates the
+translation of every element fixing all its vertices. -/
+private theorem closed_stabilizer (A : OrderAction U X) (p : Pattern X d n)
+    (hc : ClosedEdges p.x p.y univ) (g : Actors A d)
+    (hf : ∀ i, (arrows A d).act g ((listClique A (p,0)).val i) =
+      (listClique A (p,0)).val i) :
+    pair (signature p.c univ) (Z g) = 0 := by
+  apply (stabilizer_projection p (Z g)).mp _ univ hc
+  refine ⟨B g,fun i => ?_⟩
+  have hx : A.go g.1.right (p.x i) = p.x i := congrArg Arrow.x (hf i)
+  have hy : A.go g.1.right (p.y i) = p.y i := congrArg Arrow.y (hf i)
+  have hk : 0 + (B g (A.go g.1.right (p.x i)) - B g (A.go g.1.right (p.y i))) +
+      pair (step (p.c i)) (Z g) = 0 := congrArg Arrow.k (hf i)
+  rwa [hx,hy,zero_add] at hk
+
+/-- A primitive ray fails the homological finiteness test for its own
+nonnegative monoid in the first degree given by its integral norm. -/
+theorem positive_not_fp [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (v : Vec d) (hv : Primitive v) :
+    ¬ TypeFP (positive (character A v)) R (weight v) := by
+  have onto : Surjective (coord A v) := by
+    intro z
+    obtain ⟨g,hg⟩ := character_onto A hv z
+    exact ⟨g.right,hg⟩
+  have hne : v ≠ 0 := by
+    rintro rfl
+    obtain ⟨z,hz⟩ := hv
+    simp [pair] at hz
+  obtain ⟨j,hj⟩ := Function.ne_iff.mp hne
+  change v j ≠ 0 at hj
+  have hw : 0 < weight v :=
+    sum_pos' (fun _ _ => Nat.zero_le _) ⟨j,mem_univ _,Int.natAbs_pos.mpr hj⟩
+  obtain ⟨n,he⟩ := Nat.exists_eq_succ_of_ne_zero hw.ne'
+  rw [he]
+  have aux (w : Vec d) (hj' : 0 < w j) (hw' : weight w = n+1)
+      (hz : ∀ z, pair w z = 0 → pair v z = 0) :
+      ¬ TypeFP (positive (character A v)) R (n+1) := by
+    obtain ⟨p,hp,hp',hs⟩ := Bar.cycleSorted X w j hj' hw'
+    apply graph_not_fp (arrows A d) (coord A v) onto R (Nat.succ_ne_zero n)
+      (fun x y => x.x < y.x) (fun _ _ h => h.not_gt)
+      (fun g _ _ h => (A.go g.1.right).strictMono h)
+      (listClique A (p,0)) (fun _ _ h => hs h)
+    intro g hg
+    have h0 := closed_stabilizer A p hp g hg
+    rw [hp'] at h0
+    exact congrArg Multiplicative.ofAdd (hz _ h0)
+  rcases lt_or_gt_of_ne hj with hn|hn
+  · refine aux (-v) (by simpa) (by simpa [weight] using he) ?_
+    intro z hz
+    simpa [pair, Finset.sum_neg_distrib] using hz
+  · exact aux v hn he (fun _ h => h)
+
+private theorem finiteRes_step {n : ℕ} {ρ : G → M →ₗ[R] M}
+    (h : finiteRes G R (n+1) M ρ) : finiteRes G R n M ρ := by
+  induction n generalizing M with
+  | zero =>
+    obtain ⟨p,_⟩ := h
+    exact ⟨p⟩
+  | succ n ih =>
+    obtain ⟨p,hp⟩ := h
+    exact ⟨p,ih hp⟩
+
+theorem typeFP_of_le {m n : ℕ} (h : m ≤ n) (hf : TypeFP G R n) : TypeFP G R m := by
+  induction h with
+  | refl => exact hf
+  | step _ ih => exact ih (finiteRes_step hf)
+
+/-- The same exclusion holds in every higher degree. -/
+theorem positive_not_fp_of_le [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (v : Vec d) (hv : Primitive v)
+    {m : ℕ} (hm : weight v ≤ m) :
+    ¬ TypeFP (positive (character A v)) R m :=
+  fun h => positive_not_fp A R v hv (typeFP_of_le hm h)
+
+/-- The nonnegative submonoid of a real character. -/
+def nonnegative {J : Type} [Group J] (χ : J → ℝ) (hc : RealCharacter J χ) :
+    Submonoid J where
+  carrier := {g | 0 ≤ χ g}
+  one_mem' := by
+    have h := hc.1 1 1
+    rw [one_mul] at h
+    change 0 ≤ χ 1
+    linarith
+  mul_mem' {g h} hg hh := by
+    change 0 ≤ χ (g*h)
+    rw [hc.1]
+    exact add_nonneg hg hh
+
+/-- Homological Sigma via the finite-resolution condition on the
+nonnegative monoid of the given nonzero character. -/
+def HomSigma (J R : Type) [Group J] [CommRing R] (χ : J → ℝ) (n : ℕ) : Prop :=
+  ∃ hc : RealCharacter J χ, TypeFP (nonnegative χ hc) R n
+
+/-- All excluded real rays fail homological Sigma, independently of the
+geometric inputs. -/
+theorem hom_sigma_necessary [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (w : Fin d → ℝ) (m : ℕ)
+    (hs : HomSigma (Ambient A d) R (realLift A w) m) :
+    ∀ v : Vec d, Primitive v → weight v ≤ m → ¬ OnRay w v := by
+  obtain ⟨hc,hfp⟩ := hs
+  rintro v hv hm ⟨t,ht,he⟩
+  have e : nonnegative (realLift A w) hc = positive (character A v) := by
+    ext g
+    change 0 ≤ realLift A w g ↔ 0 ≤ (character A v g).toAdd
+    rw [real_lift_integral A w he, mul_nonneg_iff_of_pos_left ht]
+    exact_mod_cast (Iff.rfl : 0 ≤ (character A v g).toAdd ↔ _)
+  rw [e] at hfp
+  exact positive_not_fp_of_le A R v hv hm hfp
+
+/-- In particular the necessary condition is the same one as for
+ordered clique stabilizers. -/
+theorem hom_sigma_stabilizers [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (hd : 0 < d)
+    (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ)
+    (hs : HomSigma (Ambient A d) R (realLift A w) m) : Nonvanishing A w m :=
+  (stabilizer_rays A hd w hw m).mpr (hom_sigma_necessary A R w m hs)
+
+/-- On the explicit line every integer is ruled out immediately above
+its designated degree, over all nonzero commutative rings. -/
+theorem dyadic_omission (m : ℕ) (R : Type) [CommRing R] [Nontrivial R] :
+    ¬ HomSigma (Ambient DyadicAction.action 2) R (sigmaPath DyadicAction.action m) (m+1) := by
+  let : Infinite DyadicAction.Points := DyadicAction.infinite_points
+  intro h
+  have hv : Primitive (slope m) := ⟨step (1,false),by simp [pair,step,slope]⟩
+  apply hom_sigma_necessary DyadicAction.action R _ _ h (slope m) hv
+    (by simp [weight,Fin.sum_univ_two,slope])
+  refine ⟨1,one_pos,?_⟩
+  intro i
+  by_cases hi : i = 0 <;> simp [slope,hi]
+
+/-- Transport the independent classes across an isomorphism, retaining
+the concrete cocycle and coboundary conditions. -/
+theorem transport_classes {J L : Type} [Group J] [Group L] (e : J ≃* L)
+    (h : IndependentClasses L R n) : IndependentClasses J R n := by
+  obtain ⟨z,hz,hind⟩ := h
+  refine ⟨fun i l => z i (l.map e),fun i => ⟨?_,?_⟩,?_⟩
+  · intro g l hl
+    simpa only [List.map_map, Function.comp_def, map_mul] using
+      (hz i).1 (e g) (l.map e) (by simp [hl])
+  · intro l hl
+    rw [← del_map (z i) _ e l (fun _ _ => rfl)]
+    exact (hz i).2 _ (by simp [hl])
+  · intro s a b hb he
+    refine hind s a (fun l => b (l.map e.symm)) ?_ ?_
+    · intro g l hl
+      simpa only [List.map_map, Function.comp_def, map_mul] using
+        hb (e.symm g) (l.map e.symm) (by simp [hl])
+    · intro l hl
+      rw [← del_map b _ e.symm l (fun _ _ => rfl)]
+      simpa [Function.comp_def] using he (l.map e.symm) (by simp [hl])
+
+/-- The homological obstruction persists in the proper finite-index subgroups. -/
+theorem proper_obstructions :
+    ∃ K : ℕ → Subgroup (Ambient DyadicAction.action 2), Injective K ∧
+      ∀ n, (K n).index = n+2 ∧ K n ≠ ⊤ ∧ ∃ f : K n →* Multiplicative ℤ,
+        Surjective f ∧ ∀ (R : Type) [CommRing R] [Nontrivial R],
+          IndependentClasses f.ker R (n+1) ∧ ¬ TypeFP f.ker R (n+1) := by
+  have aux (n : ℕ) : ∃ K : Subgroup (Ambient DyadicAction.action 2), K.index = n+2 ∧
+      K ≠ ⊤ ∧ ∃ f : K →* Multiplicative ℤ, Surjective f ∧
+      ∀ (R : Type) [CommRing R] [Nontrivial R],
+        IndependentClasses f.ker R (n+1) ∧ ¬ TypeFP f.ker R (n+1) := by
+    obtain ⟨K,hi,hK,f,hf,⟨e⟩⟩ := finite_cover _ (Bar.all_degrees n).1 n
+    refine ⟨K,hi,hK,f,hf,fun R _ _ => ?_⟩
+    have h := transport_classes e ((Bar.all_degrees n).2 R)
+    exact ⟨h,not_fp_of_classes h⟩
+  choose K hK using aux
+  refine ⟨K,?_,hK⟩
+  intro i j he
+  have hi := (hK i).1
+  rw [he,(hK j).1] at hi
+  omega
+
+end Resolution
+
+section ArtinTorsion
+
+open SemidirectProduct
+
+/-- Conjugation permutes the free letters indexed by all group elements. -/
+private def freeConj (J : Type) [Group J] : J →* MulAut (FreeGroup J) where
+  toFun g := FreeGroup.freeGroupCongr (MulAut.conj g).toEquiv
+  map_one' := by
+    apply MulEquiv.ext
+    intro w
+    change FreeGroup.map (MulAut.conj (1 : J)) w = w
+    rw [map_one]
+    exact FreeGroup.map.id w
+  map_mul' g h := by
+    apply MulEquiv.ext
+    intro w
+    change FreeGroup.map (MulAut.conj (g*h)) w =
+      FreeGroup.map (MulAut.conj g) (FreeGroup.map (MulAut.conj h) w)
+    rw [map_mul, FreeGroup.map.comp]
+    rfl
+
+private theorem freeConj_of {J : Type} [Group J] (g h : J) :
+    freeConj J g (FreeGroup.of h) = FreeGroup.of (g * h * g⁻¹) :=
+  FreeGroup.map.of
+
+/-- Evaluation of the free word followed by the acting element. -/
+private def foldConj (J : Type) [Group J] : FreeGroup J ⋊[freeConj J] J →* J :=
+  SemidirectProduct.lift FreeGroup.prod (MonoidHom.id _) (by
+    intro g
+    apply FreeGroup.ext_hom
+    intro a
+    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, freeConj_of,
+      FreeGroup.prod.of, MonoidHom.id_apply, MulAut.conj_apply])
+
+variable (L : GraphAction H V)
+
+private theorem letter_comm {x y : V} (h : L.edge x y) :
+    Commute (letter L x) (letter L y) :=
+  mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp (commute_letter L h))
+
+private theorem free_comm {x y : V} (h : L.edge x y) :
+    Commute (inl (FreeGroup.of (letter L x)) :
+      FreeGroup (RAAG L) ⋊[freeConj (RAAG L)] RAAG L) (inr (letter L y)) := by
+  apply SemidirectProduct.ext
+  · simp only [mul_left, left_inl, right_inl, left_inr, right_inr, map_one,
+      mul_one, one_mul, freeConj_of, (letter_comm L (L.sym x y h)).eq,
+      mul_inv_cancel_right]
+  · simp
+
+/-- Move a single generator into a free factor indexed by elements of the
+original group. The other generators continue to act by conjugation. -/
+private theorem splitLetter (x : V) :
+    ∃ j : RAAG L →* FreeGroup (RAAG L) ⋊[freeConj (RAAG L)] RAAG L,
+      (foldConj (RAAG L)).comp j = MonoidHom.id _ ∧
+      (j (letter L x)).right = 1 ∧
+      ∀ y, y ≠ x → (j (letter L y)).right = letter L y := by
+  classical
+  let f (y : V) : FreeGroup (RAAG L) ⋊[freeConj (RAAG L)] RAAG L :=
+    if y = x then inl (FreeGroup.of (letter L y)) else inr (letter L y)
+  have hf (a b : V) (h : L.edge a b) : Commute (f a) (f b) := by
+    by_cases ha : a = x
+    · subst a
+      have hb : b ≠ x := by rintro rfl; exact L.irr _ h
+      simpa only [f, ite_true, hb, ite_false] using free_comm L h
+    · by_cases hb : b = x
+      · subst b
+        simpa only [f, ha, ite_false, ite_true] using (free_comm L (L.sym _ _ h)).symm
+      · simpa only [f, ha, hb, ite_false] using (letter_comm L h).map
+          (inr : RAAG L →* FreeGroup (RAAG L) ⋊[freeConj (RAAG L)] RAAG L)
+  let j : RAAG L →* FreeGroup (RAAG L) ⋊[freeConj (RAAG L)] RAAG L :=
+    PresentedGroup.toGroup (f:=f) (by
+      rintro r ⟨a,b,h,rfl⟩
+      simp only [map_mul,map_inv,FreeGroup.lift_apply_of]
+      rw [(hf a b h).eq, mul_inv_cancel_right, mul_inv_cancel])
+  have hj (a : V) : j (letter L a) = f a := PresentedGroup.toGroup.of _
+  refine ⟨j, ?_, by simp [hj, f], fun y hy => by simp [hj, f, hy]⟩
+  apply PresentedGroup.ext
+  intro a
+  change foldConj (RAAG L) (j (letter L a)) = letter L a
+  rw [hj]
+  by_cases ha : a = x <;> simp [f,ha,foldConj]
+
+/-- Finite dependence on generators, expressed via comparison of endomorphisms. -/
+private theorem support_exists (g : RAAG L) :
+    ∃ s : Finset V, ∀ p q : RAAG L →* RAAG L,
+      (∀ x ∈ s, p (letter L x) = q (letter L x)) → p g = q g := by
+  classical
+  obtain ⟨w,rfl⟩ := PresentedGroup.mk_surjective (relations L) g
+  induction w with
+  | one => exact ⟨∅, fun _ _ _ => by simp⟩
+  | of x => exact ⟨{x}, fun _ _ h => h x (by simp)⟩
+  | inv_of x ih =>
+    obtain ⟨s,hs⟩ := ih
+    refine ⟨s,fun p q h => ?_⟩
+    rw [map_inv,map_inv,map_inv,hs p q h]
+  | mul x y hx hy =>
+    obtain ⟨s,hs⟩ := hx
+    obtain ⟨t,ht⟩ := hy
+    refine ⟨s ∪ t,fun p q h => ?_⟩
+    rw [map_mul,map_mul,map_mul,hs p q (fun i hi => h i (mem_union_left _ hi)),
+      ht p q (fun i hi => h i (mem_union_right _ hi))]
+
+/-- Every right-angled Artin group is torsion-free, with no finiteness
+assumption on its graph. Removing one generator reduces the support and
+has kernel embedded in a free group via the conjugation construction. -/
+theorem raag_torsion_free (g : RAAG L) (m : ℕ) (hm : 0 < m) (h : g^m = 1) : g = 1 := by
+  classical
+  obtain ⟨s,hs⟩ := support_exists L g
+  induction s using Finset.induction_on generalizing g with
+  | empty => exact hs (MonoidHom.id _) 1 (by simp)
+  | @insert x s _ ih =>
+    obtain ⟨j,hj,hx,hy⟩ := splitLetter L x
+    let r := rightHom.comp j
+    have hr : r g = 1 := by
+      apply ih (r g) (by rw [← map_pow, h, map_one])
+      intro p q hp
+      apply hs (p.comp r) (q.comp r)
+      intro z hz
+      change p (j (letter L z)).right = q (j (letter L z)).right
+      by_cases he : z = x
+      · rw [he,hx,map_one,map_one]
+      · rw [hy z he, hp z ((mem_insert.mp hz).resolve_left he)]
+    have he : j g = inl (j g).left := SemidirectProduct.ext rfl hr
+    have hw : (j g).left ^ m = 1 := by
+      apply (inl_injective (φ:=freeConj (RAAG L)))
+      rw [map_pow, ← he, map_one, ← map_pow, h, map_one]
+    have hb : (j g).left = 1 := pow_left_injective hm.ne' (hw.trans (one_pow m).symm)
+    have hback : foldConj (RAAG L) (j g) = g := DFunLike.congr_fun hj g
+    rw [← hback, he, hb, map_one, map_one]
+
+end ArtinTorsion
+
+/-- A periodic element in a semidirect product projects to a periodic element.
+When the projection is trivial it belongs to the left factor. -/
+private theorem semidirect_torsion_free {N G : Type} [Group N] [Group G]
+    {φ : G →* MulAut N} (g : N ⋊[φ] G) (k : ℕ)
+    (hN : ∀ a : N, a ^ k = 1 → a = 1)
+    (hG : ∀ b : G, b ^ k = 1 → b = 1) (h : g ^ k = 1) : g = 1 := by
+  have hr : g.right = 1 := by
+    apply hG
+    change (SemidirectProduct.rightHom g) ^ k = 1
+    rw [← map_pow, h, map_one]
+  have hi : SemidirectProduct.inl g.left = g := SemidirectProduct.ext rfl hr.symm
+  refine SemidirectProduct.ext (hN g.left ?_) hr
+  apply SemidirectProduct.inl_injective (φ := φ)
+  rw [map_pow, hi, h, map_one]
+
+/-- An order-preserving bijection with a nonfixed point has an infinite
+orbit, increasing or decreasing according to the first step. -/
+theorem DyadicAction.F_torsion_free (g : DyadicAction.F) (k : ℕ) (hk : 0 < k)
+    (h : g ^ k = 1) : g = 1 := by
+  apply Subtype.ext
+  apply OrderIso.ext
+  funext x
+  change g.val x = x
+  rcases lt_trichotomy (g.val x) x with hx | hx | hx
+  · have hanti : StrictAnti (fun i : ℕ => (g ^ i).val x) := by
+      apply strictAnti_nat_of_succ_lt
+      intro i
+      rw [pow_succ]
+      exact (g ^ i).val.strictMono hx
+    have he := hanti hk
+    simp only [pow_zero, h] at he
+    exact (lt_irrefl _ he).elim
+  · exact hx
+  · have hmono : StrictMono (fun i : ℕ => (g ^ i).val x) := by
+      apply strictMono_nat_of_lt_succ
+      intro i
+      rw [pow_succ]
+      exact (g ^ i).val.strictMono hx
+    have he := hmono hk
+    simp only [pow_zero, h] at he
+    exact (lt_irrefl _ he).elim
+
+theorem actors_torsion_free (A : OrderAction U X) (d : ℕ) (g : Actors A d) (k : ℕ)
+    (hk : 0 < k) (hU : ∀ b : U, b ^ k = 1 → b = 1) (h : g ^ k = 1) : g = 1 := by
+  apply Prod.ext
+  · refine semidirect_torsion_free g.1 k (fun _ => (pow_eq_one_iff_left hk.ne').mp) hU ?_
+    change (MonoidHom.fst _ _ g) ^ k = 1
+    rw [← map_pow, h, map_one]
+  · apply (pow_eq_one_iff_left hk.ne').mp
+    change (MonoidHom.snd _ _ g) ^ k = 1
+    rw [← map_pow, h, map_one]
+
+theorem ambient_torsion_free (A : OrderAction U X) (d : ℕ) (g : Ambient A d) (k : ℕ)
+    (hk : 0 < k) (hU : ∀ b : U, b ^ k = 1 → b = 1) (h : g ^ k = 1) : g = 1 :=
+  semidirect_torsion_free g k (fun a => raag_torsion_free (arrows A d) a k hk)
+    (fun b => actors_torsion_free A d b k hk hU) h
+
+/-- For the dyadic action the ambient group is torsion-free in every dimension. -/
+theorem dyadic_torsion_free (d : ℕ) (g : Ambient DyadicAction.action d) (m : ℕ)
+    (hm : 0 < m) (h : g ^ m = 1) : g = 1 :=
+  ambient_torsion_free DyadicAction.action d g m hm
+    (fun b => DyadicAction.F_torsion_free b m hm) h
 
 end
 end Schesler

@@ -1,9 +1,8 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
-The final group finiteness conclusions are conditional on OrderInput
-and GraphWreathInput. The orbit and real stabilizer results are unconditional
-under their stated order and action hypotheses. Review the exact quantifiers
-below. Deliberate statement holes occur only in this Challenge module.
+The geometric conclusions have explicit hypotheses, including
+BrownInput, GraphWreathInput, DiscreteInput and CentralActionInput.
+Only this Challenge module has deliberate statement holes.
 -/
 module
 
@@ -29,6 +28,13 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Push
 public import Mathlib.Data.Finset.Sort
+
+public import Mathlib.Algebra.Ring.Subring.Basic
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.RingTheory.FiniteType
+public import Mathlib.Algebra.Module.Projective
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
 
 @[expose] public section
 
@@ -131,7 +137,6 @@ def signature {I : Type} (c : I → Color d) (s : Finset I) : Vec d := ∑ i ∈
 
 section Incidence
 variable {I : Type} {x y : I → X}
-
 theorem gauge_criterion (hx : Injective x) (hy : Injective y)
     (s : Finset I) (a : I → ℤ) :
     (∃ u : X →₀ ℤ, ∀ i ∈ s, u (x i) - u (y i) = a i) ↔
@@ -144,19 +149,15 @@ def slope (n : ℕ) : Vec 2 := fun i => if i = 0 then n else 1
 their labels. A translation belongs if some gauge corrects its effect. -/
 def Liftable (p : Pattern X d n) (z : Vec d) : Prop :=
   ∃ u : X →₀ ℤ, ∀ i, u (p.x i) - u (p.y i) + pair (step (p.c i)) z = 0
-
 theorem stabilizer_projection (p : Pattern X d n) (z : Vec d) :
     Liftable p z ↔ ∀ s : Finset (Fin n), ClosedEdges p.x p.y s →
       pair (signature p.c s) z = 0 := by sorry
-
 theorem orbit_threshold [Infinite X] {P : Set (X ≃o X)} (hp : Oligo P)
     (D : AddSubgroup (Vec d)) (m : ℕ) :
     Through P D m ↔ Avoids D m := by sorry
-
 theorem primitive_threshold [Infinite X] {P : Set (X ≃o X)} (hp : Oligo P)
     {v : Vec d} (hv : Primitive v) (m : ℕ) :
     Through P (perp v) m ↔ m < weight v := by sorry
-
 theorem concrete_all_levels (n m : ℕ) :
     Through (Set.univ : Set (ℚ ≃o ℚ)) (perp (slope n)) m ↔ m ≤ n := by sorry
 
@@ -172,13 +173,10 @@ def Visible (X : Type) [LinearOrder X] (w : Fin d → ℝ) (m : ℕ) :=
 /-- A real covector belongs to the real line of a given integer covector. -/
 def OnLine (w : Fin d → ℝ) (v : Vec d) :=
   ∃ t : ℝ, ∀ i, w i = t * (v i : ℝ)
-
 theorem visible_iff [Infinite X] (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ) :
     Visible X w m ↔ ∀ v : Vec d, v ≠ 0 → weight v ≤ m → ¬ OnLine w v := by sorry
-
 theorem visible_forever [Infinite X] (w : Fin d → ℝ) (hw : w ≠ 0) :
     (∀ m, Visible X w m) ↔ ∀ v : Vec d, v ≠ 0 → ¬ OnLine w v := by sorry
-
 theorem pair_zero (v : Vec d) : pair v 0 = 0 := by simp [pair]
 
 /-- Order action, with multiplication acting by composition on the left. -/
@@ -211,7 +209,6 @@ abbrev Actors (A : OrderAction U X) (d : ℕ) := Wreath A × Multiplicative (Vec
 def B {A : OrderAction U X} (g : Actors A d) : X →₀ ℤ := g.1.left.toAdd
 /-- The translation component of an actor. -/
 def Z {A : OrderAction U X} (g : Actors A d) : Vec d := g.2.toAdd
-
 theorem B_mul {A : OrderAction U X} (g h : Actors A d) (x : X) :
     B (g*h) x = B g x + B h ((A.go g.1.right).symm x) := by
   change B g x + Finsupp.domCongr (A.go g.1.right).toEquiv (B h) x = _
@@ -250,12 +247,10 @@ def shift (A : OrderAction U X) (g : Actors A d) (a : Arrow X d) : Arrow X d whe
   k := a.k + (B g (A.go g.1.right a.x) - B g (A.go g.1.right a.y)) + pair (step a.c) (Z g)
   ok := a.ok
   close h := a.close ((A.go g.1.right).le_iff_le.mp h)
-
 theorem shift_one (A : OrderAction U X) (a : Arrow X d) : shift A 1 a = a := by
   have hb : (B (1 : Actors A d)) = 0 := rfl
   have hz : (Z (1 : Actors A d)) = 0 := rfl
   ext <;> simp [shift,A.unit,hb,hz,pair_zero]
-
 theorem shift_mul (A : OrderAction U X) (g h : Actors A d) (a : Arrow X d) :
     shift A (g*h) a = shift A g (shift A h a) := by
   have hz : Z (g*h) = Z g + Z h := rfl
@@ -307,7 +302,6 @@ def over (A : OrderAction U X) (D : AddSubgroup (Vec d)) : Subgroup (Actors A d)
   one_mem' := D.zero_mem
   mul_mem' {g h} hg hh := D.add_mem (show Z g ∈ D from hg) (show Z h ∈ D from hh)
   inv_mem' {g} hg := D.neg_mem (show Z g ∈ D from hg)
-
 theorem graph_threshold [Infinite X] (A : OrderAction U X) (hp : Oligo (Set.range A.go))
     (hd : 0 < d) (D : AddSubgroup (Vec d)) (m : ℕ) :
     OrbitTest (arrows A d) (over A D) m ↔ Avoids D m := by sorry
@@ -322,7 +316,6 @@ abbrev RAAG (L : GraphAction H V) := PresentedGroup (relations L)
 
 /-- The canonical generator labelled by a vertex. -/
 def letter (L : GraphAction H V) (a : V) : RAAG L := PresentedGroup.of a
-
 theorem commute_letter (L : GraphAction H V) {a b : V} (he : L.edge a b) :
     letter L a * letter L b * (letter L a)⁻¹ * (letter L b)⁻¹ = 1 := by
   have e := PresentedGroup.one_of_mem (rels:=relations L)
@@ -337,17 +330,14 @@ def permute (L : GraphAction H V) (g : H) : RAAG L →* RAAG L :=
     rintro r ⟨a,b,he,rfl⟩
     simp only [map_mul,map_inv,FreeGroup.lift_apply_of]
     exact commute_letter L (L.preserve g a b he))
-
 theorem perm_letter (L : GraphAction H V) (g : H) (a : V) :
     permute L g (letter L a) = letter L (L.act g a) :=
   PresentedGroup.toGroup.of _
-
 theorem perm_one (L : GraphAction H V) : permute L 1 = MonoidHom.id _ := by
   apply PresentedGroup.ext
   intro a
   change permute L 1 (letter L a) = letter L a
   rw [perm_letter, L.one]
-
 theorem perm_mul (L : GraphAction H V) (g h : H) :
     (permute L g).comp (permute L h) = permute L (g*h) := by
   apply PresentedGroup.ext
@@ -380,12 +370,10 @@ def coord (A : OrderAction U X) (v : Vec d) : Actors A d →* Multiplicative ℤ
 /-- The integral character defined on the whole Artin semidirect product. -/
 def character (A : OrderAction U X) (v : Vec d) : Ambient A d →* Multiplicative ℤ :=
   (coord A v).comp SemidirectProduct.rightHom
-
 theorem epimorphism_and_orbits [Infinite X] (A : OrderAction U X)
     (hp : Oligo (Set.range A.go)) (n : ℕ) :
     Surjective (character A (slope n)) ∧
     ∀ m, OrbitTest (arrows A 2) (coord A (slope n)).ker m ↔ m ≤ n := by sorry
-
 theorem rational_action :
     ∃ (U : Type) (_ : Group U) (A : OrderAction U ℚ), Oligo (Set.range A.go) ∧
       ∀ n : ℕ, Surjective (character A (slope n)) ∧
@@ -473,7 +461,6 @@ The acting group includes finitely supported endpoint gauges. -/
 def Nonvanishing (A : OrderAction U X) (w : Fin d → ℝ) (m : ℕ) : Prop :=
   ∀ n ≤ m, ∀ a : Cliques (arrows A d) n, ∃ g ∈ pointFix (arrows A d) ⊤ a.val,
     evalR w (Z g) ≠ 0
-
 theorem stabilizer_rays [Infinite X] (A : OrderAction U X)
     (hd : 0 < d) (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ) :
     Nonvanishing A w m ↔ ∀ v : Vec d, Primitive v → weight v ≤ m → ¬ OnRay w v := by sorry
@@ -485,18 +472,14 @@ def Chart (A : OrderAction U X) (m : ℕ) : Set ℝ :=
 
 section Slopes
 variable [Infinite X] (A : OrderAction U X)
-
 theorem chart_formula (x : ℝ) (m : ℕ) :
     x ∈ Chart A m ↔ ∀ a b : ℤ, b ≠ 0 → a.natAbs + b.natAbs ≤ m → x ≠ a / b := by sorry
-
 theorem chart_strict (m : ℕ) : Chart A (m+1) ⊂ Chart A m := by sorry
-
 theorem chart_limit :
     (⋂ m : ℕ, Chart A m) = {x | Irrational x} ∧
     Dense (⋂ m : ℕ, Chart A m) ∧ interior (⋂ m : ℕ, Chart A m) = ∅ ∧
     ¬ IsOpen (⋂ m : ℕ, Chart A m) := by sorry
 end Slopes
-
 theorem finite_cover {G : Type} [Group G] (χ : G →* Multiplicative ℤ)
     (hχ : Surjective χ) (n : ℕ) :
     ∃ H : Subgroup G, H.index = n+2 ∧ H ≠ ⊤ ∧
@@ -506,25 +489,20 @@ def ProperFamily : Prop :=
   ∃ (G : Type) (_ : Group G), AllF G ∧ ∃ H : ℕ → Subgroup G, Injective H ∧
     ∀ n, (H n).index = n+2 ∧ H n ≠ ⊤ ∧ ∃ f : H n →* Multiplicative ℤ,
       Surjective f ∧ TypeF f.ker n ∧ ¬ TypeF f.ker (n+1)
-
 theorem proper_of_single (hs : SingleGroup) : ProperFamily := by sorry
 
 /- The following statements use external mathematical assumptions. -/
-
 theorem kernel_threshold [Infinite X] (A : OrderAction U X)
     (hp : Oligo (Set.range A.go)) (hm : ∀ s, AllF (marked A s))
     (crit : ArtinCriterion)
     (hd : 0 < d) {v : Vec d} (hv : Primitive v) (m : ℕ) :
     TypeF (character A v).ker m ↔ m < weight v := by sorry
-
 theorem ambient_all [Infinite X] (A : OrderAction U X)
     (hp : Oligo (Set.range A.go)) (hm : ∀ s, AllF (marked A s))
     (crit : ArtinCriterion) (hd : 0 < d) :
     AllF (Ambient A d) := by sorry
-
 theorem reduction (seed : OrderedSeed)
     (crit : ArtinCriterion) : SingleGroup := by sorry
-
 theorem proper_reduction (seed : OrderedSeed) (crit : ArtinCriterion) : ProperFamily := by sorry
 
 /-- The pointwise stabilizer of a finite set of endpoints in the original order action. -/
@@ -545,7 +523,6 @@ def OrderInput : Prop :=
 
 section Lamps
 variable (A : OrderAction U X) (s : Finset X)
-
 theorem marked_all (hp : Oligo (Set.range A.go)) (hf : ∀ t, AllF (keep A t))
     (crit : ArtinCriterion) : AllF (marked A s) := by sorry
 end Lamps
@@ -563,21 +540,391 @@ def preimageGroup (L : GraphAction H V) (K : Subgroup H) : Subgroup (ProductGrou
 
 section Restrict
 variable (L : GraphAction H V) (K : Subgroup H)
-
 theorem restricted_criterion (km : GraphWreathInput)
     (hf : ∀ n, ∀ a : Fin n → V, AllF (pointFix L K a)) (m : ℕ) :
     TypeF (preimageGroup L K) m ↔ OrbitTest L K m := by sorry
 end Restrict
-
 theorem artin_criterion (km : GraphWreathInput) : ArtinCriterion := by sorry
-
 theorem lattice_threshold [Infinite X] (A : OrderAction U X) (hd : 0 < d)
     (hp : Oligo (Set.range A.go)) (hf : ∀ s, AllF (keep A s))
     (km : GraphWreathInput) (D : AddSubgroup (Vec d)) (m : ℕ) :
     TypeF (preimageGroup (arrows A d) (over A D)) m ↔ Avoids D m := by sorry
-
 theorem schesler_reduction (input : OrderInput) (km : GraphWreathInput) :
     SingleGroup ∧ ProperFamily := by sorry
+
+namespace DyadicAction
+
+/-- The subring of dyadic rationals. -/
+abbrev D := ↥(Subring.closure ({(1/2 : ℚ)} : Set ℚ))
+abbrev Points := Set.Ioo (0:D) 1
+
+instance plGroup : Group (D ≃o D) where
+  mul e f := f.trans e
+  one := OrderIso.refl D
+  inv := OrderIso.symm
+  mul_assoc _ _ _ := rfl
+  one_mul _ := rfl
+  mul_one _ := rfl
+  inv_mul_cancel f := OrderIso.ext (funext fun a => f.symm_apply_apply a)
+
+/-- A finite subdivision suffices, and slopes on its pieces are powers of two. -/
+def PL (g : D ≃o D) : Prop :=
+  ∃ s : Finset D, ∀ x y : D, x < y → (∀ t ∈ s, ¬ (x < t ∧ t < y)) →
+    ∃ k : ℤ, ∀ z : D, x ≤ z → z ≤ y →
+      (g z : ℚ) - (g x : ℚ) = (2:ℚ)^k * ((z:ℚ)-(x:ℚ))
+
+def Supported (g : D ≃o D) (a b : D) : Prop :=
+  ∀ x : D, x ≤ a ∨ b ≤ x → g x = x
+theorem pl_one : PL 1 := by
+  refine ⟨∅, fun x y _ _ => ⟨0, fun z _ _ => ?_⟩⟩
+  change (z:ℚ) - (x:ℚ) = (2:ℚ)^(0:ℤ) * _
+  rw [zpow_zero, one_mul]
+theorem pl_mul {g h : D ≃o D} : PL g → PL h → PL (g*h) := by
+  rintro ⟨s,hs⟩ ⟨t,ht⟩
+  refine ⟨t ∪ s.image h.symm, fun x y hxy hfree => ?_⟩
+  obtain ⟨a,ha⟩ := ht x y hxy (fun z hz => hfree z (mem_union_left _ hz))
+  obtain ⟨b,hb⟩ := hs (h x) (h y) (h.strictMono hxy) (by
+    intro z hz hh
+    apply hfree (h.symm z) (mem_union_right _ (mem_image_of_mem h.symm hz))
+    exact ⟨(h.lt_symm_apply).mpr hh.1,(h.symm_apply_lt).mpr hh.2⟩)
+  refine ⟨b+a, fun z hxz hzy => ?_⟩
+  change (g (h z) : ℚ) - (g (h x) : ℚ) = _
+  rw [hb _ (h.monotone hxz) (h.monotone hzy), ha _ hxz hzy,
+    zpow_add₀ (by norm_num : (2:ℚ) ≠ 0), mul_assoc]
+theorem pl_inv {g : D ≃o D} : PL g → PL g⁻¹ := by
+  rintro ⟨s,hs⟩
+  refine ⟨s.image g, fun x y hxy hfree => ?_⟩
+  obtain ⟨a,ha⟩ := hs (g.symm x) (g.symm y) (g.symm.strictMono hxy) (by
+    intro z hz hh
+    apply hfree (g z) (mem_image_of_mem g hz)
+    exact ⟨(g.symm_apply_lt).mp hh.1,(g.lt_symm_apply).mp hh.2⟩)
+  refine ⟨-a, fun z hxz hzy => ?_⟩
+  change (g.symm z : ℚ) - (g.symm x : ℚ) = _
+  have he := ha _ (g.symm.monotone hxz) (g.symm.monotone hzy)
+  rw [g.apply_symm_apply, g.apply_symm_apply] at he
+  rw [he, zpow_neg, inv_mul_cancel_left₀ (zpow_ne_zero _ (by norm_num : (2:ℚ) ≠ 0))]
+
+/-- Thompson's interval group, extended by the identity outside the unit interval. -/
+def F : Subgroup (D ≃o D) where
+  carrier := {g | PL g ∧ Supported g 0 1}
+  one_mem' := ⟨pl_one, fun _ _ => rfl⟩
+  mul_mem' {g h} hg hh := ⟨pl_mul hg.1 hh.1, by
+    intro x hx
+    change g (h x) = x
+    rw [hh.2 x hx,hg.2 x hx]⟩
+  inv_mem' {g} hg := ⟨pl_inv hg.1, by
+    intro x hx
+    change g.symm x = x
+    exact g.injective ((g.apply_symm_apply x).trans (hg.2 x hx).symm)⟩
+theorem fixes_zero (g : F) : g.val 0 = 0 := g.property.2 0 (.inl le_rfl)
+theorem fixes_one (g : F) : g.val 1 = 1 := g.property.2 1 (.inr le_rfl)
+
+def restrict (g : F) (x : Points) : Points :=
+  ⟨g.val x.val, (fixes_zero g) ▸ g.val.strictMono x.property.1,
+    (fixes_one g) ▸ g.val.strictMono x.property.2⟩
+
+def action : OrderAction F Points where
+  go g := {
+    toFun := restrict g
+    invFun := restrict g⁻¹
+    left_inv x := Subtype.ext (g.val.symm_apply_apply x.val)
+    right_inv x := Subtype.ext (g.val.apply_symm_apply x.val)
+    map_rel_iff' := g.val.le_iff_le }
+  unit _ := rfl
+  comp _ _ _ := rfl
+theorem segment {a b c d : D} (hab : a < b) (hcd : c < d) :
+    ∃ g : D ≃o D, PL g ∧ g a = c ∧ g b = d := by sorry
+theorem interpolate {I : Type} [Fintype I] (x y : I → Points)
+    (h : ∀ i j, x i ≤ x j ↔ y i ≤ y j) :
+    ∃ g : F, ∀ i, action.go g (x i) = y i := by sorry
+theorem oligo : Oligo (Set.range action.go) := by sorry
+theorem infinite_points : Infinite Points := by sorry
+theorem stabilizer_exists (s : Finset Points) :
+    Nonempty (keep action s ≃* (Fin (s.card+1) → F)) := by sorry
+
+/-- Finite powers of the dyadic group have type F∞. -/
+def BrownInput : Prop := ∀ r : ℕ, AllF (Fin (r+1) → F)
+theorem pointwise_all (hb : BrownInput) (s : Finset Points) : AllF (keep action s) := by sorry
+theorem order_input (brown : BrownInput) : OrderInput := by sorry
+theorem concrete_orbits (n : ℕ) :
+    Surjective (character action (slope n)) ∧
+    ∀ m, OrbitTest (arrows action 2) (coord action (slope n)).ker m ↔ m ≤ n := by sorry
+theorem concrete_reduction (brown : BrownInput) (km : GraphWreathInput) :
+    SingleGroup ∧ ProperFamily := by sorry
+end DyadicAction
+
+section Geometric
+variable {G Y : Type}
+
+/-- Nonzero real characters with the topology of pointwise convergence. -/
+def RealCharacter (G : Type) [Group G] (χ : G → ℝ) : Prop :=
+  (∀ g h, χ (g*h) = χ g + χ h) ∧ ∃ g, χ g ≠ 0
+
+/-- Sphere maps into V in dimensions strictly below m are nullhomotopic
+in W. The cube boundary is the unit sphere for the sup norm. -/
+def Fills [TopologicalSpace Y] (m : ℕ) (V W : Set Y) : Prop :=
+  ∀ k : ℕ, k < m → ∀ f : ↥(Metric.sphere (0 : Fin (k+1) → ℝ) 1) → Y,
+    Continuous f → (∀ x, f x ∈ V) →
+    ∃ (y : Y) (h : unitInterval × ↥(Metric.sphere (0 : Fin (k+1) → ℝ) 1) → Y),
+      Continuous h ∧ (∀ x, h (0,x) = f x) ∧ (∀ x, h (1,x) = y) ∧ ∀ p, h p ∈ W
+
+/-- A free proper cellular action with finitely many orbits of cells in
+each dimension, preserving the parametrizations of characteristic maps. -/
+def FiniteCellAction (G : Type) [Group G] [TopologicalSpace Y]
+    (cw : Topology.CWComplex (Set.univ : Set Y)) (r : G → Y → Y) : Prop :=
+  (∀ y, r 1 y = y) ∧ (∀ a b y, r (a*b) y = r a (r b y)) ∧
+  (∀ a, Continuous (r a)) ∧ (∀ a y, r a y = y → a = 1) ∧
+  (∀ K : Set Y, IsCompact K → {a | ∃ y ∈ K, r a y ∈ K}.Finite) ∧
+  (∀ a n (i : cw.cell n), ∃ j : cw.cell n, ∀ x ∈ Metric.closedBall 0 1,
+    r a (cw.map n i x) = cw.map n j x) ∧
+  (∀ n, Few (fun i j : cw.cell n => ∃ a, ∀ x ∈ Metric.closedBall 0 1,
+    r a (cw.map n i x) = cw.map n j x))
+
+/-- Geometric homotopical Sigma, with essentially connected superlevels. -/
+def InSigma (G : Type) [Group G] (χ : G → ℝ) (m : ℕ) : Prop :=
+  RealCharacter G χ ∧ (m = 0 ∨
+    ∃ (Y : Type) (_ : TopologicalSpace Y) (_ : T2Space Y)
+      (cw : Topology.CWComplex (Set.univ : Set Y)) (r : G → Y → Y) (h : Y → ℝ),
+      Nonempty Y ∧ (∀ i > m, IsEmpty (cw.cell i)) ∧
+      Fills m (Set.univ : Set Y) Set.univ ∧ FiniteCellAction G cw r ∧
+      Continuous h ∧ (∀ g y, h (r g y) = χ g + h y) ∧
+      ∀ t : ℝ, ∃ u ≤ t, Fills m {y | t ≤ h y} {y | u ≤ h y})
+
+/-- Openness relative to nonzero characters. -/
+def LimitOpen (G : Type) [Group G] : Prop :=
+  ∃ s : Set (G → ℝ), IsOpen s ∧ ∀ χ, RealCharacter G χ → (χ ∈ s ↔ ∀ m, InSigma G χ m)
+
+/-- All three properties on the same group. -/
+def ThreeProperties (G : Type) [Group G] : Prop :=
+  AllF G ∧ (∀ m, ∃ χ, InSigma G χ m ∧ ¬ InSigma G χ (m+1)) ∧ ¬ LimitOpen G ∧
+    ∃ H : ℕ → Subgroup G, Injective H ∧
+    ∀ n, (H n).index = n+2 ∧ H n ≠ ⊤ ∧ ∃ f : H n →* Multiplicative ℤ,
+      Surjective f ∧ TypeF f.ker n ∧ ¬ TypeF f.ker (n+1)
+
+end Geometric
+
+/-- Discrete kernel criterion in the direction used for exclusions. -/
+def DiscreteInput : Prop :=
+  ∀ (G : Type) [Group G] (χ : G →* Multiplicative ℤ), AllF G → Surjective χ →
+    ∀ m, InSigma G (fun g => ((χ g).toAdd : ℝ)) m →
+      InSigma G (fun g => -((χ g).toAdd : ℝ)) m → TypeF χ.ker m
+
+/-- Sufficient condition from nonzero central values on clique stabilizers. -/
+def CentralActionInput : Prop :=
+  ∀ (H V : Type) [Group H] (L : GraphAction H V) (χ : H → ℝ) (m : ℕ),
+    AllF (ProductGroup L) → RealCharacter H χ → OrbitTest L ⊤ m →
+    (∀ n, ∀ a : Fin n → V, AllF (pointFix L ⊤ a)) →
+    (∀ n ≤ m, ∀ a : Cliques L n, ∃ g : pointFix L ⊤ a.val,
+        χ g.val ≠ 0 ∧ ∀ t, Commute g t) →
+    InSigma (ProductGroup L) (fun g => χ g.right) m
+
+/-- Real character from a translation covector. -/
+def realLift (A : OrderAction U X) (w : Fin d → ℝ) (g : Ambient A d) : ℝ :=
+  evalR w (Z g.right)
+
+section SigmaInvariance
+variable {G K : Type} [Group G] [Group K]
+theorem sigma_precomp (e : K ≃* G) (χ : G → ℝ) (m : ℕ) :
+    InSigma K (fun g => χ (e g)) m ↔ InSigma G χ m := by sorry
+theorem sigma_scale (χ : G → ℝ) {t : ℝ} (ht : 0 < t) (m : ℕ) :
+    InSigma G (fun g => t * χ g) m ↔ InSigma G χ m := by sorry
+end SigmaInvariance
+theorem central_witnesses (A : OrderAction U X) (w : Fin d → ℝ)
+    (hnv : Nonvanishing A w m) (n : ℕ) (hn : n ≤ m) (a : Cliques (arrows A d) n) :
+    ∃ b : pointFix (arrows A d) ⊤ a.val, (∀ t, Commute b t) ∧ evalR w (Z b.val) ≠ 0 := by sorry
+theorem real_lift_character (A : OrderAction U X) (w : Fin d → ℝ) (hw : w ≠ 0) :
+    RealCharacter (Ambient A d) (realLift A w) := by sorry
+theorem proper_in_ambient [Infinite X] (A : OrderAction U X)
+    (hp : Oligo (Set.range A.go)) (hf : ∀ s, AllF (keep A s)) (km : GraphWreathInput) :
+    ∃ K : ℕ → Subgroup (Ambient A 2), Injective K ∧
+      ∀ n, (K n).index = n+2 ∧ K n ≠ ⊤ ∧ ∃ f : K n →* Multiplicative ℤ,
+        Surjective f ∧ TypeF f.ker n ∧ ¬ TypeF f.ker (n+1) := by sorry
+
+/-- The slopes (x,1) form a continuous family for the topology of
+pointwise convergence on real functions on the ambient group. -/
+def sigmaPath (A : OrderAction U X) (x : ℝ) : Ambient A 2 → ℝ :=
+  realLift A (fun i : Fin 2 => if i = 0 then x else 1)
+theorem continuous_sigmaPath (A : OrderAction U X) : Continuous (sigmaPath A) := by sorry
+
+section SigmaFormula
+variable [Infinite X] (A : OrderAction U X)
+    (hp : Oligo (Set.range A.go)) (hf : ∀ s, AllF (keep A s))
+    (km : GraphWreathInput) (dc : DiscreteInput) (ca : CentralActionInput)
+
+include hp hf km dc ca
+theorem sigma_nonvanishing (hd : 0 < d) (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ) :
+    InSigma (Ambient A d) (realLift A w) m ↔ Nonvanishing A w m := by sorry
+theorem sigma_formula (hd : 0 < d) (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ) :
+    InSigma (Ambient A d) (realLift A w) m ↔
+      ∀ v : Vec d, Primitive v → weight v ≤ m → ¬ OnRay w v := by sorry
+theorem sigma_chart (x : ℝ) (m : ℕ) :
+    InSigma (Ambient A 2) (sigmaPath A x) m ↔ x ∈ Chart A m := by sorry
+theorem sigma_chart_limit :
+    {x : ℝ | ∀ m, InSigma (Ambient A 2) (sigmaPath A x) m} = {x | Irrational x} := by sorry
+theorem three_properties : ThreeProperties (Ambient A 2) := by sorry
+end SigmaFormula
+theorem schesler_three (brown : DyadicAction.BrownInput) (km : GraphWreathInput)
+    (disc : DiscreteInput) (suff : CentralActionInput) :
+    ThreeProperties (Ambient DyadicAction.action 2) := by sorry
+namespace Bar
+variable {G R : Type} [Group G] [CommRing R]
+
+/-- Alternating deletion of one vertex of a homogeneous bar simplex. -/
+def del (b : List G → R) : List G → R
+  | [] => 0
+  | x :: xs => b xs - del (fun ys => b (x :: ys)) xs
+
+/-- Homogeneous cochains invariant under simultaneous left translation. -/
+def Fixed (b : List G → R) (r : ℕ) : Prop :=
+  ∀ g : G, ∀ l : List G, l.length = r → b (l.map (g * ·)) = b l
+
+/-- An infinite linearly independent family in degree n cohomology with
+trivial coefficients. Each cochain is a cocycle. A finite linear combination
+which is a coboundary must have all its coefficients zero. -/
+def IndependentClasses (G R : Type) [Group G] [CommRing R] (n : ℕ) : Prop :=
+  ∃ z : ℕ → List G → R, (∀ i, Fixed (z i) (n+1) ∧
+    ∀ l, l.length = n+2 → del (z i) l = 0) ∧
+    ∀ (s : Finset ℕ) (a : ℕ → R) (b : List G → R), Fixed b n →
+      (∀ l : List G, l.length = n+1 → ∑ i ∈ s, a i * z i l = del b l) →
+      ∀ i ∈ s, a i = 0
+
+section Graph
+variable (L : GraphAction H V) (K : Subgroup H)
+theorem orbit_classes (R : Type) [CommRing R] (n : ℕ) (hn : n ≠ 0)
+    (r : V → V → Prop) (ha : ∀ x y, r x y → ¬ r y x)
+    (hr : ∀ g ∈ K, ∀ x y, r x y → r (L.act g x) (L.act g y))
+    (vs : ℕ → Cliques L n)
+    (hs : ∀ i, ∀ a b, a < b → r ((vs i).val a) ((vs i).val b))
+    (ne : ∀ i j, Related L K (vs i) (vs j) → i = j) :
+    IndependentClasses (preimageGroup L K) R n := by sorry
+end Graph
+theorem lattice_classes [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (D : AddSubgroup (Vec d))
+    (v : Vec d) (hv : v ≠ 0) (hD : ∀ z ∈ D, pair v z = 0) :
+    IndependentClasses (preimageGroup (arrows A d) (over A D)) R (weight v) := by sorry
+theorem kernel_classes [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (v : Vec d) (hv : Primitive v) :
+    IndependentClasses (character A v).ker R (weight v) := by sorry
+theorem all_degrees (n : ℕ) :
+    Surjective (character DyadicAction.action (slope n)) ∧
+      ∀ (R : Type) [CommRing R] [Nontrivial R],
+        IndependentClasses (character DyadicAction.action (slope n)).ker R (n+1) := by sorry
+end Bar
+
+namespace Resolution
+
+/-- Free R[G]-module of rank k, displayed as an R-module with a G-action. -/
+abbrev Free (G R : Type) [CommRing R] (k : ℕ) := (G × Fin k) →₀ R
+
+variable {G R M : Type} [Monoid G] [CommRing R] [AddCommGroup M] [Module R M]
+
+/-- Left translation on the free module. -/
+def act {k : ℕ} (g : G) : Free G R k →ₗ[R] Free G R k :=
+  Finsupp.lmapDomain R R fun i => (g * i.1, i.2)
+
+/-- One stage of a finite free resolution. -/
+structure Cover (ρ : G → M →ₗ[R] M) where
+  rank : ℕ
+  proj : Free G R rank →ₗ[R] M
+  onto : Surjective proj
+  equiv : ∀ g x, proj (act g x) = ρ g (proj x)
+
+variable {ρ : G → M →ₗ[R] M}
+
+/-- G acts on the next syzygy by restriction. -/
+def kerAct (p : Cover ρ) (g : G) : p.proj.ker →ₗ[R] p.proj.ker :=
+  (act g).restrict fun x hx => by
+    rw [LinearMap.mem_ker] at hx ⊢
+    rw [p.equiv, hx, map_zero]
+
+/-- Finite free modules in degrees zero through n, exact below degree n. -/
+def finiteRes (G R : Type) [Monoid G] [CommRing R] :
+    ℕ → (M : Type) → [AddCommGroup M] → [Module R M] → (G → M →ₗ[R] M) → Prop
+  | 0, _, _, _, ρ => Nonempty (Cover ρ)
+  | n+1, _, _, _, ρ => ∃ p : Cover ρ, finiteRes G R n p.proj.ker (kerAct p)
+
+/-- Type FP over R via a partial finite free resolution of the trivial module. -/
+def TypeFP (G R : Type) [Monoid G] [CommRing R] (n : ℕ) : Prop :=
+  finiteRes G R n R fun _ => LinearMap.id
+
+/-- Nonnegative monoid of a discrete character. -/
+def positive {J : Type} [Group J] (χ : J →* Multiplicative ℤ) : Submonoid J where
+  carrier := {g | 0 ≤ (χ g).toAdd}
+  one_mem' := by simp
+  mul_mem' {g h} hg hh := by
+    change 0 ≤ (χ (g*h)).toAdd
+    rw [map_mul, toAdd_mul]
+    exact add_nonneg hg hh
+
+/-- The nonnegative submonoid of a real character. -/
+def nonnegative {J : Type} [Group J] (χ : J → ℝ) (hc : RealCharacter J χ) :
+    Submonoid J where
+  carrier := {g | 0 ≤ χ g}
+  one_mem' := by
+    have h := hc.1 1 1
+    rw [one_mul] at h
+    change 0 ≤ χ 1
+    linarith
+  mul_mem' {g h} hg hh := by
+    change 0 ≤ χ (g*h)
+    rw [hc.1]
+    exact add_nonneg hg hh
+
+/-- Homological Sigma via the finite-resolution condition on the
+nonnegative monoid of the given nonzero character. -/
+def HomSigma (J R : Type) [Group J] [CommRing R] (χ : J → ℝ) (n : ℕ) : Prop :=
+  ∃ hc : RealCharacter J χ, TypeFP (nonnegative χ hc) R n
+
+open Bar
+theorem not_fp_of_classes {J : Type} [Group J] [Nontrivial R] (h : Bar.IndependentClasses J R n) :
+    ¬ TypeFP J R n := by sorry
+theorem kernel_not_fp [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (v : Vec d) (hv : Primitive v) :
+    ¬ TypeFP (character A v).ker R (weight v) := by sorry
+theorem all_degrees_not_fp (n : ℕ) :
+    Surjective (character DyadicAction.action (slope n)) ∧
+      ∀ (R : Type) [CommRing R] [Nontrivial R],
+        ¬ TypeFP (character DyadicAction.action (slope n)).ker R (n+1) := by sorry
+theorem graph_not_fp (L : GraphAction H V) (χ : H →* Multiplicative ℤ)
+    (onto : Surjective χ) (R : Type) [CommRing R] [Nontrivial R] (hn : n ≠ 0)
+    (r : V → V → Prop) (ha : ∀ x y, r x y → ¬ r y x)
+    (hr : ∀ g : H, ∀ x y, r x y → r (L.act g x) (L.act g y))
+    (a : Cliques L n) (hs : ∀ i j, i < j → r (a.val i) (a.val j))
+    (hfix : ∀ g : H, (∀ i, L.act g (a.val i) = a.val i) → χ g = 1) :
+    ¬ TypeFP (positive (χ.comp (SemidirectProduct.rightHom : ProductGroup L →* H))) R n := by sorry
+theorem positive_not_fp [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (v : Vec d) (hv : Primitive v) :
+    ¬ TypeFP (positive (character A v)) R (weight v) := by sorry
+theorem typeFP_of_le {m n : ℕ} (h : m ≤ n) (hf : TypeFP G R n) : TypeFP G R m := by sorry
+theorem positive_not_fp_of_le [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (v : Vec d) (hv : Primitive v)
+    {m : ℕ} (hm : weight v ≤ m) :
+    ¬ TypeFP (positive (character A v)) R m := by sorry
+theorem hom_sigma_necessary [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (w : Fin d → ℝ) (m : ℕ)
+    (hs : HomSigma (Ambient A d) R (realLift A w) m) :
+    ∀ v : Vec d, Primitive v → weight v ≤ m → ¬ OnRay w v := by sorry
+theorem hom_sigma_stabilizers [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (hd : 0 < d)
+    (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ)
+    (hs : HomSigma (Ambient A d) R (realLift A w) m) : Nonvanishing A w m := by sorry
+theorem dyadic_omission (m : ℕ) (R : Type) [CommRing R] [Nontrivial R] :
+    ¬ HomSigma (Ambient DyadicAction.action 2) R (sigmaPath DyadicAction.action m) (m+1) := by sorry
+theorem transport_classes {J L : Type} [Group J] [Group L] (e : J ≃* L)
+    (h : IndependentClasses L R n) : IndependentClasses J R n := by sorry
+theorem proper_obstructions :
+    ∃ K : ℕ → Subgroup (Ambient DyadicAction.action 2), Injective K ∧
+      ∀ n, (K n).index = n+2 ∧ K n ≠ ⊤ ∧ ∃ f : K n →* Multiplicative ℤ,
+        Surjective f ∧ ∀ (R : Type) [CommRing R] [Nontrivial R],
+          IndependentClasses f.ker R (n+1) ∧ ¬ TypeFP f.ker R (n+1) := by sorry
+end Resolution
+
+section
+variable (L : GraphAction H V)
+theorem raag_torsion_free (g : RAAG L) (m : ℕ) (hm : 0 < m) (h : g^m = 1) : g = 1 := by sorry
+end
+theorem dyadic_torsion_free (d : ℕ) (g : Ambient DyadicAction.action d) (m : ℕ)
+    (hm : 0 < m) (h : g ^ m = 1) : g = 1 := by sorry
 
 end
 end Schesler
