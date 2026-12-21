@@ -47,4 +47,4 @@ The 104 placeholder warnings in Challenge belong to the statement side. The veri
 
 ## Typesetting
 
-Run pdfLaTeX twice on Schesler.tex in the paper directory. The figures use TikZ and require no external images. The source uses standard TeX Live packages, including mathpazo, Latin Modern, microtype, enumitem, fancyhdr and bookmark.
+Run pdfLaTeX twice on Schesler.tex in the paper directory. The figures use TikZ and require no external images. The manuscript uses the AMS article class (amsart) with Latin Modern, amssymb, needspace, microtype, array, booktabs, TikZ, hyperref and bookmark. Both diagrams use black and white. The first distinguishes newly excluded rays from earlier exclusions by filled and open circles.
