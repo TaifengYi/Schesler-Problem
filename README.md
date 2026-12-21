@@ -1,3 +1,7 @@
+# Moving-cut extension and the full real character space
+
+The new section `Schesler.Circle` in `Solution.lean` compiles in Lean 4.37.1. In particular `full_character` and `character_sphere` apply to the torsion-free extension `G d`. All nonzero real characters have unique lattice coordinates in this model. The extra character below belongs to the earlier fixed-cut group. The comparator configuration and verification report below describe the preceding 84-target release at `df2b65f`. An expanded audit is in progress.
+
 # Finiteness obstructions and the first two homological Sigma drops in Schesler’s problem
 
 **Yi Taifeng** · Lean 4.37.1 · Mathlib v4.37.1 · Apache-2.0

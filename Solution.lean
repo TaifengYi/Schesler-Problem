@@ -1978,6 +1978,8 @@ theorem schesler_reduction (input : OrderInput) (km : GraphWreathInput) :
   have h := reduction (ordered_seed input crit) crit
   exact ⟨h,proper_of_single h⟩
 
+
+
 namespace DyadicAction
 
 /-- The subring of dyadic rationals. -/
@@ -2062,6 +2064,8 @@ def action : OrderAction F Points where
     map_rel_iff' := g.val.le_iff_le }
   unit _ := rfl
   comp _ _ _ := rfl
+
+
 
 /-- Splice two dyadic maps at a common value. -/
 theorem stitch {g h : D ≃o D} (hg : PL g) (hh : PL h) (r : D) (he : g r = h r) :
@@ -2216,6 +2220,8 @@ theorem segment {a b c d : D} (hab : a < b) (hcd : c < d) :
   · rw [hl a hap,eg,sub_self,mul_zero,add_zero]
   · rw [hr b hpb,eh,sub_self,mul_zero,add_zero]
 
+
+
 /-- Build a piecewise linear increasing bijection from a finite order pattern.
 The right endpoint is allowed to vary in the recursion. -/
 private theorem interpolateBelow {I : Type} (x y : I → Points)
@@ -2305,6 +2311,9 @@ theorem infinite_points : Infinite Points := by
     exact ⟨⟨y,x.property.1.trans hy,hz⟩,hy⟩
   infer_instance
 
+
+
+
 /-- A subgroup on an arbitrary dyadic interval with internal marked points.
 For an empty set this is a rescaled copy of Thompson's group. -/
 private def block (a b : D) (s : Finset D) : Subgroup (D ≃o D) where
@@ -2366,6 +2375,7 @@ private theorem atom_equiv {a b : D} (h : a < b) :
     apply Subtype.ext
     change g * (f.val * h.val) * g⁻¹ = (g * f.val * g⁻¹) * (g * h.val * g⁻¹)
     simp [mul_assoc]
+
 
 private theorem sep_comm {a b x : D} {u v : D ≃o D}
     (hu : Supported u a x) (hv : Supported v x b) : u * v = v * u := by
@@ -2436,6 +2446,7 @@ private theorem split_block {a b x : D} {s : Finset D}
     refine ⟨(⟨f,hL⟩,⟨_,hR⟩),Subtype.ext ?_⟩
     change f * (f⁻¹ * g.val) = g.val
     exact mul_inv_cancel_left _ _
+
 
 private def oneCopy : F ≃* (Fin 1 → F) where
   toFun f _ := f
@@ -2511,6 +2522,8 @@ theorem pointwise_all (hb : BrownInput) (s : Finset Points) : AllF (keep action 
   obtain ⟨Y,t,t2,conn,cw,hc,⟨y,⟨f⟩⟩,he⟩ := hb s.card m
   exact ⟨Y,t,t2,conn,cw,hc,⟨y,⟨f.trans (stabilizer s).symm⟩⟩,he⟩
 
+
+
 /-- The concrete group supplies the ordered seed once its powers are of type F∞. -/
 theorem order_input (brown : BrownInput) : OrderInput :=
   ⟨Points, F, inferInstance, infinite_points, inferInstance, action, oligo, pointwise_all brown⟩
@@ -2526,6 +2539,7 @@ theorem concrete_reduction (brown : BrownInput) (km : GraphWreathInput) :
   schesler_reduction (order_input brown) km
 
 end DyadicAction
+
 
 section Geometric
 variable {G Y : Type}
@@ -2596,6 +2610,7 @@ def CentralActionInput : Prop :=
 def realLift (A : OrderAction U X) (w : Fin d → ℝ) (g : Ambient A d) : ℝ :=
   evalR w (Z g.right)
 
+
 section SigmaInvariance
 variable {G K : Type} [Group G] [Group K]
 
@@ -2648,6 +2663,8 @@ theorem sigma_scale (χ : G → ℝ) {t : ℝ} (ht : 0 < t) (m : ℕ) :
   refine ⟨fun h => ?_,sigma_dilate ht⟩
   simpa only [← mul_assoc,inv_mul_cancel₀ ht.ne',one_mul] using sigma_dilate (inv_pos.mpr ht) h
 end SigmaInvariance
+
+
 
 section Antipode
 
@@ -2736,6 +2753,8 @@ def antipode (d : ℕ) : Ambient A d ≃* Ambient A d where
 
 end Antipode
 
+
+
 /-- Central representatives of the witnesses to nonvanishing.
 The marked lamp projection keeps the entire translation coordinate. -/
 theorem central_witnesses (A : OrderAction U X) (w : Fin d → ℝ)
@@ -2750,6 +2769,8 @@ theorem central_witnesses (A : OrderAction U X) (w : Fin d → ℝ)
     funext i
     exact congrFun (congrArg Multiplicative.toAdd hb) (Sum.inr i)
   exact ⟨b,hc,by rw [hz];exact hne⟩
+
+
 
 theorem real_coord_character (A : OrderAction U X) (w : Fin d → ℝ) (hw : w ≠ 0) :
     RealCharacter (Actors A d) (fun g => evalR w (Z g)) := by
@@ -2776,6 +2797,8 @@ theorem real_lift_antipode (A : OrderAction U X) (w : Fin d → ℝ) (g : Ambien
     realLift A w (antipode A d g) = -realLift A w g := by
   change evalR w (- Z g.right) = -evalR w (Z g.right)
   simp [evalR,sum_neg_distrib]
+
+
 
 section SigmaFormula
 variable [Infinite X] (A : OrderAction U X)
@@ -2829,6 +2852,8 @@ theorem sigma_formula (hd : 0 < d) (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ) 
 
 end SigmaFormula
 
+
+
 /-- The proper finite-index witnesses can all be chosen inside this
 specific group, without changing the ambient group used for the rays. -/
 theorem proper_in_ambient [Infinite X] (A : OrderAction U X)
@@ -2854,6 +2879,8 @@ theorem proper_in_ambient [Infinite X] (A : OrderAction U X)
   have hi := (hK i).1
   rw [he,(hK j).1] at hi
   omega
+
+
 
 /-- The slopes (x,1) form a continuous family for the topology of
 pointwise convergence on real functions on the ambient group. -/
@@ -2918,6 +2945,8 @@ theorem three_properties : ThreeProperties (Ambient A 2) := by
     exact hs.preimage (continuous_sigmaPath A)
 end Three
 
+
+
 /-- The three conclusions for a fixed group, conditional on four general inputs. -/
 theorem schesler_three (brown : DyadicAction.BrownInput) (km : GraphWreathInput)
     (disc : DiscreteInput) (suff : CentralActionInput) :
@@ -2946,6 +2975,7 @@ def IndependentClasses (G R : Type) [Group G] [CommRing R] (n : ℕ) : Prop :=
     ∀ (s : Finset ℕ) (a : ℕ → R) (b : List G → R), Fixed b n →
       (∀ l : List G, l.length = n+1 → ∑ i ∈ s, a i * z i l = del b l) →
       ∀ i ∈ s, a i = 0
+
 
 def prism (g : G) (b : List G → R) : List G → R
   | [] => 0
@@ -3104,6 +3134,8 @@ theorem box_boundary (gs : List G) (hc : gs.Pairwise Commute)
       simp [box, del, prism]
     · rw [ih htail (prism g b) hfix hgs, neg_zero]
 
+
+
 /-- Evaluate an integral linear combination of vertices. -/
 def lin (f : V → R) : (V →₀ ℤ) →+ R :=
   Finsupp.liftAddHom (fun i => AddMonoidHom.mk' (fun k : ℤ => k • f i)
@@ -3187,6 +3219,8 @@ theorem cup_translate (c : G → V →₀ ℤ) (g : G) (e : V →₀ ℤ)
   induction xs generalizing F x with
   | nil => rfl
   | cons y ys ih => simp only [List.map_cons, cup, he, add_sub_add_left_eq_sub, ih]
+
+
 
 /-- Insert one vertex into every position, with alternating signs. -/
 def alternatingInsert (v : V) (F : List V → R) : List V → R
@@ -3291,6 +3325,8 @@ theorem alternating_sorted {r : V → V → Prop} (ha : ∀ x y, r x y → ¬ r 
         exact ha v x ((List.pairwise_cons.mp hs).1 x (by simp))
           ((List.pairwise_cons.mp (hf _ hw)).1 v (by simp))
       rw [alternatingInsert, hz, sub_zero]
+
+
 
 private theorem lin_transport (e : V ≃ V) (u : V →₀ ℤ) (F : V → R) :
     lin F (Finsupp.domCongr e u) = lin (F ∘ e) u := by
@@ -3474,6 +3510,7 @@ theorem orbit_classes (R : Type) [CommRing R] (n : ℕ) (hn : n ≠ 0)
 
 end Graph
 
+
 private theorem cycleSorted (X : Type) [LinearOrder X] [Infinite X]
     (v : Vec d) (j : Fin d) (hj : 0 < v j) (hv : weight v = n+1) :
     ∃ p : Pattern X d (n+1), ClosedEdges p.x p.y univ ∧ signature p.c univ = v ∧ StrictMono p.x := by
@@ -3559,6 +3596,7 @@ theorem kernel_classes [Infinite X] (A : OrderAction U X)
   rw [he]
   exact lattice_classes A R (perp v) v hne (fun _ hz => hz)
 
+
 /-- All positive degrees in one group, with arbitrary nontrivial coefficients. -/
 theorem all_degrees (n : ℕ) :
     Surjective (character DyadicAction.action (slope n)) ∧
@@ -3570,6 +3608,7 @@ theorem all_degrees (n : ℕ) :
   have hw : weight (slope n) = n+1 := by simp [weight,Fin.sum_univ_two,slope]
   exact hw ▸ kernel_classes DyadicAction.action R (slope n) hv
 end Bar
+
 
 namespace Resolution
 
@@ -3607,6 +3646,7 @@ def finiteRes (G R : Type) [Monoid G] [CommRing R] :
 def TypeFP (G R : Type) [Monoid G] [CommRing R] (n : ℕ) : Prop :=
   finiteRes G R n R fun _ => LinearMap.id
 
+
 private structure Frame (K G : Type) [Group K] [Monoid G] where
   inc : K →* G
   back : G → K
@@ -3614,6 +3654,7 @@ private structure Frame (K G : Type) [Group K] [Monoid G] where
 
 variable {K : Type} [Group K]
 open Filter
+
 
 private theorem act_single {k : ℕ} (g : G) (i : G × Fin k) (a : R) :
     act g (Finsupp.single i a) = Finsupp.single (g * i.1, i.2) a := by
@@ -3665,6 +3706,7 @@ private def Rich (f : Frame K G) (ρ : G → M →ₗ[R] M) (n : ℕ) : Prop :=
       (n = 0 → b = 0) →
       (∀ l : List G, l.length = n+1 → ∀ x, ∑ i ∈ s, a i * z i l x = δ b l x) →
       ∀ i ∈ s, a i = 0
+
 
 section Differential
 omit [Monoid G]
@@ -3753,6 +3795,7 @@ private theorem rich_of_classes (h : Bar.IndependentClasses J R n) :
     simpa only [δ_eval, LinearMap.toSpanSingleton_apply, smul_eq_mul, one_mul] using e l hl 1
 end Groups
 
+
 /-- Degree zero is detected by the finite set of free generators. In the
 monoid case even their entire translates eventually vanish. -/
 private theorem rich_zero {f : Frame K G} [Nontrivial R] (h : Rich f ρ 0) (p : Cover ρ) : False := by
@@ -3804,6 +3847,7 @@ private theorem rich_zero {f : Frame K G} [Nontrivial R] (h : Rich f ρ 0) (p : 
     simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply, aux,
       smul_eq_mul, gen, LinearMap.zero_apply]
   exact done s a comb
+
 
 variable (p : Cover ρ)
 
@@ -3869,6 +3913,7 @@ private theorem escapes_next {z : ℕ → Cochain G R M} (h : Escapes ρ z) :
     rw [map_add, map_add, hu g, add_zero, act_single, cone,
       Finsupp.linearCombination_single, e, smul_zero]
 
+
 variable (q : Free G R p.rank →ₗ[R] p.proj.ker)
 
 /-- Extend a cochain on the kernel. Conjugating the linear retraction by
@@ -3931,6 +3976,7 @@ private theorem descend_inv {f : Frame K G} (s : M →ₗ[R] Free G R p.rank)
   change w (l.map (f.inc g * ·)) (s (ρ (f.inc g) x) - act (f.inc g) (s x)) = 0 at e
   rw [map_sub, hw g l hl, sub_eq_zero] at e
   exact e
+
 
 /-- If a combination becomes a boundary on the syzygy, subtract an
 extended boundary from the corresponding sum of cones. It descends
@@ -4087,6 +4133,7 @@ private theorem obstruction [Nontrivial R] (f : Frame K G) (hn : n ≠ 0)
   rw [box_linear s a (fun i l => z i (l.map f.inc)), bound] at eq
   simpa [htest, hk] using eq
 
+
 section
 open Bar Filter
 
@@ -4144,6 +4191,8 @@ theorem cup_escape (c : G → V →₀ ℤ) (e : G → V ≃ V)
     exact hi g
 
 end
+
+
 
 /-- A pointwise stabilizer in the kernel makes height well-defined on an
 ordered orbit. Levels tending to minus infinity eventually miss the entire
@@ -4211,6 +4260,7 @@ private theorem levelFlags (L : GraphAction H V) (χ : H →* Multiplicative ℤ
       rintro ⟨u,_,he⟩
       exact hx ⟨g⁻¹*u,pull u g xs he⟩
 
+
 /-- A sorted clique whose pointwise stabilizer is killed by a discrete character
 obstructs type FP of the positive monoid in the clique degree. -/
 theorem graph_not_fp (L : GraphAction H V) (χ : H →* Multiplicative ℤ)
@@ -4269,6 +4319,8 @@ theorem graph_not_fp (L : GraphAction H V) (χ : H →* Multiplicative ℤ)
     rw [hpull, box_cup _ _ (cross_vertex L χ.ker), alternating_sorted ha _ (supp i) _ (sorted (g k))]
     rw [heval, hg]
     exact if_congr (by omega) rfl rfl
+
+
 
 /-- The sum of the label equations around a closed clique annihilates the
 translation of every element fixing all its vertices. -/
@@ -4344,6 +4396,8 @@ theorem positive_not_fp_of_le [Infinite X] (A : OrderAction U X)
     ¬ TypeFP (positive (character A v)) R m :=
   fun h => positive_not_fp A R v hv (typeFP_of_le hm h)
 
+
+
 /-- The nonnegative submonoid of a real character. -/
 def nonnegative {J : Type} [Group J] (χ : J → ℝ) (hc : RealCharacter J χ) :
     Submonoid J where
@@ -4362,6 +4416,7 @@ def nonnegative {J : Type} [Group J] (χ : J → ℝ) (hc : RealCharacter J χ) 
 nonnegative monoid of the given nonzero character. -/
 def HomSigma (J R : Type) [Group J] [CommRing R] (χ : J → ℝ) (n : ℕ) : Prop :=
   ∃ hc : RealCharacter J χ, TypeFP (nonnegative χ hc) R n
+
 
 /-- All excluded real rays fail homological Sigma, independently of the
 geometric inputs. -/
@@ -4443,6 +4498,7 @@ theorem proper_obstructions :
   omega
 
 end Resolution
+
 
 section ArtinTorsion
 
@@ -4576,6 +4632,8 @@ theorem raag_torsion_free (g : RAAG L) (m : ℕ) (hm : 0 < m) (h : g^m = 1) : g 
 
 end ArtinTorsion
 
+
+
 /-- A periodic element in a semidirect product projects to a periodic element.
 When the projection is trivial it belongs to the left factor. -/
 private theorem semidirect_torsion_free {N G : Type} [Group N] [Group G]
@@ -4639,6 +4697,7 @@ theorem dyadic_torsion_free (d : ℕ) (g : Ambient DyadicAction.action d) (m : �
   ambient_torsion_free DyadicAction.action d g m hm
     (fun b => DyadicAction.F_torsion_free b m hm) h
 
+
 namespace DyadicAction
 
 /-- An aligned dyadic interval, represented by its rational endpoints. -/
@@ -4653,6 +4712,7 @@ def Rot (f : F) : Prop :=
   Span f 0 (1/4) 0 (1/2) ∧ Span f (1/4) (1/2) (1/2) (3/4) ∧ Span f (1/2) 1 (3/4) 1
 
 def rotQ (x : ℚ) := if x ≤ 1/4 then 2*x else if x ≤ 1/2 then x+1/4 else (x+1)/2
+
 
 /-- The basic tree rotation. It replaces the three leaves 00, 01, 1 by
 0, 10, 11, preserving the coordinate inside each corresponding interval. -/
@@ -4737,6 +4797,8 @@ theorem rotation : ∃ f : F, Rot f := by
     rw [fl x h1,wr x hh,fc]
     linarith
 
+
+
 def rightAffine : D ≃o D where
   toFun x := (1 + x) * powTwo (-1)
   invFun x := x + x - 1
@@ -4809,6 +4871,7 @@ theorem lift_span {g : F} {a b c d : ℚ} (hs : Span g a b c d) :
   rw [rightAffine_apply,hs _ t ht ht' (by rw [rightAffine_symm,hx]; ring)]
   ring
 
+
 def RotSub (f : F) : Subgroup F := Subgroup.closure ({f, liftRight f} : Set F)
 
 private theorem rot_tail {f : F} (hf : Rot f) (x : D)
@@ -4874,6 +4937,9 @@ theorem lift_mem {f g : F} (hf : Rot f) (hg : g ∈ RotSub f) : liftRight g ∈ 
       rw [he, lift_twice hf]
       exact (RotSub f).mul_mem ((RotSub f).mul_mem hu hv) ((RotSub f).inv_mem hu)
   exact h hg
+
+
+
 
 private theorem aligned_le {a b : ℚ} (h : Aligned a b) : a ≤ b := by
   obtain ⟨k, m, rfl, rfl⟩ := h
@@ -4991,6 +5057,8 @@ theorem rot_aligned {a b : ℚ} (ha : 0 ≤ a) (hb : b ≤ 1) (h : Aligned a b)
     obtain ⟨h₁', h₂'⟩ := ht t h₀ h₁
     rw [rotQ_middle (hl.trans h₁') (h₂'.trans hu)]
     ring
+
+
 
 /-- Every dyadic rational becomes integral after multiplication by a sufficiently
 large power of two. -/
@@ -5199,6 +5267,8 @@ theorem aligned_partition (g : F) :
   rw [mesh_val, mesh_val, Nat.cast_succ] at hspan
   exact hspan
 
+
+
 private theorem rot_eval {f : F} (hf : Rot f) (x : D) (h0 : (0:ℚ) ≤ x) (h1 : (x:ℚ) ≤ 1) :
     (f.val x : ℚ) = rotQ x := by
   unfold rotQ
@@ -5290,6 +5360,7 @@ private theorem normalize_first {f : F} (hf : Rot f) (n : ℕ) (y : ℕ → ℚ)
     exact ⟨u*f,w,(RotSub f).mul_mem hu (Subgroup.subset_closure (by simp)),hw,hw1,
       fun i hi => span_comp (aux i hi).2 (hs i hi)⟩
 
+
 /-- A canonical partition obtained by repeatedly bisecting the last interval. -/
 private def comb (n i : ℕ) : ℚ := if i < n then 1 - (1/2:ℚ)^i else 1
 
@@ -5338,6 +5409,7 @@ private theorem normalize {f : F} (hf : Rot f) (n : ℕ) (y : ℕ → ℚ)
       have he (j : ℕ) : (1+w j)/2 = z (j+1) := by unfold w; ring
       rw [comb_succ,comb_succ,← he i,← he (i+1)]
       exact lift_span (hs i (by omega))
+
 
 private theorem grid_witness {x : ℚ} (h0 : 0 ≤ x) (h1 : x ≤ 1) (N : ℕ) :
     ∃ i : ℕ, i < 2^N ∧ ∃ t : ℚ, 0 ≤ t ∧ t ≤ 1 ∧
@@ -5398,6 +5470,7 @@ theorem fg : Group.FG F := by
   exact Group.fg_iff.mpr ⟨{a,b},h,(Set.finite_singleton _).insert _⟩
 
 end DyadicAction
+
 
 section FiniteGeneration
 open SemidirectProduct
@@ -5523,7 +5596,9 @@ theorem kernel_fg [Group.FG U] (A : OrderAction U X) (hd : 0 < d)
   exact (orbit_threshold hq (perp v) 1).mp ((primitive_threshold hq hv 1).mpr hw)
 end FiniteGeneration
 
+
 namespace Resolution
+
 
 /-- A connected right Cayley graph with finitely many labels (ignoring edge directions)
 gives a resolution finite through degree one. Here connectivity is expressed
@@ -5632,6 +5707,7 @@ theorem fp_one_of_fg (J : Type) [Group J] [Group.FG J] (R : Type) [CommRing R] :
       simpa only [inv_mul_cancel_right] using (ha (g*a⁻¹)).symm
   simpa only [one_mul] using (h 1).mp h1
 
+
 /-- A central positive element makes the character monoid connected by
 undirected right multiplication by a finite set. Raise each group generator
 by a central power. Intermediate products can be raised independently. -/
@@ -5710,6 +5786,8 @@ theorem center_connected (J : Type) [Group J] [Group.FG J] (χ : J → ℝ)
   have hg : g.val ∈ Subgroup.closure T := by rw [hgen]; exact Subgroup.mem_top _
   exact (hi _ hg 1 g 0 (by simp)).mp h1
 
+
+
 /-- A nonzero character on a vertex stabilizer allows a given transporter
 to be replaced by one of nonnegative height. -/
 private theorem positive_vertex_orbits (L : GraphAction H V) (χ : H → ℝ)
@@ -5775,6 +5853,7 @@ private theorem vertex_connected (L : GraphAction H V) (P : RAAG L → Prop)
   have h : a ∈ B := PresentedGroup.generated_by (relations L) B (fun v b => hf b v) a
   simpa using (h 1).mp h1
 
+
 /-- Degree-one homological Sigma criterion for characters on the acting
 factor. A positive central element connects that factor, and nonzero
 stabilizer values allow all vertex edges to be reached from finitely
@@ -5825,6 +5904,8 @@ theorem sigma_one_graph [Group.FG H] (L : GraphAction H V) (χ : H → ℝ)
     exact (right b t).trans (he'.trans (right _ t).symm)
   intro g
   exact (right g.val.left ⟨g.val.right,g.property⟩).mp (left g.val.left)
+
+
 
 /-- A finite resolution through degree one forces connectivity of some
 right Cayley graph with finitely many labels (ignoring edge directions), even for monoids. -/
@@ -5894,6 +5975,7 @@ theorem fg_of_fp_one (J : Type) [Group J] (R : Type) [CommRing R] [Nontrivial R]
   apply hc (fun j => j ∈ Subgroup.closure S) (Subgroup.one_mem _)
   intro g s h
   exact ((Subgroup.closure S).mul_mem_cancel_right (Subgroup.subset_closure h)).symm
+
 
 section DiscreteBNS
 variable {J : Type} [Group J] (χ : J →* Multiplicative ℤ)
@@ -6080,6 +6162,7 @@ theorem discrete_hom_sigma_one {J : Type} [Group J] (χ : J →* Multiplicative 
   rw [he, hs χ hχ, hs χ⁻¹ hi, ← fg_ker_iff_fp_one χ hχ R]
   exact ⟨fg_of_fp_one _ R,fun h => @fp_one_of_fg χ.ker _ h R _⟩
 
+
 /-- Exact homological degree-one formula on the entire translation
 subspace. Neither a classifying-space theorem nor a Sigma comparison
 theorem is needed. -/
@@ -6157,6 +6240,7 @@ theorem sharp_second_degree (R : Type) [CommRing R] [Nontrivial R] :
 
 end Resolution
 
+
 namespace Resolution
 
 /-- Every monoid has the obvious one-generator augmentation cover. -/
@@ -6195,6 +6279,7 @@ theorem first_two_lengths (R : Type) [CommRing R] [Nontrivial R] (n : ℕ) (hn :
   · exact (sharp_second_degree R).2.1
 
 end Resolution
+
 
 /-- The translation lattice is a split quotient. -/
 theorem translation_split (A : OrderAction U X) (d : ℕ) :
@@ -6245,5 +6330,2278 @@ theorem extra_character [Nonempty X] (A : OrderAction U X) (hd : 0 < d) :
     change ((χ g).toAdd : ℝ) = evalR w 0 at e
     simp [hg,evalR] at e
 
+section
+variable {n m d : ℕ} {X U H V : Type} [LinearOrder X] [Group U] [Group H]
+
+
+namespace Circle
+open DyadicAction
+
+/-- The holonomy group and its two distinguished elements. -/
+abbrev HQ := Multiplicative (ZMod 2 × ZMod 2)
+def hA : HQ := Multiplicative.ofAdd (1,0)
+def hB : HQ := Multiplicative.ofAdd (0,1)
+
+
+/-- Scaled integral translation coordinates in the Hantzsche–Wendt group.
+The diagonal signs are determined by the parities of the first two coordinates. -/
+structure Q where
+  x : ℤ
+  y : ℤ
+  z : ℤ
+  parity : y % 2 = z % 2
+
+private theorem hw_ext {a b : Q} (hx : a.x = b.x) (hy : a.y = b.y) (hz : a.z = b.z) :
+    a = b := by
+  cases a
+  cases b
+  congr
+
+def twist (i x : ℤ) : ℤ := if i % 2 = 0 then x else -x
+
+private theorem twist_parity (i x : ℤ) : (twist i x) % 2 = x % 2 := by
+  unfold twist
+  split <;> omega
+
+private theorem twist_add (i x y : ℤ) : twist i (x + y) = twist i x + twist i y := by
+  unfold twist
+  split <;> omega
+
+private theorem twist_comp (i j k x : ℤ) (h : k % 2 = (i+j) % 2) :
+    twist k x = twist i (twist j x) := by
+  unfold twist
+  split_ifs <;> omega
+
+private theorem twist_step (x y z : ℤ) : (x + twist y z) % 2 = (x + z) % 2 := by
+  unfold twist
+  split <;> omega
+
+instance : One Q := ⟨⟨0,0,0,rfl⟩⟩
+
+instance : Mul Q := ⟨fun a b =>
+  ⟨a.x + twist a.y b.x, a.y + twist a.x b.y, a.z + twist (a.x+a.y) b.z, by
+    rw [twist_step,twist_step]
+    have := a.parity
+    have := b.parity
+    omega⟩⟩
+
+instance : Inv Q := ⟨fun a =>
+  ⟨-twist a.y a.x, -twist a.x a.y, -twist (a.x+a.y) a.z, by
+    have := a.parity
+    have := twist_parity a.x a.y
+    have := twist_parity (a.x+a.y) a.z
+    omega⟩⟩
+
+private theorem hw_x (a b : Q) : (a*b).x = a.x + twist a.y b.x := rfl
+private theorem hw_y (a b : Q) : (a*b).y = a.y + twist a.x b.y := rfl
+private theorem hw_z (a b : Q) : (a*b).z = a.z + twist (a.x+a.y) b.z := rfl
+
+instance : Group Q where
+  mul_assoc a b c := by
+    have hx : (a*b).x % 2 = (a.x+b.x) % 2 := twist_step _ _ _
+    have hy : (a*b).y % 2 = (a.y+b.y) % 2 := twist_step _ _ _
+    have hz : ((a*b).x+(a*b).y) % 2 = (a.x+a.y+(b.x+b.y)) % 2 := by omega
+    apply hw_ext
+    · rw [hw_x, twist_comp _ _ _ _ hy,hw_x,hw_x,hw_x,twist_add,add_assoc]
+    · rw [hw_y, twist_comp _ _ _ _ hx,hw_y,hw_y,hw_y,twist_add,add_assoc]
+    · rw [hw_z, twist_comp _ _ _ _ hz,hw_z,hw_z,hw_z,twist_add,add_assoc]
+  one_mul a := by
+    apply hw_ext <;> simp [hw_x,hw_y,hw_z,show (1 : Q).x = 0 from rfl,
+      show (1 : Q).y = 0 from rfl,show (1 : Q).z = 0 from rfl,twist]
+  mul_one a := by
+    apply hw_ext <;> simp [hw_x,hw_y,hw_z,show (1 : Q).x = 0 from rfl,
+      show (1 : Q).y = 0 from rfl,show (1 : Q).z = 0 from rfl,twist]
+  inv_mul_cancel a := by
+    have hx : (a⁻¹).x % 2 = a.x % 2 := by
+      change (-twist _ _) % 2 = _
+      have := twist_parity a.y a.x
+      omega
+    have hy : (a⁻¹).y % 2 = a.y % 2 := by
+      change (-twist _ _) % 2 = _
+      have := twist_parity a.x a.y
+      omega
+    apply hw_ext
+    · rw [hw_x]
+      change -twist a.y a.x + twist _ _ = 0
+      simp [twist,hy]
+    · rw [hw_y]
+      change -twist a.x a.y + twist _ _ = 0
+      simp [twist,hx]
+    · rw [hw_z]
+      change -twist (a.x+a.y) a.z + twist _ _ = 0
+      have h : ((a⁻¹).x+(a⁻¹).y)%2 = (a.x+a.y)%2 := by omega
+      simp [twist,h]
+
+private theorem hw_cast (x y : ℤ) :
+    ((x : ZMod 2) = (y : ZMod 2)) ↔ x % 2 = y % 2 := by
+  rw [← (ZMod.val_injective 2).eq_iff, ← Int.ofNat_inj, ZMod.val_intCast, ZMod.val_intCast]
+  rfl
+
+/-- The two parity coordinates of a scaled affine motion. -/
+def hol : Q →* HQ where
+  toFun g := Multiplicative.ofAdd ((g.x : ZMod 2), (g.y : ZMod 2))
+  map_one' := by
+    change Multiplicative.ofAdd (((0 : ℤ) : ZMod 2), ((0 : ℤ) : ZMod 2)) = (1 : HQ)
+    rw [Int.cast_zero]
+    rfl
+  map_mul' g k := by
+    apply Multiplicative.toAdd.injective
+    rw [toAdd_mul]
+    apply Prod.ext
+    · change (((g*k).x : ZMod 2)) = (g.x : ZMod 2) + (k.x : ZMod 2)
+      rw [← Int.cast_add, hw_cast, hw_x, twist_step]
+    · change (((g*k).y : ZMod 2)) = (g.y : ZMod 2) + (k.y : ZMod 2)
+      rw [← Int.cast_add, hw_cast, hw_y, twist_step]
+
+theorem hol_onto : Surjective hol := by
+  intro a
+  refine ⟨⟨a.toAdd.1.val,a.toAdd.2.val,a.toAdd.2.val,rfl⟩, ?_⟩
+  apply Multiplicative.toAdd.injective
+  change (((a.toAdd.1.val : ℤ) : ZMod 2), ((a.toAdd.2.val : ℤ) : ZMod 2)) = a.toAdd
+  rw [Int.cast_natCast, Int.cast_natCast, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
+
+theorem hol_index : hol.ker.index = 4 := by
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hol_onto,
+    Nat.card_congr Subgroup.topEquiv.toEquiv, Nat.card_congr Multiplicative.toAdd,
+    Nat.card_eq_fintype_card, Fintype.card_prod, ZMod.card]
+
+private theorem hw_ker (u : Q) : u ∈ hol.ker ↔ u.x % 2 = 0 ∧ u.y % 2 = 0 := by
+  rw [MonoidHom.mem_ker, ← Multiplicative.toAdd.injective.eq_iff]
+  change ((u.x : ZMod 2),(u.y : ZMod 2)) = (0,0) ↔ _
+  rw [Prod.mk.injEq, ← Int.cast_zero (R := ZMod 2), hw_cast, hw_cast]
+  rfl
+
+private theorem hw_square (g : Q) : g^2 ∈ hol.ker := by
+  rw [hw_ker, pow_two, hw_x, hw_y, twist_step, twist_step]
+  omega
+
+private theorem hw_lmul (g u : Q) (hu : u ∈ hol.ker) :
+    (u*g).x = u.x + g.x ∧ (u*g).y = u.y + g.y ∧ (u*g).z = u.z + g.z := by
+  obtain ⟨hx,hy⟩ := (hw_ker u).mp hu
+  have hz : (u.x+u.y)%2 = 0 := by omega
+  simp [hw_x, hw_y, hw_z, twist, hx, hy, hz]
+
+private theorem hw_pow (u : Q) (hu : u ∈ hol.ker) (n : ℕ) :
+    (u^n).x = n * u.x ∧ (u^n).y = n * u.y ∧ (u^n).z = n * u.z := by
+  induction n with
+  | zero =>
+    simp only [pow_zero,Nat.cast_zero, zero_mul]
+    exact ⟨rfl,rfl,rfl⟩
+  | succ n ih =>
+    obtain ⟨hx,hy,hz⟩ := hw_lmul (u^n) u hu
+    rw [pow_succ',hx,hy,hz,ih.1,ih.2.1,ih.2.2,Nat.cast_succ]
+    simp [add_mul,add_comm]
+
+theorem Q_torsion (g : Q) (m : ℕ) (hm : 0 < m) (h : g^m = 1) : g = 1 := by
+  have hh := hw_pow _ (hw_square g) m
+  rw [← pow_mul, Nat.mul_comm, pow_mul,h, one_pow] at hh
+  have h2 : (g^2).x = 0 ∧ (g^2).y = 0 ∧ (g^2).z = 0 := by
+    have hne : (m : ℤ) ≠ 0 := by omega
+    change 0 = _ ∧ 0 = _ ∧ 0 = _ at hh
+    exact ⟨(mul_eq_zero.mp hh.1.symm).resolve_left hne,
+      (mul_eq_zero.mp hh.2.1.symm).resolve_left hne, (mul_eq_zero.mp hh.2.2.symm).resolve_left hne⟩
+  have hp := g.parity
+  rw [pow_two, hw_x, hw_y, hw_z] at h2
+  unfold twist at h2
+  split_ifs at h2 <;> apply hw_ext <;> change _ = (0 : ℤ) <;> omega
+
+/-- The two screw motions in scaled coordinates. -/
+def screwA : Q := ⟨1,0,0,rfl⟩
+def screwB : Q := ⟨0,1,1,rfl⟩
+
+theorem hol_screwA : hol screwA = hA := by
+  apply Multiplicative.toAdd.injective
+  change (((1 : ℤ) : ZMod 2), ((0 : ℤ) : ZMod 2)) = (1,0)
+  simp
+
+theorem hol_screwB : hol screwB = hB := by
+  apply Multiplicative.toAdd.injective
+  change (((0 : ℤ) : ZMod 2), ((1 : ℤ) : ZMod 2)) = (0,1)
+  simp
+
+/-- Inserting the same pure translation four times along the successive
+holonomy classes makes its four signed contributions cancel. -/
+private theorem hw_cancel (u : Q) (hu : u ∈ hol.ker) :
+    (u * screwA * u * screwB)^2 = (screwA * screwB)^2 := by
+  let a : Q := ⟨2*u.x+1,0,0,rfl⟩
+  have ha : u * screwA * u = a := by
+    obtain ⟨hx,hy,hz⟩ := hw_lmul screwA u hu
+    obtain ⟨he,hf⟩ := (hw_ker u).mp hu
+    have hi : (u.x + 1) % 2 = 1 := by omega
+    have hj : (u.x + 1 + u.y) % 2 = 1 := by omega
+    apply hw_ext
+    · rw [hw_x,hx,hy]
+      change u.x + 1 + twist (u.y+0) u.x = 2*u.x+1
+      simp only [twist,add_zero,hf,ite_true]
+      omega
+    · rw [hw_y,hx,hy]
+      change u.y + 0 + twist (u.x+1) u.y = 0
+      simp [twist,hi]
+    · rw [hw_z,hx,hy,hz]
+      change u.z + 0 + twist (u.x+1+(u.y+0)) u.z = 0
+      simp [twist,hj]
+  rw [ha]
+  have hi : (2*u.x+1)%2 = 1 := by omega
+  apply hw_ext <;> simp [pow_two,hw_x,hw_y,hw_z,screwA,screwB,a,twist,hi]
+
+theorem Q_vanish (χ : Q → ℝ) (h : ∀ x y, χ (x*y) = χ x + χ y) (x : Q) : χ x = 0 := by
+  have e := congrArg χ (hw_cancel _ (hw_square x))
+  simp only [pow_two,h] at e
+  linarith
+
+/-- Pure translations are an index-four lattice of rank three. -/
+theorem hol_ker_equiv : Nonempty (hol.ker ≃* Multiplicative (Fin 3 → ℤ)) := by
+  let F : Multiplicative (Fin 3 → ℤ) → hol.ker := fun v =>
+    ⟨⟨2 * v.toAdd 0, 2 * v.toAdd 1, 2 * v.toAdd 2, by omega⟩,
+      (hw_ker _).mpr (by change (2 * v.toAdd 0)%2 = 0 ∧ (2 * v.toAdd 1)%2 = 0; omega)⟩
+  let f : Multiplicative (Fin 3 → ℤ) →* hol.ker :=
+    { toFun := F
+      map_one' := by
+        apply Subtype.ext
+        apply hw_ext <;> change (2 : ℤ) * 0 = 0 <;> rfl
+      map_mul' := by
+        intro u v
+        obtain ⟨hx,hy,hz⟩ := hw_lmul (F v).val (F u).val (F u).property
+        apply Subtype.ext
+        change (F (u*v)).val = (F u).val * (F v).val
+        apply hw_ext
+        · rw [hx]
+          exact mul_add 2 (u.toAdd 0) (v.toAdd 0)
+        · rw [hy]
+          exact mul_add 2 (u.toAdd 1) (v.toAdd 1)
+        · rw [hz]
+          exact mul_add 2 (u.toAdd 2) (v.toAdd 2) }
+  have hf : Bijective f := by
+    constructor
+    · intro u v h
+      have hx : 2 * u.toAdd 0 = 2 * v.toAdd 0 := congrArg Q.x (congrArg Subtype.val h)
+      have hy : 2 * u.toAdd 1 = 2 * v.toAdd 1 := congrArg Q.y (congrArg Subtype.val h)
+      have hz : 2 * u.toAdd 2 = 2 * v.toAdd 2 := congrArg Q.z (congrArg Subtype.val h)
+      apply Multiplicative.toAdd.injective
+      funext i
+      have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+      rcases hi with rfl|rfl|rfl <;> omega
+    · intro u
+      obtain ⟨hx,hy⟩ := (hw_ker _).mp u.property
+      have hz := u.val.parity
+      refine ⟨Multiplicative.ofAdd ![u.val.x / 2,u.val.y / 2,u.val.z / 2], ?_⟩
+      apply Subtype.ext
+      apply hw_ext
+      · change 2 * (u.val.x / 2) = u.val.x
+        omega
+      · change 2 * (u.val.y / 2) = u.val.y
+        omega
+      · change 2 * (u.val.z / 2) = u.val.z
+        omega
+  exact ⟨(MulEquiv.ofBijective f hf).symm⟩
+
+private theorem hw_zpow (u : Q) (hu : u ∈ hol.ker) (n : ℤ) :
+    (u^n).x = n * u.x ∧ (u^n).y = n * u.y ∧ (u^n).z = n * u.z := by
+  induction n using Int.induction_on with
+  | zero =>
+    simp only [zpow_zero, zero_mul]
+    exact ⟨rfl,rfl,rfl⟩
+  | succ n _ =>
+    rw [← Int.natCast_succ,zpow_natCast]
+    exact hw_pow u hu (n+1)
+  | pred n _ =>
+    have e := hw_pow u hu (n+1)
+    obtain ⟨hx,hy,hz⟩ := hw_lmul (u ^ (- (n : ℤ) - 1)) (u ^ (n+1)) (hol.ker.pow_mem hu _)
+    have h : u ^ (n+1) * u ^ (- (n : ℤ) - 1) = 1 := by
+      rw [← zpow_natCast u (n+1),← zpow_add,show ((n+1 : ℕ) : ℤ)+(- (n : ℤ) - 1) = 0 by omega,
+        zpow_zero]
+    rw [h,e.1] at hx
+    rw [h,e.2.1] at hy
+    rw [h,e.2.2] at hz
+    change (0 : ℤ) = _ at hx hy hz
+    push_cast at hx hy hz
+    exact ⟨by linarith,by linarith,by linarith⟩
+
+theorem Q_generators : Subgroup.closure ({screwA,screwB} : Set Q) = ⊤ := by
+  let L := Subgroup.closure ({screwA,screwB} : Set Q)
+  have ha : screwA ∈ L := Subgroup.subset_closure (by simp)
+  have hb : screwB ∈ L := Subgroup.subset_closure (by simp)
+  have heven (g : Q) (hx : g.x%2 = 0) (hy : g.y%2 = 0) : g ∈ L := by
+    let a := screwA ^ 2
+    let b := screwB ^ 2
+    let c := (screwB * screwA)^2
+    have haq : a ∈ hol.ker := hw_square _
+    have hbq : b ∈ hol.ker := hw_square _
+    have hcq : c ∈ hol.ker := hw_square _
+    have aux : a ^ (g.x/2) * b ^ (g.y/2) * c ^ (g.z/2) = g := by
+      have ei := hw_lmul (b ^ (g.y/2)) _ (hol.ker.zpow_mem haq (g.x/2))
+      have ej := hw_lmul (c ^ (g.z/2)) _ (hol.ker.mul_mem (hol.ker.zpow_mem haq (g.x/2))
+        (hol.ker.zpow_mem hbq (g.y/2)))
+      have ax := hw_zpow _ haq (g.x/2)
+      have ay := hw_zpow _ hbq (g.y/2)
+      have az := hw_zpow _ hcq (g.z/2)
+      have hz := g.parity
+      apply hw_ext
+      · rw [ej.1,ei.1,ax.1,ay.1,az.1]
+        change g.x/2 * 2 + g.y/2 * 0 + g.z/2 * 0 = g.x
+        omega
+      · rw [ej.2.1,ei.2.1,ax.2.1,ay.2.1,az.2.1]
+        change g.x/2 * 0 + g.y/2 * 2 + g.z/2 * 0 = g.y
+        omega
+      · rw [ej.2.2,ei.2.2,ax.2.2,ay.2.2,az.2.2]
+        change g.x/2 * 0 + g.y/2 * 0 + g.z/2 * 2 = g.z
+        omega
+    rw [← aux]
+    exact L.mul_mem (L.mul_mem (L.zpow_mem (L.pow_mem ha _) _) (L.zpow_mem (L.pow_mem hb _) _))
+      (L.zpow_mem (L.pow_mem (L.mul_mem hb ha) _) _)
+  have hfirst (g : Q) (hx : g.x%2 = 0) : g ∈ L := by
+    by_cases hy : g.y%2 = 0
+    · exact heven _ hx hy
+    apply (L.mul_mem_cancel_right hb).mp
+    apply heven
+    · rw [hw_x,twist_step]
+      change (g.x + 0)%2 = 0
+      rwa [add_zero]
+    · rw [hw_y,twist_step]
+      change (g.y + 1)%2 = 0
+      omega
+  apply (Subgroup.eq_top_iff' L).mpr
+  intro g
+  by_cases hx : g.x%2 = 0
+  · exact hfirst g hx
+  apply (L.mul_mem_cancel_right ha).mp
+  apply hfirst
+  rw [hw_x,twist_step]
+  change (g.x + 1)%2 = 0
+  omega
+
+theorem Q_fg : Group.FG Q :=
+  Group.fg_iff.mpr ⟨_,Q_generators,(Set.finite_singleton _).insert _⟩
+
+
+instance circleDOrder : IsStrictOrderedRing D :=
+  Function.Injective.isStrictOrderedRing (fun x : D => (x:ℚ))
+    rfl rfl (fun _ _ => rfl) (fun _ _ => rfl) Iff.rfl Iff.rfl
+
+instance circleDFloor : FloorRing D :=
+  FloorRing.ofFloor D (fun x => ⌊(x:ℚ)⌋) (by
+    intro n x
+    change ((n:D):ℚ) ≤ (x:ℚ) ↔ n ≤ ⌊(x:ℚ)⌋
+    rw [Subring.coe_intCast, Int.le_floor])
+
+/-- Periodic lifts of the dyadic circle maps. On each interval of length
+one they agree with a globally piecewise linear map with finitely many pieces. -/
+def T : Subgroup (D ≃o D) where
+  carrier := {g | (∀ x : D, g (x+1) = g x + 1) ∧
+    ∀ a : D, ∃ h : D ≃o D, PL h ∧ ∀ x : D, a ≤ x → x ≤ a+1 → g x = h x}
+  one_mem' := ⟨fun _ => rfl,fun _ => ⟨1,pl_one,fun _ _ _ => rfl⟩⟩
+  mul_mem' {g h} hg hh := by
+    constructor
+    · intro x
+      change g (h (x+1)) = g (h x) + 1
+      rw [hh.1,hg.1]
+    · intro a
+      obtain ⟨u,hu,eu⟩ := hh.2 a
+      obtain ⟨v,hv,ev⟩ := hg.2 (h a)
+      refine ⟨v*u,pl_mul hv hu,fun x hx hx' => ?_⟩
+      change g (h x) = v (u x)
+      rw [← eu x hx hx',ev (h x) (h.monotone hx) ((h.monotone hx').trans (hh.1 a).le)]
+  inv_mem' {g} hg := by
+    have hi (x : D) : g.symm (x+1) = g.symm x + 1 := by
+      apply g.injective
+      rw [g.apply_symm_apply,hg.1,g.apply_symm_apply]
+    refine ⟨hi,fun a => ?_⟩
+    obtain ⟨u,hu,eu⟩ := hg.2 (g.symm a)
+    refine ⟨u⁻¹,pl_inv hu,fun x hx hx' => ?_⟩
+    change g.symm x = u.symm x
+    apply u.injective
+    rw [← eu _ (g.symm.monotone hx) ((g.symm.monotone hx').trans (hi a).le),
+      g.apply_symm_apply,u.apply_symm_apply]
+
+theorem t_int (g : T) (x : D) (n : ℤ) : g.val (x+n) = g.val x + n := by
+  induction n using Int.induction_on with
+  | zero => simp
+  | succ i ih => rw [Int.cast_add,Int.cast_one,← add_assoc,g.property.1,ih,add_assoc]
+  | pred i ih =>
+    rw [Int.cast_sub,Int.cast_one]
+    apply add_right_cancel (b:=(1:D))
+    rw [← g.property.1,add_assoc,sub_add_cancel,ih,add_assoc,sub_add_cancel]
+
+theorem t_ext {g h : T} (he : ∀ x : D, 0 ≤ x → x ≤ 1 → g.val x = h.val x) : g = h := by
+  apply Subtype.ext
+  apply OrderIso.ext
+  funext x
+  have eq := he (x-⌊x⌋) (sub_nonneg.mpr (Int.floor_le x))
+    (by linarith [Int.lt_floor_add_one x])
+  have hg := t_int g (x-⌊x⌋) ⌊x⌋
+  have hh := t_int h (x-⌊x⌋) ⌊x⌋
+  rw [sub_add_cancel,eq] at hg
+  rw [sub_add_cancel] at hh
+  exact hg.trans hh.symm
+
+def shiftD (a : D) : D ≃o D where
+  toFun x := x + a
+  invFun x := x - a
+  left_inv x := add_sub_cancel_right x a
+  right_inv x := sub_add_cancel x a
+  map_rel_iff' := by intro x y; simp
+
+theorem shiftD_pl (a : D) : PL (shiftD a) := by
+  refine ⟨∅,fun x y _ _ => ⟨0,fun z _ _ => ?_⟩⟩
+  change (z:ℚ) + (a:ℚ) - ((x:ℚ) + (a:ℚ)) = _
+  rw [zpow_zero,one_mul,add_sub_add_right_eq_sub]
+
+def translate (a : D) : T :=
+  ⟨shiftD a,fun x => add_right_comm x 1 a,fun _ => ⟨_,shiftD_pl a,fun _ _ _ => rfl⟩⟩
+
+theorem translate_apply (a x : D) : (translate a).val x = x+a := rfl
+
+def mirrorD (g : D ≃o D) : D ≃o D where
+  toFun x := -g (-x)
+  invFun x := -g.symm (-x)
+  left_inv := by intro x; simp
+  right_inv := by intro x; simp
+  map_rel_iff' := by intro x y; simp
+
+theorem mirrorD_pl {g : D ≃o D} (hg : PL g) : PL (mirrorD g) := by
+  classical
+  obtain ⟨s,hs⟩ := hg
+  refine ⟨s.image Neg.neg, fun x y hxy hfree => ?_⟩
+  obtain ⟨k,hk⟩ := hs (-y) (-x) (neg_lt_neg hxy) (by
+    intro z hz h
+    apply hfree (-z) (mem_image_of_mem Neg.neg hz)
+    exact ⟨lt_neg.mpr h.2,neg_lt.mpr h.1⟩)
+  refine ⟨k,fun z hxz hzy => ?_⟩
+  have ha := hk (-x) (neg_le_neg hxy.le) le_rfl
+  have hb := hk (-z) (neg_le_neg hzy) (neg_le_neg hxz)
+  change -(g (-z) : ℚ) - -(g (-x) : ℚ) = _
+  simp only [Subring.coe_neg] at ha hb
+  linear_combination ha - hb
+
+/-- Conjugation by reflection of the line. -/
+def reflect : T →* T where
+  toFun g := ⟨mirrorD g.val, by
+    constructor
+    · intro x
+      change -g.val (-(x+1)) = -g.val (-x) + 1
+      have hh := g.property.1 (-(x+1))
+      rw [show -(x+1)+1 = -x by ring] at hh
+      rw [hh]
+      ring
+    · intro a
+      obtain ⟨u,hu,eu⟩ := g.property.2 (-(a+1))
+      refine ⟨mirrorD u,mirrorD_pl hu,fun x hx hx' => ?_⟩
+      change -g.val (-x) = -u (-x)
+      rw [eu _ (neg_le_neg hx') (by linarith)]⟩
+  map_one' := by
+    apply t_ext
+    intro x _ _
+    exact neg_neg x
+  map_mul' g h := by
+    apply t_ext
+    intro x _ _
+    change -g.val (h.val (-x)) = -g.val (- -h.val (-x))
+    rw [neg_neg]
+
+theorem reflect_apply (g : T) (x : D) : (reflect g).val x = -g.val (-x) := rfl
+
+
+def perFun (f : F) (x : D) : D := f.val (x-⌊x⌋) + ⌊x⌋
+
+theorem per_at (f : F) (n : ℤ) (x : D) (hl : (n:D) ≤ x) (hu : x ≤ n+1) :
+    perFun f x = f.val (x-n) + n := by
+  unfold perFun
+  rcases hu.eq_or_lt with rfl|h
+  · have he : ⌊(n:D)+1⌋ = n+1 := by
+      rw [← Int.cast_one (R:=D),← Int.cast_add, Int.floor_intCast]
+    rw [he, Int.cast_add, Int.cast_one, sub_self, fixes_zero, zero_add,
+      add_sub_cancel_left, fixes_one, add_comm]
+  · rw [Int.floor_eq_iff.mpr ⟨hl,h⟩]
+
+theorem per_bounds (f : F) (x : D) :
+    (⌊x⌋:D) ≤ perFun f x ∧ perFun f x < (⌊x⌋:D) + 1 := by
+  have ha : 0 ≤ x-(⌊x⌋:D) := sub_nonneg.mpr (Int.floor_le x)
+  have hb : x-(⌊x⌋:D) < 1 := by linarith [Int.lt_floor_add_one x]
+  have hc := f.val.monotone ha
+  have hd := f.val.strictMono hb
+  rw [fixes_zero] at hc
+  rw [fixes_one] at hd
+  unfold perFun
+  constructor <;> linarith
+
+theorem per_mono (f : F) : StrictMono (perFun f) := by
+  intro x y h
+  rcases (Int.floor_mono h.le).eq_or_lt with he|he
+  · unfold perFun
+    rw [he]
+    exact add_lt_add_left (f.val.strictMono (sub_lt_sub_right h _)) _
+  · have h' : (⌊x⌋:D)+1 ≤ (⌊y⌋:D) := by
+      exact_mod_cast (show ⌊x⌋+1 ≤ ⌊y⌋ by omega)
+    exact (per_bounds f x).2.trans_le (h'.trans (per_bounds f y).1)
+
+theorem per_inv (f : F) (x : D) : perFun f⁻¹ (perFun f x) = x := by
+  rw [per_at _ ⌊x⌋ _ (per_bounds f x).1 (per_bounds f x).2.le]
+  unfold perFun
+  rw [add_sub_cancel_right]
+  change f.val.symm (f.val (x-⌊x⌋)) + ⌊x⌋ = x
+  rw [f.val.symm_apply_apply,sub_add_cancel]
+
+def perIso (f : F) : D ≃o D where
+  toFun := perFun f
+  invFun := perFun f⁻¹
+  left_inv := per_inv f
+  right_inv x := by simpa using per_inv f⁻¹ x
+  map_rel_iff' := (per_mono f).le_iff_le
+
+theorem per_member (f : F) : perIso f ∈ T := by
+  constructor
+  · intro x
+    change perFun f (x+1) = perFun f x + 1
+    unfold perFun
+    rw [Int.floor_add_one,Int.cast_add,Int.cast_one,add_sub_add_right_eq_sub,add_assoc]
+  · intro a
+    let u (t : D) := shiftD t * f.val * (shiftD t)⁻¹
+    have hu (t : D) : PL (u t) :=
+      pl_mul (pl_mul (shiftD_pl t) f.property.1) (pl_inv (shiftD_pl t))
+    let n := ⌊a⌋
+    let r : D := n + 1
+    have he : u n r = u r r := by
+      change f.val (r-n) + n = f.val (r-r) + r
+      dsimp only [r]
+      rw [add_sub_cancel_left,sub_self,fixes_one,fixes_zero,zero_add,add_comm]
+    obtain ⟨g,hg,gl,gr⟩ := stitch (hu n) (hu r) r he
+    refine ⟨g,hg,fun x hx hx' => ?_⟩
+    rcases le_total x r with h|h
+    · rw [gl _ h]
+      exact per_at f n x ((Int.floor_le a).trans hx) h
+    · rw [gr _ h]
+      have eq : r = ((n+1:ℤ):D) := by simp [r]
+      rw [eq]
+      apply per_at
+      · rwa [← eq]
+      · rw [← eq]
+        exact hx'.trans (add_le_add_left (Int.lt_floor_add_one a).le _)
+
+
+theorem per_unit (f : F) (x : D) (hx : 0 ≤ x) (hx' : x ≤ 1) :
+    perIso f x = f.val x := by
+  change perFun f x = _
+  rw [per_at f 0 x (by simpa using hx) (by simpa using hx')]
+  simp
+
+/-- Extend the interval action to each integer translate of the unit interval. -/
+def periodize : F →* T where
+  toFun f := ⟨perIso f,per_member f⟩
+  map_one' := by
+    apply t_ext
+    intro x hx hx'
+    exact per_unit 1 x hx hx'
+  map_mul' f g := by
+    apply t_ext
+    intro x hx hx'
+    change perIso (f*g) x = perIso f (perIso g x)
+    rw [per_unit _ _ hx hx',per_unit g _ hx hx',per_unit f]
+    · rfl
+    · exact (fixes_zero g).symm.le.trans (g.val.monotone hx)
+    · exact (g.val.monotone hx').trans (fixes_one g).le
+
+theorem periodize_apply (f : F) (x : D) (hx : 0 ≤ x) (hx' : x ≤ 1) :
+    (periodize f).val x = f.val x := per_unit f x hx hx'
+
+/-- The elements fixing the origin are the periodic extensions of elements
+of the interval group. -/
+theorem periodize_range (g : T) (hg : g.val 0 = 0) : ∃ f : F, periodize f = g := by
+  have hh : g.val 1 = 1 := by simpa [hg] using g.property.1 0
+  obtain ⟨u,hu,eu⟩ := g.property.2 0
+  rw [zero_add] at eu
+  obtain ⟨v,hv,vl,vr⟩ := stitch pl_one hu 0
+    (show (0:D) = u 0 from hg.symm.trans (eu 0 le_rfl zero_le_one))
+  have he : v 1 = (1 : D ≃o D) 1 :=
+    (vr 1 zero_le_one).trans ((eu 1 zero_le_one le_rfl).symm.trans hh)
+  obtain ⟨w,hw,wl,wr⟩ := stitch hv pl_one 1 he
+  have supp : Supported w 0 1 := by
+    intro x hx
+    rcases hx with hx|hx
+    · exact (wl x (hx.trans zero_le_one)).trans (vl x hx)
+    · exact wr x hx
+  let f : F := ⟨w,hw,supp⟩
+  refine ⟨f,t_ext (fun x hx hx' => ?_)⟩
+  rw [periodize_apply f x hx hx']
+  exact (wl x hx').trans ((vr x hx).trans (eu x hx hx').symm)
+
+theorem periodize_injective : Injective periodize := by
+  intro f g e
+  apply Subtype.ext
+  apply OrderIso.ext
+  funext x
+  by_cases h : x ≤ 0 ∨ 1 ≤ x
+  · exact (f.property.2 x h).trans (g.property.2 x h).symm
+  push Not at h
+  rw [← periodize_apply f x h.1.le h.2.le, ← periodize_apply g x h.1.le h.2.le, e]
+
+
+
+/-- Circle points represented in one half-open dyadic interval. -/
+abbrev CX := Set.Ico (0 : D) 1
+
+def pt (x : D) : CX :=
+  ⟨x - (⌊x⌋ : D), Int.fract_nonneg x, Int.fract_lt_one x⟩
+
+theorem pt_of_mem (x : D) (hx : 0 ≤ x) (hx' : x < 1) : (pt x).val = x := by
+  exact Int.fract_eq_self.mpr ⟨hx,hx'⟩
+
+theorem pt_val (x : CX) : pt x.val = x :=
+  Subtype.ext (pt_of_mem _ x.property.1 x.property.2)
+
+theorem pt_add_int (x : D) (n : ℤ) : pt (x+n) = pt x := by
+  apply Subtype.ext
+  exact Int.fract_add_intCast x n
+
+theorem pt_add_one (x : D) : pt (x+1) = pt x := by
+  simpa only [Int.cast_one] using pt_add_int x 1
+
+theorem pt_repr (x : D) : (pt x).val = x + ((-⌊x⌋ : ℤ) : D) := by
+  rw [Int.cast_neg,←sub_eq_add_neg]
+  rfl
+
+theorem pt_add (x y : D) : pt ((pt x).val + y) = pt (x + y) := by
+  rw [pt_repr,add_right_comm,pt_add_int]
+
+theorem pt_neg (x : D) : pt (-(pt x).val) = pt (-x) := by
+  rw [pt_repr,neg_add,←Int.cast_neg,pt_add_int]
+
+theorem pt_act (g : T) (x : D) : pt (g.val (pt x).val) = pt (g.val x) := by
+  rw [pt_repr,t_int,pt_add_int]
+
+def act (g : T) : CX ≃ CX where
+  toFun x := pt (g.val x.val)
+  invFun x := pt ((g⁻¹).val x.val)
+  left_inv x := by
+    dsimp only
+    rw [pt_act]
+    change pt (g.val.symm (g.val x.val)) = x
+    rw [g.val.symm_apply_apply,pt_val]
+  right_inv x := by
+    dsimp only
+    rw [pt_act]
+    change pt (g.val (g.val.symm x.val)) = x
+    rw [g.val.apply_symm_apply,pt_val]
+
+theorem act_pt (g : T) (x : D) : act g (pt x) = pt (g.val x) := pt_act g x
+
+theorem act_mul (g h : T) (x : CX) : act (g*h) x = act g (act h x) :=
+  (pt_act g (h.val x.val)).symm
+
+theorem act_one (x : CX) : act 1 x = x := pt_val x
+
+theorem transitive (x y : CX) : ∃ g : T, act g x = y := by
+  refine ⟨translate (y.val - x.val),?_⟩
+  change pt (x.val + (y.val - x.val)) = y
+  rw [add_sub_cancel,pt_val]
+
+def negC : CX ≃ CX where
+  toFun x := pt (-x.val)
+  invFun x := pt (-x.val)
+  left_inv x := by dsimp only; rw [pt_neg,neg_neg,pt_val]
+  right_inv x := by dsimp only; rw [pt_neg,neg_neg,pt_val]
+
+theorem negC_pt (x : D) : negC (pt x) = pt (-x) := pt_neg x
+theorem negC_negC (x : CX) : negC (negC x) = x := negC.symm_apply_apply x
+
+theorem negC_act (g : T) (x : CX) : negC (act g x) = act (reflect g) (negC x) := by
+  change negC (pt (g.val x.val)) = act (reflect g) (pt (-x.val))
+  rw [negC_pt,act_pt,reflect_apply,neg_neg]
+
+def point (r : CX) (x : Points) : CX := pt (r.val + x.val)
+
+theorem point_inj (r : CX) : Injective (point r) := by
+  have he (x : Points) : (pt ((point r x).val + (-r.val))).val = x.val := by
+    unfold point
+    rw [pt_add,add_right_comm,add_neg_cancel,zero_add]
+    exact pt_of_mem _ x.property.1.le x.property.2
+  intro x y h
+  exact Subtype.ext ((he x).symm.trans (by rw [h,he]))
+
+def rev (x : Points) : Points :=
+  ⟨1 - x.val, sub_pos.mpr x.property.2, sub_lt_self _ x.property.1⟩
+
+theorem rev_rev (x : Points) : rev (rev x) = x := by
+  apply Subtype.ext
+  change 1 - (1 - x.val) = x.val
+  exact sub_sub_cancel _ _
+
+theorem rev_lt_rev (x y : Points) : rev x < rev y ↔ y < x := by
+  change 1 - x.val < 1 - y.val ↔ y.val < x.val
+  exact sub_lt_sub_iff_left _
+
+theorem negC_point (r : CX) (x : Points) : negC (point r x) = point (negC r) (rev x) := by
+  unfold point
+  rw [negC_pt]
+  change pt (-(r.val + x.val)) = pt ((pt (-r.val)).val + (1 - x.val))
+  rw [pt_add,show -r.val + (1-x.val) = -(r.val+x.val)+1 by ring,pt_add_one]
+
+/-- Relative coordinate in the interval cut at the moving point. -/
+def displacement (g : T) (r : CX) (x : Points) : Points := by
+  refine ⟨g.val (r.val + x.val) - g.val r.val,sub_pos.mpr ?_,?_⟩
+  · exact g.val.strictMono (lt_add_of_pos_right _ x.property.1)
+  · have ht := g.val.strictMono (add_lt_add_right x.property.2 r.val)
+    rw [g.property.1] at ht
+    exact sub_lt_iff_lt_add'.mpr ht
+
+theorem act_displacement (g : T) (r : CX) (x : Points) :
+    act g (point r x) = point (act g r) (displacement g r x) := by
+  unfold point
+  rw [act_pt]
+  change pt _ = pt ((pt (g.val r.val)).val + (g.val (r.val + x.val) - g.val r.val))
+  rw [pt_add,add_sub_cancel]
+
+theorem displacement_mul (g h : T) (r : CX) (x : Points) :
+    displacement (g*h) r x = displacement g (act h r) (displacement h r x) := by
+  apply point_inj (act (g*h) r)
+  rw [← act_displacement,act_mul,act_mul,act_displacement h,act_displacement g]
+
+theorem displacement_one (r : CX) (x : Points) : displacement 1 r x = x := by
+  apply Subtype.ext
+  change r.val + x.val - r.val = x.val
+  exact add_sub_cancel_left _ _
+
+/-- The order cocycle of the cut circle, expressed on a fixed open interval. -/
+def localMap (g : T) (r : CX) : Points ≃o Points where
+  toFun := displacement g r
+  invFun := displacement g⁻¹ (act g r)
+  left_inv x := by
+    rw [← displacement_mul,inv_mul_cancel,displacement_one]
+  right_inv x := by
+    have h := displacement_mul g g⁻¹ (act g r) x
+    rw [mul_inv_cancel,displacement_one,← act_mul,inv_mul_cancel,act_one] at h
+    exact h.symm
+  map_rel_iff' := by
+    intro x y
+    change g.val (r.val + x.val) - g.val r.val ≤ g.val (r.val + y.val) - g.val r.val ↔
+      x.val ≤ y.val
+    rw [sub_le_sub_iff_right,g.val.le_iff_le,add_le_add_iff_left]
+
+theorem act_point (g : T) (r : CX) (x : Points) :
+    act g (point r x) = point (act g r) (localMap g r x) := act_displacement g r x
+
+theorem local_mul (g h : T) (r : CX) (x : Points) :
+    localMap (g*h) r x = localMap g (act h r) (localMap h r x) := displacement_mul g h r x
+
+theorem local_one (r : CX) (x : Points) : localMap 1 r x = x := displacement_one r x
+
+theorem local_reflect (g : T) (r : CX) (x : Points) :
+    rev (localMap g r x) = localMap (reflect g) (negC r) (rev x) := by
+  apply point_inj (negC (act g r))
+  rw [← negC_point,← act_point,negC_act,negC_point,act_point,negC_act]
+
+
+
+/-- Integer translates are powers of the unit translation. -/
+private theorem translate_int (n : ℤ) : translate n = translate 1 ^ n := by
+  induction n using Int.induction_on with
+  | zero =>
+    rw [Int.cast_zero,zpow_zero]
+    apply t_ext
+    intro x _ _
+    exact add_zero x
+  | succ i ih =>
+    rw [Int.cast_add,Int.cast_one,zpow_add,zpow_one,← ih]
+    apply t_ext
+    intro x _ _
+    change x + ((i:D)+1) = x + 1 + (i:D)
+    rw [add_comm (i:D),add_assoc]
+  | pred i ih =>
+    rw [Int.cast_sub,Int.cast_one,zpow_sub,zpow_one,← ih]
+    apply eq_mul_inv_iff_mul_eq.mpr
+    apply t_ext
+    intro x _ _
+    change x + 1 + (((-↑i : ℤ):D)-1) = x + (((-↑i : ℤ):D))
+    ring
+
+/-- A half-translation and the two interval generators suffice. The
+half-translation reaches an interior point, from which the interval
+group reaches every interior point. Its square gives the deck shift. -/
+theorem T_generators : ∃ a b c : T, Subgroup.closure ({a,b,c} : Set T) = ⊤ := by
+  let t : D := ⟨1/2,Subring.subset_closure (Set.mem_singleton _)⟩
+  have ht : 0 < t ∧ t < 1 := by
+    change (0:ℚ) < 1/2 ∧ (1:ℚ)/2 < 1
+    norm_num
+  obtain ⟨a,b,hgen⟩ := two_generators
+  let K := Subgroup.closure ({periodize a,periodize b,translate t} : Set T)
+  have hper (g : F) : periodize g ∈ K := by
+    have hle : Subgroup.closure ({a,b} : Set F) ≤ K.comap periodize := by
+      apply (Subgroup.closure_le _).mpr
+      intro x hx
+      change periodize x ∈ K
+      apply Subgroup.subset_closure
+      simp only [Set.mem_insert_iff,Set.mem_singleton_iff] at hx ⊢
+      rcases hx with rfl|rfl <;> simp
+    rw [hgen] at hle
+    exact hle (Subgroup.mem_top g)
+  have htK : translate t ∈ K := Subgroup.subset_closure (by simp)
+  have h1 : translate 1 ∈ K := by
+    have e : translate 1 = translate t * translate t := by
+      apply t_ext
+      intro x _ _
+      change x + 1 = x + t + t
+      rw [add_assoc,show t+t = 1 by
+        apply Subtype.ext
+        change (1:ℚ)/2 + 1/2 = 1
+        norm_num]
+    rw [e]
+    exact K.mul_mem htK htK
+  have interior (x : D) (hx : 0 ≤ x) (hx' : x < 1) :
+      ∃ k ∈ K, k.val 0 = x := by
+    rcases hx.eq_or_lt with rfl|h
+    · exact ⟨1,K.one_mem,rfl⟩
+    obtain ⟨f,hf⟩ := interpolate (fun _ : Unit => ⟨t,ht⟩)
+      (fun _ => ⟨x,h,hx'⟩) (by simp)
+    refine ⟨periodize f * translate t,K.mul_mem (hper f) htK,?_⟩
+    change (periodize f).val (0+t) = x
+    rw [zero_add,periodize_apply f t ht.1.le ht.2.le]
+    exact congrArg Subtype.val (hf ())
+  have full (x : D) : ∃ k ∈ K, k.val 0 = x := by
+    obtain ⟨u,hu,e⟩ := interior (x-⌊x⌋) (Int.fract_nonneg x) (Int.fract_lt_one x)
+    refine ⟨translate ⌊x⌋ * u, K.mul_mem ?_ hu, ?_⟩
+    · rw [translate_int]
+      exact K.zpow_mem h1 _
+    · change u.val 0 + ⌊x⌋ = x
+      rw [e,sub_add_cancel]
+  refine ⟨periodize a,periodize b,translate t,top_unique (fun g _ => ?_)⟩
+  obtain ⟨u,hu,he⟩ := full (g.val 0)
+  obtain ⟨f,hf⟩ := periodize_range (u⁻¹*g) (by
+    change u.val.symm (g.val 0) = 0
+    rw [← he,u.val.symm_apply_apply])
+  have hg := K.mul_mem hu (hper f)
+  rwa [hf,mul_inv_cancel_left] at hg
+
+theorem T_fg : Group.FG T := by
+  obtain ⟨a,b,c,h⟩ := T_generators
+  exact Group.fg_iff.mpr ⟨{a,b,c},h,((Set.finite_singleton _).insert _).insert _⟩
+
+
+
+/-- An affine rule on a subinterval of one period holds on every integral
+translate, with its value shifted by the same integer. -/
+private theorem step_rule (f : F) (p : D) {l r : ℚ}
+    (hl : 0 ≤ l) (hr : r ≤ 1) (u : ℚ → ℚ)
+    (hu : ∀ x : D, l ≤ (x:ℚ) → (x:ℚ) ≤ r → (f.val x : ℚ) = u x)
+    (n : ℤ) (x : D) (h1 : l ≤ (x:ℚ) - n) (h2 : (x:ℚ) - n ≤ r) :
+    ((translate p * periodize f).val x : ℚ) = u ((x:ℚ) - n) + (p:ℚ) + n := by
+  let y : D := x - n
+  have ey : (y:ℚ) = (x:ℚ) - n := by simp [y]
+  have hlo : l ≤ (y:ℚ) := ey.symm ▸ h1
+  have hhi : (y:ℚ) ≤ r := ey.symm ▸ h2
+  have h0 : (0:D) ≤ y := hl.trans hlo
+  have h3 : y ≤ (1:D) := hhi.trans hr
+  have he := t_int (translate p * periodize f) y n
+  rw [show y + n = x from sub_add_cancel _ _] at he
+  rw [he]
+  change ((periodize f).val y + p + (n:D):D).val = _
+  rw [periodize_apply _ _ h0 h3]
+  simp only [Subring.coe_add,Subring.coe_intCast,hu y hlo hhi,ey]
+
+private def halfShift : D := powTwo (-1)
+private def fiveEighths : D := powTwo (-1) + powTwo (-3)
+
+private theorem cube_first {f : F} (hf : Rot f) :
+    let g := translate halfShift * periodize f
+    g * (g*g) = translate (1+1) := by
+  let g := translate halfShift * periodize f
+  have hp : (halfShift:ℚ) = 1/2 := by
+    change (2:ℚ)^(-1:ℤ) = 1/2
+    norm_num
+  have a := step_rule f halfShift (l:=0) (r:=1/4) (by norm_num) (by norm_num)
+    (fun x => 2*x) (by
+      intro x h0 h1
+      rw [hf.1 x (4*x) (by linarith) (by linarith) (by ring)]
+      ring)
+  have b := step_rule f halfShift (l:=1/4) (r:=1/2) (by norm_num) (by norm_num)
+    (fun x => x+1/4) (by
+      intro x h0 h1
+      rw [hf.2.1 x (4*x-1) (by linarith) (by linarith) (by ring)]
+      ring)
+  have c := step_rule f halfShift (l:=1/2) (r:=1) (by norm_num) (by norm_num)
+    (fun x => (x+1)/2) (by
+      intro x h0 h1
+      rw [hf.2.2 x (2*x-1) (by linarith) (by linarith) (by ring)]
+      ring)
+  rw [hp] at a b c
+  apply t_ext
+  intro x hx hx'
+  change (0:ℚ) ≤ (x:ℚ) at hx
+  change (x:ℚ) ≤ 1 at hx'
+  apply Subtype.ext
+  change (g.val (g.val (g.val x)):ℚ) = (x:ℚ) + (1+1)
+  rcases le_total (x:ℚ) (1/4) with hi|hx
+  · have h1 := a 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := c 0 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := b 1 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  rcases le_total (x:ℚ) (1/2) with hi|hx
+  · have h1 := b 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := a 1 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := c 1 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  have hi := hx'
+  have h1 := c 0 x (by norm_num; linarith) (by norm_num; linarith)
+  have h2 := b 1 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+  have h3 := a 2 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+  linarith
+
+private theorem cube_second {f : F} (hf : Rot f) :
+    let g := translate fiveEighths * periodize (liftRight f)
+    g * (g*g) = translate (1+1) := by
+  let g := translate fiveEighths * periodize (liftRight f)
+  have hp : (fiveEighths:ℚ) = 5/8 := by
+    change (2:ℚ)^(-1:ℤ) + (2:ℚ)^(-3:ℤ) = 5/8
+    norm_num
+  have a := step_rule (liftRight f) fiveEighths (l:=0) (r:=1/2)
+    (by norm_num) (by norm_num) (fun x => x)
+    (fun x _ h1 => congrArg Subtype.val (lift_left f x h1))
+  have b := step_rule (liftRight f) fiveEighths (l:=1/2) (r:=5/8)
+    (by norm_num) (by norm_num) (fun x => 2*x-1/2) (by
+      intro x h0 h1
+      rw [lift_span hf.1 x (8*x-4) (by linarith) (by linarith) (by ring)]
+      ring)
+  have c := step_rule (liftRight f) fiveEighths (l:=5/8) (r:=3/4)
+    (by norm_num) (by norm_num) (fun x => x+1/8) (by
+      intro x h0 h1
+      rw [lift_span hf.2.1 x (8*x-5) (by linarith) (by linarith) (by ring)]
+      ring)
+  have d := step_rule (liftRight f) fiveEighths (l:=3/4) (r:=1)
+    (by norm_num) (by norm_num) (fun x => (x+1)/2) (by
+      intro x h0 h1
+      rw [lift_span hf.2.2 x (4*x-3) (by linarith) (by linarith) (by ring)]
+      ring)
+  rw [hp] at a b c d
+  apply t_ext
+  intro x hx hx'
+  change (0:ℚ) ≤ (x:ℚ) at hx
+  change (x:ℚ) ≤ 1 at hx'
+  apply Subtype.ext
+  change (g.val (g.val (g.val x)):ℚ) = (x:ℚ) + (1+1)
+  rcases le_total (x:ℚ) (1/8) with hi|hx
+  · have h1 := a 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := c 0 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := a 1 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  rcases le_total (x:ℚ) (3/8) with hi|hx
+  · have h1 := a 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := d 0 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := b 1 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  rcases le_total (x:ℚ) (1/2) with hi|hx
+  · have h1 := a 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := a 1 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := c 1 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  rcases le_total (x:ℚ) (5/8) with hi|hx
+  · have h1 := b 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := a 1 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := d 1 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  rcases le_total (x:ℚ) (3/4) with hi|hx
+  · have h1 := c 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := a 1 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := a 2 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  have hi := hx'
+  have h1 := d 0 x (by norm_num; linarith) (by norm_num; linarith)
+  have h2 := b 1 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+  have h3 := a 2 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+  linarith
+
+/-- A real character killing all translations kills the full lift group.
+Both interval generators become cube roots of translation by two after
+a suitable change of origin in their target. -/
+theorem T_vanish (χ : T → ℝ) (h : ∀ x y, χ (x*y) = χ x + χ y)
+    (htr : ∀ a, χ (translate a) = 0) (x : T) : χ x = 0 := by
+  have ho : χ 1 = 0 := by
+    have he := h 1 1
+    rw [one_mul] at he
+    linarith
+  let ρ : F →* Multiplicative ℝ := {
+    toFun := fun g => Multiplicative.ofAdd (χ (periodize g))
+    map_one' := by rw [map_one,ho];rfl
+    map_mul' := by
+      intro g f
+      rw [map_mul,h]
+      rfl }
+  have kill (a : D) (g : F)
+      (hc : let u := translate a * periodize g
+            u * (u*u) = translate (1+1)) : g ∈ ρ.ker := by
+    change χ (periodize g) = 0
+    have he := congrArg χ hc
+    simp only [h,htr] at he
+    linarith
+  obtain ⟨f,hf⟩ := rotation
+  have hsub : RotSub f ≤ ρ.ker := by
+    apply (Subgroup.closure_le _).mpr
+    intro z hz
+    rcases hz with hz|hz
+    · rw [show z = f from hz]
+      exact kill halfShift f (cube_first hf)
+    · rw [show z = liftRight f from hz]
+      exact kill fiveEighths (liftRight f) (cube_second hf)
+  obtain ⟨g,hg⟩ := periodize_range (translate (-x.val 0) * x) (by
+    change x.val 0 + -x.val 0 = 0
+    exact add_neg_cancel _)
+  have hz : χ (periodize g) = 0 := hsub (generated_by_rotation hf g)
+  rw [hg,h,htr,zero_add] at hz
+  exact hz
+
+/-- A reflection-invariant character vanishes on every translation, hence
+on the whole group of lifts. -/
+theorem reflection_vanish (χ : T → ℝ) (h : ∀ x y, χ (x*y) = χ x + χ y)
+    (hr : ∀ g, χ (reflect g) = χ g) (x : T) : χ x = 0 := by
+  apply T_vanish χ h _ x
+  intro a
+  have he : reflect (translate a) * translate a = 1 := by
+    apply t_ext
+    intro y _ _
+    change -(-(y + a) + a) = y
+    ring
+  have ho := h 1 1
+  rw [one_mul] at ho
+  have hi := h (reflect (translate a)) (translate a)
+  rw [he,hr] at hi
+  linarith
+
+
+
+private def quarterShift : D := powTwo (-2)
+
+set_option maxHeartbeats 800000 in
+private theorem fifth_first {f : F} (hf : Rot f) :
+    let g := translate quarterShift * periodize f
+    g * (g * (g * (g*g))) = translate (1+1) := by
+  let g := translate quarterShift * periodize f
+  have hp : (quarterShift:ℚ) = 1/4 := by
+    change (2:ℚ)^(-2:ℤ) = 1/4
+    norm_num
+  have a := step_rule f quarterShift (l:=0) (r:=1/4) (by norm_num) (by norm_num)
+    (fun x => 2*x) (by
+      intro x h0 h1
+      rw [hf.1 x (4*x) (by linarith) (by linarith) (by ring)]
+      ring)
+  have b := step_rule f quarterShift (l:=1/4) (r:=1/2) (by norm_num) (by norm_num)
+    (fun x => x+1/4) (by
+      intro x h0 h1
+      rw [hf.2.1 x (4*x-1) (by linarith) (by linarith) (by ring)]
+      ring)
+  have c := step_rule f quarterShift (l:=1/2) (r:=1) (by norm_num) (by norm_num)
+    (fun x => (x+1)/2) (by
+      intro x h0 h1
+      rw [hf.2.2 x (2*x-1) (by linarith) (by linarith) (by ring)]
+      ring)
+  rw [hp] at a b c
+  apply t_ext
+  intro x hx hx'
+  change (0:ℚ) ≤ (x:ℚ) at hx
+  change (x:ℚ) ≤ 1 at hx'
+  apply Subtype.ext
+  change (g.val (g.val (g.val (g.val (g.val x)))):ℚ) = (x:ℚ) + (1+1)
+  rcases le_total (x:ℚ) (1/8) with hi|hx
+  · have h1 := a 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := b 0 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := c 0 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    have h4 := a 1 (g.val (g.val (g.val x))) (by norm_num; linarith) (by norm_num; linarith)
+    have h5 := c 1 (g.val (g.val (g.val (g.val x)))) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  rcases le_total (x:ℚ) (1/4) with hi|hx
+  · have h1 := a 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := c 0 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := a 1 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    have h4 := b 1 (g.val (g.val (g.val x))) (by norm_num; linarith) (by norm_num; linarith)
+    have h5 := c 1 (g.val (g.val (g.val (g.val x)))) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  rcases le_total (x:ℚ) (1/2) with hi|hx
+  · have h1 := b 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := c 0 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := a 1 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    have h4 := c 1 (g.val (g.val (g.val x))) (by norm_num; linarith) (by norm_num; linarith)
+    have h5 := a 2 (g.val (g.val (g.val (g.val x)))) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  rcases le_total (x:ℚ) (3/4) with hi|hx
+  · have h1 := c 0 x (by norm_num; linarith) (by norm_num; linarith)
+    have h2 := a 1 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+    have h3 := b 1 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+    have h4 := c 1 (g.val (g.val (g.val x))) (by norm_num; linarith) (by norm_num; linarith)
+    have h5 := a 2 (g.val (g.val (g.val (g.val x)))) (by norm_num; linarith) (by norm_num; linarith)
+    linarith
+  have hi := hx'
+  have h1 := c 0 x (by norm_num; linarith) (by norm_num; linarith)
+  have h2 := a 1 (g.val x) (by norm_num; linarith) (by norm_num; linarith)
+  have h3 := c 1 (g.val (g.val x)) (by norm_num; linarith) (by norm_num; linarith)
+  have h4 := a 2 (g.val (g.val (g.val x))) (by norm_num; linarith) (by norm_num; linarith)
+  have h5 := b 2 (g.val (g.val (g.val (g.val x)))) (by norm_num; linarith) (by norm_num; linarith)
+  linarith
+
+/-- The lifted group itself admits no nonzero real character. In addition
+to the two cubes we use a fifth power of the translated first generator. -/
+theorem no_lift_character (χ : T → ℝ) (h : ∀ x y, χ (x*y) = χ x + χ y)
+    (x : T) : χ x = 0 := by
+  have hadd (a b : D) : χ (translate (a+b)) = χ (translate a) + χ (translate b) := by
+    have he : translate (a+b) = translate a * translate b := by
+      apply t_ext
+      intro y _ _
+      change y + (a+b) = y + b + a
+      ring
+    rw [he,h]
+  have zero : χ (translate 0) = 0 := by
+    have h0 := hadd 0 0
+    rw [zero_add] at h0
+    linarith
+  obtain ⟨f,hf⟩ := rotation
+  have one : χ (translate 1) = 0 := by
+    have ha := congrArg χ (cube_first hf)
+    have hb := congrArg χ (fifth_first hf)
+    simp only [h,hadd] at ha hb
+    have hq := hadd quarterShift quarterShift
+    have hh := hadd halfShift halfShift
+    have eq : quarterShift + quarterShift = halfShift := by
+      apply Subtype.ext
+      change (2:ℚ)^(-2:ℤ) + (2:ℚ)^(-2:ℤ) = 2^(-1:ℤ)
+      norm_num
+    have eh : halfShift + halfShift = 1 := by
+      apply Subtype.ext
+      change (2:ℚ)^(-1:ℤ) + (2:ℚ)^(-1:ℤ) = 1
+      norm_num
+    rw [eq] at hq
+    rw [eh] at hh
+    linarith
+  have whole (n : ℕ) : χ (translate (n:D)) = 0 := by
+    induction n with
+    | zero => simpa using zero
+    | succ n ih => rw [Nat.cast_succ,hadd,ih,one,add_zero]
+  have integer (z : ℤ) : χ (translate (z:D)) = 0 := by
+    cases z with
+    | ofNat n => exact_mod_cast whole n
+    | negSucc n =>
+      have e := hadd (Int.negSucc n : D) ((n+1:ℕ):D)
+      rw [show (Int.negSucc n : D) + ((n+1:ℕ):D) = 0 by simp,zero,whole,add_zero] at e
+      exact e.symm
+  have twice (a : D) (n : ℕ) : χ (translate (a*2^n)) = 2^n * χ (translate a) := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [pow_succ,←mul_assoc,mul_two,hadd,ih,pow_succ]
+      ring
+  apply T_vanish χ h _ x
+  intro a
+  obtain ⟨n,z,he⟩ := clear_denominator a
+  have eq : a * 2^n = (z:D) := by
+    apply Subtype.ext
+    rw [Subring.coe_mul, Subring.coe_pow, Subring.coe_intCast]
+    rw [show ((2:D):ℚ) = (2:ℚ) by rw [← (one_add_one_eq_two : (1:D) + 1 = 2),Subring.coe_add,Subring.coe_one,one_add_one_eq_two]]
+    exact he
+  have ht := twice a n
+  rw [eq,integer] at ht
+  exact (mul_eq_zero.mp ht.symm).resolve_left (pow_ne_zero _ (by norm_num))
+
+
+
+def gaugeAction : T →* MulAut (Multiplicative (CX →₀ ℤ)) where
+  toFun g := AddEquiv.toMultiplicative (Finsupp.domCongr (act g))
+  map_one' := by
+    have h : act 1 = Equiv.refl CX := Equiv.ext act_one
+    rw [h, Finsupp.domCongr_refl]
+    rfl
+  map_mul' g k := by
+    have h : act (g*k) = (act k).trans (act g) := Equiv.ext (act_mul g k)
+    rw [h, ← Finsupp.domCongr_trans]
+    rfl
+
+abbrev Lamps := Multiplicative (CX →₀ ℤ) ⋊[gaugeAction] T
+abbrev ActorsC (d:ℕ) := Lamps × Multiplicative (Vec d)
+
+def flipAct (g:ActorsC d) : ActorsC d :=
+  (⟨(Multiplicative.ofAdd (Finsupp.domCongr negC g.1.left.toAdd))⁻¹,reflect g.1.right⟩,g.2)
+
+theorem lamp_mul (g h:ActorsC d) (x:CX) :
+    (g*h).1.left.toAdd x = g.1.left.toAdd x + h.1.left.toAdd ((act g.1.right).symm x) := by
+  change g.1.left.toAdd x + Finsupp.domCongr (act g.1.right) h.1.left.toAdd x = _
+  rw [Finsupp.domCongr_apply,Finsupp.equivMapDomain_apply]
+
+theorem flip_lamp (g:ActorsC d) (x:CX) :
+    (flipAct g).1.left.toAdd (negC x) = - g.1.left.toAdd x := by
+  change -(Finsupp.domCongr negC g.1.left.toAdd (negC x)) = _
+  rw [Finsupp.domCongr_apply,Finsupp.equivMapDomain_apply,Equiv.symm_apply_apply]
+
+theorem flipAct_mul (g h : ActorsC d) : flipAct (g*h) = flipAct g * flipAct h := by
+  refine Prod.ext (SemidirectProduct.ext ?_ (map_mul reflect _ _)) rfl
+  apply Multiplicative.toAdd.injective
+  ext x
+  obtain ⟨x,rfl⟩ := negC.surjective x
+  have hm : (act (flipAct g).1.right).symm (negC x) =
+      negC ((act g.1.right).symm x) := by
+    apply (act (reflect g.1.right)).injective
+    rw [← negC_act, Equiv.apply_symm_apply]
+    exact Equiv.apply_symm_apply _ _
+  rw [flip_lamp,lamp_mul,lamp_mul,hm,flip_lamp,flip_lamp]
+  omega
+
+theorem flipAct_flipAct (g : ActorsC d) : flipAct (flipAct g) = g := by
+  refine Prod.ext (SemidirectProduct.ext ?_ ?_) rfl
+  · apply Multiplicative.toAdd.injective
+    ext x
+    have e := flip_lamp (flipAct g) (negC x)
+    rwa [negC_negC,flip_lamp,neg_neg] at e
+  · apply Subtype.ext
+    apply OrderIso.ext
+    funext x
+    change - - g.1.right.val (- - x) = g.1.right.val x
+    simp
+
+
+/-- The transitive circle action needs only one lamp generator. -/
+theorem lamps_fg : Group.FG Lamps := by
+  have ht : Group.FG T := T_fg
+  let gen : CX → Multiplicative (CX →₀ ℤ) := fun x => Multiplicative.ofAdd (Finsupp.single x 1)
+  apply finite_semidirect gaugeAction gen
+  · intro P h n
+    have hall : ∀ f : CX →₀ ℤ, Multiplicative.ofAdd f ∈ P := by
+      intro f
+      induction f using Finsupp.induction with
+      | zero => exact P.one_mem
+      | single_add x b f _ _ ih =>
+        have hs : b • Finsupp.single x (1 : ℤ) = Finsupp.single x b := by
+          rw [Finsupp.smul_single,zsmul_eq_mul,mul_one,Int.cast_id]
+        rw [← hs]
+        exact P.mul_mem (P.zpow_mem (h x) b) ih
+    exact hall n.toAdd
+  · refine ⟨1, fun _ => 0, fun x y _ => ?_⟩
+    obtain ⟨g,hg⟩ := transitive x y
+    refine ⟨g,?_⟩
+    apply congrArg Multiplicative.ofAdd
+    change Finsupp.domCongr (act g) (Finsupp.single x (1 : ℤ)) = Finsupp.single y 1
+    rw [Finsupp.domCongr_apply,Finsupp.equivMapDomain_single,hg]
+
+theorem actorsC_fg (d : ℕ) : Group.FG (ActorsC d) := by
+  have hl : Group.FG Lamps := lamps_fg
+  infer_instance
+
+
+
+/-- A character invariant under reflection factors through the translation
+lattice. On individual lamps, transitivity identifies reflected sites, while
+reflection reverses the sign. -/
+theorem actor_vanish (c : ActorsC d → ℝ) (h : ∀ g k, c (g*k) = c g + c k)
+    (hf : ∀ g, c (flipAct g) = c g) (g : ActorsC d) : c g = c (1,g.2) := by
+  let R (t : T) : ActorsC d := (SemidirectProduct.inr t,1)
+  let L (b : CX →₀ ℤ) : ActorsC d := (SemidirectProduct.inl (Multiplicative.ofAdd b),1)
+  have ho : c 1 = 0 := by
+    have he := h 1 1
+    rw [one_mul] at he
+    linarith
+  have hr (t : T) : c (R t) = 0 := by
+    apply reflection_vanish (fun k => c (R k)) _ _ t
+    · intro a b
+      have H : R (a*b) = R a * R b := by simp only [R,Prod.mk_mul_mk,map_mul,one_mul]
+      rw [H,h]
+    · intro k
+      have H : flipAct (R k) = R (reflect k) := by
+        refine Prod.ext (SemidirectProduct.ext ?_ rfl) rfl
+        change (Multiplicative.ofAdd (Finsupp.domCongr negC (0 : CX →₀ ℤ)))⁻¹ = 1
+        rw [map_zero]
+        exact inv_one
+      rw [← H,hf]
+  have hl (a b : CX →₀ ℤ) : L (a+b) = L a * L b := by
+    change (SemidirectProduct.inl (Multiplicative.ofAdd a * Multiplicative.ofAdd b),1) = _
+    simp only [L,Prod.mk_mul_mk,map_mul,one_mul]
+  have hs (x : CX) (n : ℤ) : c (L (Finsupp.single x n)) = 0 := by
+    obtain ⟨t,ht⟩ := transitive x (negC x)
+    let a := Finsupp.single x n
+    let b := Finsupp.single (negC x) n
+    have he : L b = R t * L a * R t⁻¹ := by
+      have hk : gaugeAction t (Multiplicative.ofAdd a) = Multiplicative.ofAdd b := by
+        change Multiplicative.ofAdd (Finsupp.domCongr (act t) (Finsupp.single x n)) = _
+        rw [Finsupp.domCongr_apply,Finsupp.equivMapDomain_single,ht]
+      simp only [R,L,Prod.mk_mul_mk,one_mul,← SemidirectProduct.inl_aut,hk]
+    have he' : flipAct (L a) = L (-b) := by
+      refine Prod.ext (SemidirectProduct.ext ?_ (map_one reflect)) rfl
+      change (Multiplicative.ofAdd (Finsupp.domCongr negC (Finsupp.single x n)))⁻¹ = _
+      rw [Finsupp.domCongr_apply,Finsupp.equivMapDomain_single]
+      rfl
+    have hc := congrArg c he
+    rw [h,h,hr,hr] at hc
+    have hd := hf (L a)
+    rw [he'] at hd
+    have hz := h (L (-b)) (L b)
+    rw [← hl,neg_add_cancel,show L 0 = 1 by rfl,ho] at hz
+    change c (L a) = 0
+    linarith
+  have hz (a : CX →₀ ℤ) : c (L a) = 0 := by
+    induction a using Finsupp.induction with
+    | zero => exact ho
+    | single_add x n b _ _ ih => rw [hl,h,hs,ih,zero_add]
+  have he : L g.1.left.toAdd * R g.1.right * (1,g.2) = g := by
+    simp only [L,R,Prod.mk_mul_mk,one_mul,mul_one]
+    exact Prod.ext (SemidirectProduct.inl_left_mul_inr_right g.1) rfl
+  have hc := congrArg c he
+  rw [h,h,hz,hr,zero_add,zero_add] at hc
+  exact hc.symm
+
+
+
+/-- An arrow in a dyadic chart with its choice of cut retained. -/
+abbrev Vertex (d : ℕ) := CX × Arrow Points d
+
+/-- Transport both endpoints using the cut-dependent order isomorphism.
+Gauge values are read at the images of the two circle points. -/
+def moveArrow (g : ActorsC d) (a : Vertex d) : Vertex d :=
+  (act g.1.right a.1, {
+    j := a.2.j
+    x := localMap g.1.right a.1 a.2.x
+    y := localMap g.1.right a.1 a.2.y
+    c := a.2.c
+    k := a.2.k + (g.1.left.toAdd (act g.1.right (point a.1 a.2.x)) -
+      g.1.left.toAdd (act g.1.right (point a.1 a.2.y))) + pair (step a.2.c) g.2.toAdd
+    ok := a.2.ok
+    close h := a.2.close ((localMap g.1.right a.1).le_iff_le.mp h) })
+
+theorem moveArrow_one (a : Vertex d) : moveArrow 1 a = a := by
+  refine Prod.ext (act_one _) (Arrow.ext rfl (local_one _ _) (local_one _ _) rfl ?_)
+  change a.2.k + ((0 : CX →₀ ℤ) _ - (0 : CX →₀ ℤ) _) + pair (step a.2.c) 0 = a.2.k
+  simp [pair_zero]
+
+
+theorem moveArrow_mul (g h : ActorsC d) (a : Vertex d) :
+    moveArrow (g*h) a = moveArrow g (moveArrow h a) := by
+  refine Prod.ext (act_mul _ _ _) (Arrow.ext rfl (local_mul _ _ _ _) (local_mul _ _ _ _) rfl ?_)
+  have he : (g*h).1.right = g.1.right * h.1.right := rfl
+  have hz : (g*h).2.toAdd = g.2.toAdd + h.2.toAdd := rfl
+  simp only [moveArrow,he,hz,lamp_mul,act_mul,Equiv.symm_apply_apply,← act_point,
+    pair,Pi.add_apply,mul_add,sum_add_distrib]
+  ring
+
+/-- The circle graph is a disjoint union of copies of the arrow graph,
+with the cuts permuted by the actor group. -/
+def circleGraph (d : ℕ) : GraphAction (ActorsC d) (Vertex d) where
+  edge a b := a.1 = b.1 ∧ Adj a.2 b.2
+  sym _ _ h := ⟨h.1.symm,h.2.1.symm,h.2.2.1.symm,h.2.2.2.1.symm,h.2.2.2.2.symm⟩
+  irr _ h := h.2.2.1 rfl
+  act := moveArrow
+  one := moveArrow_one
+  mul := moveArrow_mul
+  preserve g a b h := by
+    rcases a with ⟨r,a⟩
+    rcases b with ⟨s,b⟩
+    obtain ⟨hrs,hj,hx,hy,hab⟩ := h
+    change r = s at hrs
+    subst s
+    let e := localMap g.1.right r
+    exact ⟨rfl,hj,(fun h' => hx (e.injective h')),(fun h' => hy (e.injective h')),
+      hab.imp (fun h' => e.strictMono h') (fun h' => e.strictMono h')⟩
+
+/-- Reflection reverses both the chart order and the arrow. -/
+def reverseArrow (a : Vertex d) : Vertex d :=
+  (negC a.1, {
+    j := a.2.j
+    x := rev a.2.y
+    y := rev a.2.x
+    c := a.2.c
+    k := a.2.k
+    ok := a.2.ok
+    close h := a.2.close (le_of_not_gt fun h' => h.not_gt ((rev_lt_rev _ _).mpr h')) })
+
+theorem reverse_edge {a b : Vertex d} (h : (circleGraph d).edge a b) :
+    (circleGraph d).edge (reverseArrow a) (reverseArrow b) := by
+  have hi : Injective rev := (show Involutive rev from rev_rev).injective
+  exact ⟨congrArg negC h.1,h.2.1,fun e => h.2.2.2.1 (hi e),fun e => h.2.2.1 (hi e),
+    h.2.2.2.2.imp (rev_lt_rev _ _).mpr (rev_lt_rev _ _).mpr⟩
+
+theorem reverse_invol (a : Vertex d) : reverseArrow (reverseArrow a) = a :=
+  Prod.ext (negC_negC _) (Arrow.ext rfl (rev_rev _) (rev_rev _) rfl rfl)
+
+theorem reverse_act (g : ActorsC d) (a : Vertex d) :
+    reverseArrow ((circleGraph d).act g a) = (circleGraph d).act (flipAct g) (reverseArrow a) := by
+  refine Prod.ext (negC_act _ _) (Arrow.ext rfl (local_reflect _ _ _)
+    (local_reflect _ _ _) rfl ?_)
+  have hr : (flipAct g).1.right = reflect g.1.right := rfl
+  have hz : (flipAct g).2 = g.2 := rfl
+  simp only [circleGraph,reverseArrow,moveArrow,hr,hz,← negC_point,← negC_act,flip_lamp]
+  ring
+
+
+
+/-- A symmetry of the acting group together with a compatible graph symmetry. -/
+structure SymmPair (L : GraphAction H V) where
+  e : H → H
+  p : V → V
+  e_mul : ∀ g h, e (g*h) = e g * e h
+  e_inv : Involutive e
+  p_edge : ∀ a b, L.edge a b → L.edge (p a) (p b)
+  p_inv : Involutive p
+  equiv : ∀ g v, p (L.act g v) = L.act (e g) (p v)
+
+namespace SymmPair
+
+variable (L : GraphAction H V) (s : SymmPair L)
+
+/-- Relabel generators by the graph symmetry. -/
+def relabel : RAAG L →* RAAG L :=
+  PresentedGroup.toGroup (f := fun v => letter L (s.p v)) (by
+    rintro r ⟨a,b,h,rfl⟩
+    simp only [map_mul, map_inv, FreeGroup.lift_apply_of]
+    exact commute_letter L (s.p_edge a b h))
+
+theorem relabel_letter (v : V) : relabel L s (letter L v) = letter L (s.p v) :=
+  PresentedGroup.toGroup.of _
+
+/-- Invert each individual generator while preserving the order of a word. -/
+def reverseLetters : RAAG L →* RAAG L :=
+  PresentedGroup.toGroup (f := fun v => (letter L v)⁻¹) (by
+    rintro r ⟨a,b,h,rfl⟩
+    simp only [map_mul, map_inv, FreeGroup.lift_apply_of]
+    have hc : Commute (letter L a) (letter L b) :=
+      mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp (commute_letter L h))
+    rw [hc.inv_left.inv_right.mul_inv_cancel, mul_inv_cancel])
+
+theorem reverse_letter (v : V) : reverseLetters L (letter L v) = (letter L v)⁻¹ :=
+  PresentedGroup.toGroup.of _
+
+/-- Compatible involutions on the factors give an automorphism of the product. -/
+def liftPair (f : RAAG L →* RAAG L) (e : H → H)
+    (hf : f.comp f = MonoidHom.id _) (he : Involutive e)
+    (hm : ∀ g h, e (g*h) = e g * e h)
+    (ht : ∀ g, f.comp (permute L g) = (permute L (e g)).comp f) :
+    MulAut (ProductGroup L) where
+  toFun g := ⟨f g.left, e g.right⟩
+  invFun g := ⟨f g.left, e g.right⟩
+  left_inv g := SemidirectProduct.ext (DFunLike.congr_fun hf g.left) (he g.right)
+  right_inv g := SemidirectProduct.ext (DFunLike.congr_fun hf g.left) (he g.right)
+  map_mul' g h := by
+    refine SemidirectProduct.ext ?_ (hm _ _)
+    change f (g.left * permute L g.right h.left) =
+      f g.left * permute L (e g.right) (f h.left)
+    rw [map_mul]
+    exact congrArg (f g.left * ·) (DFunLike.congr_fun (ht g.right) h.left)
+
+def alpha : MulAut (ProductGroup L) :=
+  liftPair L (relabel L s) s.e (by
+    apply PresentedGroup.ext
+    intro v
+    change relabel L s (relabel L s (letter L v)) = letter L v
+    rw [relabel_letter, relabel_letter, s.p_inv v]) s.e_inv s.e_mul (by
+      intro g
+      apply PresentedGroup.ext
+      intro v
+      change relabel L s (permute L g (letter L v)) =
+        permute L (s.e g) (relabel L s (letter L v))
+      rw [perm_letter, relabel_letter, relabel_letter, perm_letter, s.equiv])
+
+def beta : MulAut (ProductGroup L) :=
+  liftPair L (reverseLetters L) id (by
+    apply PresentedGroup.ext
+    intro v
+    change reverseLetters L (reverseLetters L (letter L v)) = letter L v
+    rw [reverse_letter, map_inv, reverse_letter, inv_inv]) (fun _ => rfl)
+    (fun _ _ => rfl) (by
+      intro g
+      apply PresentedGroup.ext
+      intro v
+      change reverseLetters L (permute L g (letter L v)) =
+        permute L g (reverseLetters L (letter L v))
+      rw [perm_letter, reverse_letter, reverse_letter, map_inv, perm_letter])
+
+private theorem alpha_sq : alpha L s * alpha L s = 1 :=
+  MulEquiv.ext fun g => (alpha L s).left_inv g
+
+private theorem beta_sq : beta L * beta L = 1 :=
+  MulEquiv.ext fun g => (beta L).left_inv g
+
+private theorem beta_alpha : Commute (beta L) (alpha L s) := by
+  have he : (reverseLetters L).comp (relabel L s) =
+      (relabel L s).comp (reverseLetters L) := by
+    apply PresentedGroup.ext
+    intro v
+    change reverseLetters L (relabel L s (letter L v)) =
+      relabel L s (reverseLetters L (letter L v))
+    rw [relabel_letter, reverse_letter, reverse_letter, map_inv, relabel_letter]
+  exact MulEquiv.ext fun g => SemidirectProduct.ext (DFunLike.congr_fun he g.left) rfl
+
+private theorem bit_add {G : Type} [Group G] (g : G) (hg : g * g = 1)
+    (a b : ZMod 2) :
+    (if a+b = 1 then g else 1) =
+      (if a = 1 then g else 1) * (if b = 1 then g else 1) := by
+  have hn : ∀ i : ZMod 2, i = 0 ∨ i = 1 := by decide
+  rcases hn a with rfl | rfl <;> rcases hn b with rfl | rfl <;>
+    simp [hg, show (1 : ZMod 2)+1 = 0 by decide]
+
+end SymmPair
+
+section PairAction
+
+open SymmPair SemidirectProduct
+
+variable (L : GraphAction H V) (s : SymmPair L)
+
+/-- The two bits of the holonomy act by the commuting involutions of
+relabeling and inverting individual letters. -/
+def pairAction : HQ →* MulAut (ProductGroup L) where
+  toFun x := (if x.toAdd.1 = 1 then alpha L s else 1) *
+             (if x.toAdd.2 = 1 then beta L else 1)
+  map_one' := by
+    change (if (0 : ZMod 2) = 1 then alpha L s else 1) *
+      (if (0 : ZMod 2) = 1 then beta L else 1) = 1
+    simp
+  map_mul' x y := by
+    change (if x.toAdd.1+y.toAdd.1 = 1 then alpha L s else 1) *
+      (if x.toAdd.2+y.toAdd.2 = 1 then beta L else 1) = _
+    rw [bit_add _ (alpha_sq L s), bit_add _ (beta_sq L)]
+    have hc : Commute (if y.toAdd.1 = 1 then alpha L s else 1)
+        (if x.toAdd.2 = 1 then beta L else 1) := by
+      split_ifs
+      · exact (beta_alpha L s).symm
+      · exact Commute.one_right _
+      · exact Commute.one_left _
+      · exact Commute.one_left _
+    exact hc.mul_mul_mul_comm _ _
+
+theorem pairAction_A_inr (g : H) :
+    pairAction L s hA (inr g) = inr (s.e g) := by
+  change ((if (1 : ZMod 2) = 1 then alpha L s else 1) *
+    (if (0 : ZMod 2) = 1 then beta L else 1)) (inr g) = inr (s.e g)
+  simp only [ite_true, zero_ne_one, ite_false, mul_one]
+  exact SemidirectProduct.ext (map_one (relabel L s)) rfl
+
+theorem pairAction_B_letter (v : V) :
+    pairAction L s hB (inl (letter L v)) = (inl (letter L v))⁻¹ := by
+  change ((if (0 : ZMod 2) = 1 then alpha L s else 1) *
+    (if (1 : ZMod 2) = 1 then beta L else 1)) (inl (letter L v)) = _
+  simp only [ite_true, zero_ne_one, ite_false, one_mul]
+  rw [← map_inv]
+  exact SemidirectProduct.ext (reverse_letter L v) rfl
+
+theorem pairAction_right (x : HQ) (g : ProductGroup L) :
+    (pairAction L s x g).right = if x.toAdd.1 = 1 then s.e g.right else g.right := by
+  change (((if x.toAdd.1 = 1 then alpha L s else 1) *
+    (if x.toAdd.2 = 1 then beta L else 1)) g).right = _
+  split_ifs <;> rfl
+
+end PairAction
+
+
+
+open Resolution SemidirectProduct in
+/-- A character killing the second factor retains degree-one homological
+Sigma membership when passing to a semidirect product with a finitely
+generated group. Cayley paths first reach the left factor, then move
+by the right factor at constant height. -/
+theorem sigma_one_semidirect {J K : Type} [Group J] [Group K] [Group.FG K]
+    (φ : K →* MulAut J) (ψ : J ⋊[φ] K → ℝ) (h : RealCharacter _ ψ)
+    (hz : ∀ k, ψ (SemidirectProduct.inr k) = 0) (R : Type) [CommRing R] [Nontrivial R]
+    (hf : HomSigma J R (fun g => ψ (SemidirectProduct.inl g)) 1) :
+    HomSigma _ R ψ 1 := by
+  obtain ⟨hχ,hfp⟩ := hf
+  let L := nonnegative (fun g : J => ψ (SemidirectProduct.inl g)) hχ
+  let M := nonnegative ψ h
+  let u : L →* M := {
+    toFun := fun x => ⟨SemidirectProduct.inl x.val,x.property⟩
+    map_one' := Subtype.ext (map_one SemidirectProduct.inl)
+    map_mul' := fun x y => Subtype.ext (map_mul SemidirectProduct.inl x.val y.val) }
+  let v : K →* M := {
+    toFun := fun k => ⟨SemidirectProduct.inr k, (hz k).ge⟩
+    map_one' := Subtype.ext (map_one SemidirectProduct.inr)
+    map_mul' := fun x y => Subtype.ext (map_mul SemidirectProduct.inr x y) }
+  obtain ⟨S,hS,cS⟩ := cayley_of_fp_one L R hfp
+  obtain ⟨B,hB,cB⟩ := cayley_of_fp_one K R (fp_one_of_fg K R)
+  refine ⟨h,fp_one_of_cayley M R (u '' S ∪ v '' B) ((hS.image u).union (hB.image v)) ?_⟩
+  intro P h1 hstep x
+  have left (a : L) : P (u a) := by
+    apply cS (fun b => P (u b)) (by rw [map_one]; exact h1) _ a
+    intro b s hs
+    rw [map_mul]
+    exact hstep _ _ (Set.mem_union_left _ (Set.mem_image_of_mem u hs))
+  have prod (a : L) (k : K) : P (u a * v k) := by
+    apply cB (fun t => P (u a * v t)) (by rw [map_one,mul_one];exact left a) _ k
+    intro b s hs
+    rw [map_mul,←mul_assoc]
+    exact hstep _ _ (Set.mem_union_right _ (Set.mem_image_of_mem v hs))
+  have hx : 0 ≤ ψ (SemidirectProduct.inl x.val.left) := by
+    have e := h.1 (SemidirectProduct.inl x.val.left) (SemidirectProduct.inr x.val.right)
+    rw [inl_left_mul_inr_right, hz, add_zero] at e
+    rw [← e]
+    exact x.property
+  let a : L := ⟨x.val.left,hx⟩
+  have he : u a * v x.val.right = x := Subtype.ext (inl_left_mul_inr_right x.val)
+  exact he ▸ prod a x.val.right
+
+
+def symmetry (d : ℕ) : SymmPair (circleGraph d) where
+  e := flipAct
+  p := reverseArrow
+  e_mul := flipAct_mul
+  e_inv := flipAct_flipAct
+  p_edge _ _ := reverse_edge
+  p_inv := reverse_invol
+  equiv := reverse_act
+
+abbrev P (d : ℕ) := ProductGroup (circleGraph d)
+
+def holAction (d : ℕ) : Q →* MulAut (P d) := (pairAction (circleGraph d) (symmetry d)).comp hol
+
+/-- The torsion-free extension with all cuts, both involutions and the lattice. -/
+abbrev G (d : ℕ) := P d ⋊[holAction d] Q
+
+theorem holAction_lattice (q : Q) (g : P d) : (holAction d q g).right.2 = g.right.2 := by
+  unfold holAction
+  rw [MonoidHom.comp_apply, pairAction_right]
+  split <;> rfl
+
+def project (d : ℕ) : G d →* Multiplicative (Vec d) where
+  toFun g := g.left.right.2
+  map_one' := rfl
+  map_mul' g h := congrArg (g.left.right.2 * ·) (holAction_lattice g.right h.left)
+
+open SemidirectProduct in
+def embed (d : ℕ) : Multiplicative (Vec d) →* G d :=
+  inl.comp (inr.comp (MonoidHom.inr _ _))
+
+theorem split_project (z : Multiplicative (Vec d)) : project d (embed d z) = z := rfl
+theorem lift_torsion_free (g : T) (k : ℕ) (hk : 0 < k)
+    (h : g ^ k = 1) : g = 1 := by
+  apply Subtype.ext
+  apply OrderIso.ext
+  funext x
+  change g.val x = x
+  rcases lt_trichotomy (g.val x) x with hx | hx | hx
+  · have hanti : StrictAnti (fun i : ℕ => (g ^ i).val x) := by
+      apply strictAnti_nat_of_succ_lt
+      intro i
+      rw [pow_succ]
+      exact (g ^ i).val.strictMono hx
+    have he := hanti hk
+    simp only [pow_zero, h] at he
+    exact (lt_irrefl _ he).elim
+  · exact hx
+  · have hmono : StrictMono (fun i : ℕ => (g ^ i).val x) := by
+      apply strictMono_nat_of_lt_succ
+      intro i
+      rw [pow_succ]
+      exact (g ^ i).val.strictMono hx
+    have he := hmono hk
+    simp only [pow_zero, h] at he
+    exact (lt_irrefl _ he).elim
+
+theorem G_torsion_free (g : G d) (k : ℕ) (hk : 0 < k) (h : g^k = 1) : g = 1 := by
+  refine semidirect_torsion_free g k ?_ (fun a => Q_torsion a k hk) h
+  intro p
+  refine semidirect_torsion_free p k (fun a => raag_torsion_free _ a k hk) ?_
+  intro a ha
+  refine Prod.ext (semidirect_torsion_free a.1 k (fun _ => (pow_eq_one_iff_left hk.ne').mp)
+    (fun t => lift_torsion_free t k hk) ?_) ((pow_eq_one_iff_left hk.ne').mp ?_)
+  · change (MonoidHom.fst _ _ a)^k = 1
+    rw [← map_pow, ha, map_one]
+  · change (MonoidHom.snd _ _ a)^k = 1
+    rw [← map_pow, ha, map_one]
+
+
+open SemidirectProduct in
+/-- The Q component has no characters. Conjugation by the second screw
+motion kills every Artin exponent, while the first gives precisely the
+reflection relation on the acting group. -/
+theorem factor_project (χ : G d → ℝ) (h : ∀ g k, χ (g*k) = χ g + χ k)
+    (g : G d) : χ g = χ (embed d (project d g)) := by
+  have hq : ∀ q : Q, χ (inr q) = 0 :=
+    Q_vanish (fun q => χ (inr q)) (fun a b => by rw [map_mul,h])
+  let c (p : P d) := χ (inl p)
+  have hc (a b : P d) : c (a*b) = c a + c b := by unfold c; rw [map_mul,h]
+  have hinv (q : Q) (p : P d) : c (holAction d q p) = c p := by
+    unfold c
+    rw [inl_aut,h,h,hq,hq,zero_add,add_zero]
+  have hz : c 1 = 0 := by have he := hc 1 1; rw [one_mul] at he; linarith
+  let a : RAAG (circleGraph d) →* Multiplicative ℝ :=
+    MonoidHom.mk' (fun x => Multiplicative.ofAdd (c (inl x))) (by
+      intro x y
+      rw [map_mul,hc]
+      rfl)
+  have ha : a = 1 := by
+    apply PresentedGroup.ext
+    intro v
+    change Multiplicative.ofAdd (c (inl (letter (circleGraph d) v))) = 1
+    have hb := hinv screwB (inl (letter (circleGraph d) v))
+    rw [holAction,MonoidHom.comp_apply,hol_screwB,pairAction_B_letter] at hb
+    have he := hc (inl (letter (circleGraph d) v))⁻¹ (inl (letter (circleGraph d) v))
+    rw [inv_mul_cancel,hz,hb] at he
+    exact Multiplicative.toAdd.injective (show c (inl (letter (circleGraph d) v)) = 0 by linarith)
+  have van (x : RAAG (circleGraph d)) : c (inl x) = 0 :=
+    congrArg Multiplicative.toAdd (DFunLike.congr_fun ha x)
+  have hα (u : ActorsC d) : c (inr (flipAct u)) = c (inr u) := by
+    have hu := hinv screwA (inr u)
+    rw [holAction,MonoidHom.comp_apply,hol_screwA,pairAction_A_inr] at hu
+    exact hu
+  calc
+    χ g = χ (inl g.left * inr g.right) := by rw [inl_left_mul_inr_right]
+    _ = c g.left := by rw [h,hq,add_zero]
+    _ = c (inl g.left.left * inr g.left.right) := by rw [inl_left_mul_inr_right]
+    _ = c (inr g.left.right) := by rw [hc,van,zero_add]
+    _ = _ := actor_vanish (fun u => c (inr u)) (fun x y => by rw [map_mul,hc]) hα g.left.right
+
+def pull (w : Fin d → ℝ) (g : G d) : ℝ := evalR w (project d g).toAdd
+
+theorem pull_step (w : Fin d → ℝ) (i : Fin d) :
+    pull w (embed d (Multiplicative.ofAdd (step (i,false)))) = w i := by
+  simp [pull,split_project,evalR,step,mul_ite]
+
+theorem pull_real (w : Fin d → ℝ) (hw : w ≠ 0) : RealCharacter _ (pull w) := by
+  constructor
+  · intro a b
+    simp [pull,evalR,toAdd_mul,mul_add,sum_add_distrib]
+  · obtain ⟨i,hi⟩ := Function.ne_iff.mp hw
+    exact ⟨_,(pull_step w i).trans_ne hi⟩
+
+theorem character_coordinates (χ : G d → ℝ) (h : ∀ g k, χ (g*k) = χ g + χ k) :
+    ∃! w : Fin d → ℝ, χ = pull w := by
+  let f : Vec d →+ ℝ := AddMonoidHom.mk' (fun z => χ (embed d (Multiplicative.ofAdd z)))
+    (by intro x y; rw [ofAdd_add,map_mul,h])
+  let w (i : Fin d) := f (step (i,false))
+  refine ⟨w,?_,?_⟩
+  · funext g
+    let z := (project d g).toAdd
+    have he : ∑ i : Fin d, z i • step (i,false) = z := by
+      funext j
+      simp [Finset.sum_apply,step,mul_ite]
+    calc
+      _ = f z := factor_project χ h g
+      _ = f (∑ i : Fin d, z i • step (i,false)) := congrArg f he.symm
+      _ = pull w g := by
+        rw [map_sum]
+        apply sum_congr rfl
+        intro i _
+        rw [map_zsmul,zsmul_eq_mul,mul_comm]
+  · intro v hv
+    funext i
+    exact (pull_step v i).symm.trans (congrFun hv.symm _)
+
+
+/-- All real characters factor uniquely through the integral lattice,
+including the zero character. -/
+theorem full_character (χ : G d → ℝ) (h : ∀ g k, χ (g*k) = χ g + χ k) :
+    ∃! f : Vec d →+ ℝ, ∀ g, χ g = f (project d g).toAdd := by
+  let f : Vec d →+ ℝ := AddMonoidHom.mk' (fun z => χ (embed d (Multiplicative.ofAdd z)))
+    (by intro x y; rw [ofAdd_add,map_mul,h])
+  refine ⟨f,factor_project χ h,?_⟩
+  intro u hu
+  apply AddMonoidHom.ext
+  intro x
+  exact (hu (embed d (Multiplicative.ofAdd x))).symm
+
+theorem pull_iff (w : Fin d → ℝ) : RealCharacter _ (pull w) ↔ w ≠ 0 := by
+  refine ⟨fun h he => ?_,pull_real w⟩
+  obtain ⟨x,hx⟩ := h.2
+  simp [he,pull,evalR] at hx
+
+theorem character_sphere (χ : G d → ℝ) :
+    RealCharacter _ χ ↔ ∃! w : Fin d → ℝ, w ≠ 0 ∧ χ = pull w := by
+  constructor
+  · intro hc
+    obtain ⟨w,rfl,hu⟩ := character_coordinates χ hc.1
+    exact ⟨w,⟨(pull_iff w).mp hc,rfl⟩,fun v hv => hu v hv.2⟩
+  · rintro ⟨w,⟨hw,rfl⟩,_⟩
+    exact pull_real w hw
+
+
+/-- The extension by the affine group, acting through the two holonomy bits. -/
+abbrev Extension (L : GraphAction H V) (s : SymmPair L) :=
+  ProductGroup L ⋊[(pairAction L s).comp hol] Q
+
+/-- The translation kernel acts trivially on all vertices. -/
+def expanded (L : GraphAction H V) : GraphAction (H × hol.ker) V where
+  edge := L.edge
+  sym := L.sym
+  irr := L.irr
+  act g := L.act g.1
+  one := L.one
+  mul g h := L.mul g.1 h.1
+  preserve g := L.preserve g.1
+
+section ExtensionIndex
+
+open SemidirectProduct
+
+variable (L : GraphAction H V) (s : SymmPair L)
+
+/-- Isolate the new direct factor in the expanded graph action. -/
+def expandedEquiv : ProductGroup (expanded L) ≃* ProductGroup L × hol.ker where
+  toFun g := (⟨g.left,g.right.1⟩,g.right.2)
+  invFun g := ⟨g.1.left,g.1.right,g.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_mul' _ _ := rfl
+
+/-- Inclusion of the expanded graph product over the translation kernel. -/
+def includeExpanded : ProductGroup (expanded L) →* Extension L s where
+  toFun g := ⟨⟨g.left,g.right.1⟩,g.right.2.val⟩
+  map_one' := rfl
+  map_mul' g h := by
+    refine SemidirectProduct.ext ?_ rfl
+    change (expandedEquiv L g).1 * (expandedEquiv L h).1 =
+      (expandedEquiv L g).1 * pairAction L s (hol g.right.2.val) (expandedEquiv L h).1
+    rw [MonoidHom.mem_ker.mp g.right.2.property, map_one, MulAut.one_apply]
+
+/-- Holonomy projection on the full extension. -/
+def extensionHol : Extension L s →* HQ := hol.comp rightHom
+
+theorem extensionHol_onto : Surjective (extensionHol L s) := by
+  intro x
+  obtain ⟨a,ha⟩ := hol_onto x
+  exact ⟨inr a,ha⟩
+
+theorem extensionHol_includeExpanded (g : ProductGroup (expanded L)) :
+    extensionHol L s (includeExpanded L s g) = 1 :=
+  MonoidHom.mem_ker.mp g.right.2.property
+
+theorem includeExpanded_injective : Injective (includeExpanded L s) := by
+  intro g h he
+  have h₁ : (expandedEquiv L g).1 = (expandedEquiv L h).1 :=
+    congrArg (fun z : Extension L s => z.left) he
+  have h₂ : (expandedEquiv L g).2 = (expandedEquiv L h).2 :=
+    Subtype.ext (congrArg (fun z : Extension L s => z.right) he)
+  exact (expandedEquiv L).injective (Prod.ext h₁ h₂)
+
+theorem includeExpanded_range : (includeExpanded L s).range = (extensionHol L s).ker := by
+  apply SetLike.ext
+  intro g
+  constructor
+  · rintro ⟨z,rfl⟩
+    exact extensionHol_includeExpanded L s z
+  · intro hg
+    exact ⟨⟨g.left.left, g.left.right, ⟨g.right,hg⟩⟩,rfl⟩
+
+/-- The holonomy kernel is the direct product of the original graph
+semidirect product with the translation subgroup. -/
+def extensionKerEquiv : (extensionHol L s).ker ≃* ProductGroup L × hol.ker where
+  toFun g := (g.val.left, ⟨g.val.right,g.property⟩)
+  invFun g := ⟨⟨g.1,g.2.val⟩,g.2.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_mul' g h := by
+    refine Prod.ext ?_ rfl
+    have hg : hol g.val.right = 1 := g.property
+    change g.val.left * pairAction L s (hol g.val.right) h.val.left = g.val.left * h.val.left
+    rw [hg,map_one,MulAut.one_apply]
+
+theorem includeExpanded_index : (includeExpanded L s).range.index = 4 := by
+  rw [includeExpanded_range, Subgroup.index_ker,
+    MonoidHom.range_eq_top.mpr (extensionHol_onto L s),
+    Nat.card_congr Subgroup.topEquiv.toEquiv, Nat.card_congr Multiplicative.toAdd,
+    Nat.card_eq_fintype_card, Fintype.card_prod, ZMod.card]
+
+/-- The four right cosets admit representatives inside the affine factor. -/
+theorem includeExpanded_transversal :
+    ∃ r : HQ → Q, (∀ x, hol (r x) = x) ∧
+      Bijective (fun p : ProductGroup (expanded L) × HQ =>
+        includeExpanded L s p.1 * inr (r p.2)) := by
+  let r := surjInv hol_onto
+  have hr (x : HQ) : hol (r x) = x := surjInv_eq hol_onto x
+  have he (x : HQ) : extensionHol L s (inr (r x)) = x := hr x
+  refine ⟨r,hr,?_,?_⟩
+  · rintro ⟨a,x⟩ ⟨b,y⟩ h
+    change includeExpanded L s a * inr (r x) = includeExpanded L s b * inr (r y) at h
+    have hxy := congrArg (extensionHol L s) h
+    simp only [map_mul, extensionHol_includeExpanded, he, one_mul] at hxy
+    subst y
+    exact Prod.ext (includeExpanded_injective L s (mul_right_cancel h)) rfl
+  · intro g
+    let x := extensionHol L s g
+    have hk : g * (inr (r x))⁻¹ ∈ (includeExpanded L s).range := by
+      rw [includeExpanded_range, MonoidHom.mem_ker, map_mul, map_inv, he]
+      exact mul_inv_cancel _
+    obtain ⟨a,ha⟩ := hk
+    refine ⟨(a,x),?_⟩
+    change includeExpanded L s a * inr (r x) = g
+    rw [ha, inv_mul_cancel_right]
+
+end ExtensionIndex
+
+
+
+open Resolution
+section Restriction
+variable {J K I : Type} [Monoid J] [Monoid K] [Fintype I]
+    (ι : J →* K) (r : I → K) (he : Bijective (fun p : J × I => ι p.1 * r p.2))
+    {R : Type} [CommRing R]
+    {M N : Type} [AddCommGroup M] [AddCommGroup N] [Module R M] [Module R N]
+    {ρ : K → M →ₗ[R] M} {σ : J → N →ₗ[R] N}
+
+include he
+
+/-- A free K-module remains free of finite rank over J when K is the
+disjoint union of finitely many regular left J-sets. -/
+private theorem restrictFree (R : Type) [CommRing R] (k : ℕ) :
+    ∃ e : Free J R (Fintype.card (I × Fin k)) ≃ₗ[R] Free K R k,
+      ∀ g x, e (Resolution.act g x) = Resolution.act (ι g) (e x) := by
+  let d := (Fintype.equivFin (I × Fin k)).symm
+  let a : J × Fin (Fintype.card (I × Fin k)) ≃ K × Fin k :=
+    ((Equiv.prodCongr (Equiv.refl J) d).trans (Equiv.prodAssoc J I (Fin k)).symm).trans
+      (Equiv.prodCongr (Equiv.ofBijective _ he) (Equiv.refl (Fin k)))
+  refine ⟨Finsupp.domLCongr a,?_⟩
+  intro g x
+  induction x using Finsupp.induction_linear with
+  | zero => simp
+  | add u v hu hv => rw [map_add,map_add,map_add,map_add,hu,hv]
+  | single i b =>
+    obtain ⟨j,s⟩ := i
+    rw [Resolution.act,Finsupp.lmapDomain_apply,Finsupp.mapDomain_single,
+      Finsupp.domLCongr_single,Finsupp.domLCongr_single,Resolution.act,
+      Finsupp.lmapDomain_apply,Finsupp.mapDomain_single]
+    change Finsupp.single (ι (g*j) * r (d s).1,(d s).2) b =
+      Finsupp.single (ι g * (ι j * r (d s).1),(d s).2) b
+    rw [map_mul,mul_assoc]
+
+/-- Transport a free cover and the restricted action on its kernel together. -/
+private theorem restrictCover (p : Cover ρ) (u : N ≃ₗ[R] M)
+    (hu : ∀ g x, u (σ g x) = ρ (ι g) (u x)) :
+    ∃ q : Cover σ, ∃ v : q.proj.ker ≃ₗ[R] p.proj.ker,
+      ∀ g x, v (kerAct q g x) = kerAct p (ι g) (v x) := by
+  obtain ⟨e,ha⟩ := restrictFree ι r he R p.rank
+  let q : Cover σ :=
+    { rank := Fintype.card (I × Fin p.rank)
+      proj := u.symm.toLinearMap.comp (p.proj.comp e.toLinearMap)
+      onto := by
+        intro y
+        obtain ⟨x,hx⟩ := p.onto (u y)
+        refine ⟨e.symm x, ?_⟩
+        change u.symm (p.proj (e (e.symm x))) = y
+        rw [e.apply_symm_apply,hx,u.symm_apply_apply]
+      equiv := by
+        intro g x
+        change u.symm (p.proj (e (Resolution.act g x))) = σ g (u.symm (p.proj (e x)))
+        rw [u.symm_apply_eq,hu,u.apply_symm_apply,ha,p.equiv] }
+  have hker : q.proj.ker.map e.toLinearMap = p.proj.ker := by
+    rw [Submodule.map_equiv_eq_comap_symm]
+    ext y
+    rw [Submodule.mem_comap,LinearMap.mem_ker,LinearMap.mem_ker]
+    change u.symm (p.proj (e (e.symm y))) = 0 ↔ _
+    rw [e.apply_symm_apply,u.symm.map_eq_zero_iff]
+  refine ⟨q,e.ofSubmodules _ _ hker,?_⟩
+  intro g x
+  exact Subtype.ext (ha g x.val)
+
+private theorem restrictRes {n : ℕ} (h : finiteRes K R n M ρ) (u : N ≃ₗ[R] M)
+    (hu : ∀ g x, u (σ g x) = ρ (ι g) (u x)) : finiteRes J R n N σ := by
+  induction n generalizing M N with
+  | zero =>
+    obtain ⟨p⟩ := h
+    obtain ⟨q,_⟩ := restrictCover ι r he p u hu
+    exact ⟨q⟩
+  | succ n ih =>
+    obtain ⟨p,hp⟩ := h
+    obtain ⟨q,v,hv⟩ := restrictCover ι r he p u hu
+    exact ⟨q,ih hp v hv⟩
+
+/-- Type FP descends along a monoid homomorphism admitting a finite transversal
+with unique expressions ι(j) r(i). -/
+theorem typeFP_restrict {n : ℕ} (h : TypeFP K R n) : TypeFP J R n :=
+  restrictRes ι r he h (LinearEquiv.refl R R) (fun _ _ => rfl)
+
+end Restriction
+
+/-- Changing the monoid by an isomorphism preserves all finite-resolution degrees. -/
+theorem typeFP_equiv {J K : Type} [Monoid J] [Monoid K] (e : J ≃* K)
+    {R : Type} [CommRing R] {n : ℕ} : TypeFP J R n ↔ TypeFP K R n := by
+  have aux {A B : Type} [Monoid A] [Monoid B] (f : A ≃* B) :
+      TypeFP B R n → TypeFP A R n := by
+    apply typeFP_restrict f.toMonoidHom (fun _ : Unit => 1)
+    change Bijective (fun p : A × Unit => f p.1 * 1)
+    simp only [mul_one]
+    exact (Equiv.prodUnique A Unit |>.trans f.toEquiv).bijective
+  exact ⟨aux e.symm,aux e⟩
+
+section RestrictionCharacter
+variable {J K I : Type} [Group J] [Group K] [Fintype I]
+    (ι : J →* K) (r : I → K) (he : Bijective (fun p : J × I => ι p.1 * r p.2))
+    {R : Type} [CommRing R] {n : ℕ}
+include he
+
+/-- A transversal of height zero also restricts the nonnegative monoids. -/
+theorem typeFP_restrict_positive (χ : K →* Multiplicative ℤ) (hz : ∀ i, χ (r i) = 1)
+    (h : TypeFP (positive χ) R n) : TypeFP (positive (χ.comp ι)) R n := by
+  let j : positive (χ.comp ι) →* positive χ :=
+    { toFun := fun x => ⟨ι x.val,x.property⟩
+      map_one' := Subtype.ext (map_one ι)
+      map_mul' := fun x y => Subtype.ext (map_mul ι x.val y.val) }
+  let s : I → positive χ := fun i => ⟨r i, by
+    change 0 ≤ (χ (r i)).toAdd
+    rw [hz,toAdd_one]⟩
+  refine typeFP_restrict j s ⟨?_,?_⟩ h
+  · rintro ⟨x,i⟩ ⟨y,k⟩ hxy
+    have e : (x.val,i) = (y.val,k) := he.1 (congrArg Subtype.val hxy)
+    exact Prod.ext (Subtype.ext (congrArg Prod.fst e)) (Prod.mk.inj e).2
+  · intro x
+    obtain ⟨⟨y,i⟩,hy⟩ := he.2 x.val
+    change ι y * r i = x.val at hy
+    have hx : 0 ≤ (χ x.val).toAdd := x.property
+    rw [← hy,map_mul,hz,mul_one] at hx
+    exact ⟨(⟨y,hx⟩,i),Subtype.ext hy⟩
+
+/-- A transversal inside a kernel also restricts the kernel resolution. -/
+theorem typeFP_restrict_kernel {T : Type} [Group T] (χ : K →* T) (hz : ∀ i, χ (r i) = 1)
+    (h : TypeFP χ.ker R n) : TypeFP (χ.comp ι).ker R n := by
+  let j : (χ.comp ι).ker →* χ.ker :=
+    { toFun := fun x => ⟨ι x.val,x.property⟩
+      map_one' := Subtype.ext (map_one ι)
+      map_mul' := fun x y => Subtype.ext (map_mul ι x.val y.val) }
+  let s : I → χ.ker := fun i => ⟨r i,MonoidHom.mem_ker.mpr (hz i)⟩
+  refine typeFP_restrict j s ⟨?_,?_⟩ h
+  · rintro ⟨x,i⟩ ⟨y,k⟩ hxy
+    have e : (x.val,i) = (y.val,k) := he.1 (congrArg Subtype.val hxy)
+    exact Prod.ext (Subtype.ext (congrArg Prod.fst e)) (Prod.mk.inj e).2
+  · intro x
+    obtain ⟨⟨y,i⟩,hy⟩ := he.2 x.val
+    change ι y * r i = x.val at hy
+    have hx : χ x.val = 1 := MonoidHom.mem_ker.mp x.property
+    rw [← hy,map_mul,hz,mul_one] at hx
+    exact ⟨(⟨y,hx⟩,i),Subtype.ext hy⟩
+
+end RestrictionCharacter
+
+
+/-- A strict order inside each chart, following the tails of the arrows. -/
+def tailBefore (x y : Vertex d) : Prop := x.1 = y.1 ∧ x.2.x < y.2.x
+
+theorem tail_asymm (x y : Vertex d) (h : tailBefore x y) : ¬ tailBefore y x :=
+  fun he => h.2.not_gt he.2
+
+theorem tail_preserved (g : ActorsC d) (x y : Vertex d) (h : tailBefore x y) :
+    tailBefore (moveArrow g x) (moveArrow g y) := by
+  rcases x with ⟨r,x⟩
+  rcases y with ⟨s,y⟩
+  obtain ⟨e,lt⟩ := h
+  change r = s at e
+  subst s
+  exact ⟨rfl,(localMap g.1.right r).strictMono lt⟩
+
+/-- A closed cycle in one chart. The loop of length one is allowed. -/
+def cutClique (r : CX) (p : Pattern Points d n) : Cliques (circleGraph d) n :=
+  ⟨fun i => (r,arrowAt (p,0) i),fun i k hi => ⟨rfl,(listClique DyadicAction.action (p,0)).property i k hi⟩⟩
+
+private theorem cut_stabilizer (r : CX) (p : Pattern Points d n)
+    (hc : ClosedEdges p.x p.y univ) (g : ActorsC d)
+    (h : ∀ i, moveArrow g ((cutClique r p).val i) = (cutClique r p).val i) :
+    pair (signature p.c univ) g.2.toAdd = 0 := by
+  let u (x : Points) := g.1.left.toAdd (act g.1.right (point r x))
+  have hk (i : Fin n) : 0 + (u (p.x i) - u (p.y i)) +
+      pair (step (p.c i)) g.2.toAdd = 0 :=
+    congrArg (fun a : Vertex d => a.2.k) (h i)
+  have ht := sum_congr (s₁:=univ) rfl (fun i _ => hk i)
+  rw [sum_add_distrib,sum_add_distrib,← pairSum,telescope p.tails p.heads hc u] at ht
+  simpa using ht
+
+/-- A sorted clique at the required weight, whose pointwise stabilizer
+annihilates the chosen covector. -/
+theorem circle_clique (v : Vec d) (j : Fin d) (hj : v j ≠ 0) (hw : weight v = n) :
+    ∃ a : Cliques (circleGraph d) n, (∀ i k, i < k → tailBefore (a.val i) (a.val k)) ∧
+      ∀ g : ActorsC d, (∀ i, moveArrow g (a.val i) = a.val i) → pair v g.2.toAdd = 0 := by
+  let : Infinite Points := infinite_points
+  have hn : 0 < weight v :=
+    sum_pos' (fun _ _ => Nat.zero_le _) ⟨j,mem_univ _,Int.natAbs_pos.mpr hj⟩
+  rw [hw] at hn
+  obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  have aux (w : Vec d) (hwj : 0 < w j) (hwm : weight w = m+1)
+      (hz : ∀ z, pair w z = 0 → pair v z = 0) :
+      ∃ a : Cliques (circleGraph d) (m+1), (∀ i k, i < k → tailBefore (a.val i) (a.val k)) ∧
+        ∀ g : ActorsC d, (∀ i, moveArrow g (a.val i) = a.val i) → pair v g.2.toAdd = 0 := by
+    obtain ⟨p,hp,hs,ht⟩ := Bar.cycleSorted Points w j hwj hwm
+    refine ⟨cutClique (pt 0) p,fun _ _ h => ⟨rfl,ht h⟩,fun g hg => hz _ ?_⟩
+    rw [← hs]
+    exact cut_stabilizer _ p hp g hg
+  rcases lt_or_gt_of_ne hj with h|h
+  · refine aux (-v) (by simpa) (by simpa [weight] using hw) ?_
+    intro z hz
+    simpa [pair,Finset.sum_neg_distrib] using hz
+  · exact aux v h hw (fun _ h => h)
+
+section CircleObstruction
+open Resolution
+
+variable (L : GraphAction H (Vertex d)) (φ : H →* ActorsC d)
+    (he : ∀ a b, (circleGraph d).edge a b → L.edge a b)
+    (ha : ∀ g a, L.act g a = moveArrow (φ g) a)
+    (χ : H →* Multiplicative ℤ) (onto : Surjective χ)
+    (R : Type) [CommRing R] [Nontrivial R] (v : Vec d) (hv : v ≠ 0)
+    (hk : ∀ g, pair v (φ g).2.toAdd = 0 → χ g = 1)
+
+include he ha hv hk in
+private theorem circle_test :
+    weight v ≠ 0 ∧ (∀ g, ∀ x y, tailBefore x y → tailBefore (L.act g x) (L.act g y)) ∧
+    ∃ a : Cliques L (weight v), (∀ i j, i < j → tailBefore (a.val i) (a.val j)) ∧
+      ∀ g, (∀ i, L.act g (a.val i) = a.val i) → χ g = 1 := by
+  obtain ⟨j,hj⟩ := Function.ne_iff.mp hv
+  change v j ≠ 0 at hj
+  obtain ⟨a,hs,hf⟩ := circle_clique v j hj rfl
+  refine ⟨(show 0 < weight v from
+    sum_pos' (fun _ _ => Nat.zero_le _) ⟨j,mem_univ _,Int.natAbs_pos.mpr hj⟩).ne',?_,
+    ⟨a.val,fun i j h => he _ _ (a.property i j h)⟩,hs,?_⟩
+  · intro g x y h
+    rw [ha,ha]
+    exact tail_preserved _ _ _ h
+  · intro g hg
+    exact hk g (hf _ (fun i => (ha _ _).symm.trans (hg i)))
+
+include he ha onto hv hk
+
+/-- The obstruction persists when the acting group has a factor
+acting trivially, and for every character killed by the same stabilizer. -/
+theorem circle_not_fp :
+    ¬ TypeFP (positive (χ.comp (SemidirectProduct.rightHom : ProductGroup L →* H))) R (weight v) := by
+  obtain ⟨hn,hr,a,hs,hfix⟩ := circle_test L φ he ha χ v hv hk
+  exact graph_not_fp L χ onto R hn tailBefore tail_asymm hr a hs hfix
+
+omit [Nontrivial R] in
+/-- Lifts of distinct integer heights put a fixed sorted clique into
+different kernel orbits, supplying independent cohomology classes. -/
+theorem circle_kernel_classes :
+    Bar.IndependentClasses (χ.comp (SemidirectProduct.rightHom : ProductGroup L →* H)).ker
+      R (weight v) := by
+  obtain ⟨hn,hr,a,hs,hfix⟩ := circle_test L φ he ha χ v hv hk
+  let lift (i : ℕ) : H := (onto (Multiplicative.ofAdd (i : ℤ))).choose
+  have hl (i : ℕ) : (χ (lift i)).toAdd = (i : ℤ) :=
+    congrArg Multiplicative.toAdd (onto (Multiplicative.ofAdd (i : ℤ))).choose_spec
+  let vs (i : ℕ) : Cliques L (weight v) :=
+    ⟨fun k => L.act (lift i) (a.val k),fun k j e => L.preserve _ _ _ (a.property k j e)⟩
+  refine Bar.orbit_classes L χ.ker R _ hn tailBefore tail_asymm
+    (fun g _ => hr g) vs (fun i j k h => hr _ _ _ (hs j k h)) ?_
+  rintro i j ⟨g,hg,hij⟩
+  have hf : χ ((lift j)⁻¹ * (g * lift i)) = 1 := by
+    apply hfix
+    intro k
+    have hij_k := hij k
+    change L.act g (L.act (lift i) (a.val k)) = L.act (lift j) (a.val k) at hij_k
+    rw [L.mul,L.mul,hij_k,← L.mul,inv_mul_cancel,L.one]
+  rw [map_mul,map_mul,map_inv,MonoidHom.mem_ker.mp hg,one_mul,inv_mul_eq_one] at hf
+  have h := congrArg Multiplicative.toAdd hf
+  rw [hl,hl] at h
+  omega
+
+/-- The kernel fails the finite-resolution test in the same degree. -/
+theorem circle_kernel_not_fp :
+    ¬ TypeFP (χ.comp (SemidirectProduct.rightHom : ProductGroup L →* H)).ker R (weight v) :=
+  not_fp_of_classes (circle_kernel_classes L φ he ha χ onto R v hv hk)
+end CircleObstruction
+
+
+
+/-- Carry the chart at one circle point to any other, prescribing a full
+copy of the interval action inside the charts. -/
+theorem chart_transport (r s : CX) (f : F) :
+    ∃ t : T, act t r = s ∧ ∀ x, localMap t r x = action.go f x := by
+  let t := translate s.val * periodize f * translate (-r.val)
+  have he : t.val r.val = s.val := by
+    change (periodize f).val (r.val + -r.val) + s.val = s.val
+    rw [add_neg_cancel,periodize_apply _ _ le_rfl zero_le_one,fixes_zero,zero_add]
+  refine ⟨t,?_,?_⟩
+  · change pt (t.val r.val) = s
+    rw [he,pt_val]
+  intro x
+  apply Subtype.ext
+  change t.val (r.val + x.val) - t.val r.val = f.val x.val
+  rw [he]
+  change (periodize f).val (r.val + x.val + -r.val) + s.val - s.val = f.val x.val
+  rw [add_sub_cancel_right,add_right_comm,add_neg_cancel,zero_add,periodize_apply f _ x.property.1.le
+    x.property.2.le]
+
+theorem chart_actor (r s : CX) (g : Actors action d) :
+    ∃ t : ActorsC d, t.2 = g.2 ∧ ∀ a, moveArrow t (r,a) = (s,shift action g a) := by
+  obtain ⟨t,ht,hm⟩ := chart_transport r s g.1.right
+  let b := Finsupp.mapDomain (point s) (B g)
+  have hb (x : Points) : b (act t (point r x)) = B g (action.go g.1.right x) := by
+    rw [act_point,ht,hm]
+    exact Finsupp.mapDomain_apply_of_injective (point_inj s) _ _
+  refine ⟨(⟨Multiplicative.ofAdd b,t⟩,g.2),rfl,?_⟩
+  intro a
+  refine Prod.ext ht (Arrow.ext rfl (hm _) (hm _) rfl ?_)
+  change a.k + (b (act t (point r a.x)) - b (act t (point r a.y))) +
+    pair (step a.c) (Z g) = (shift action g a).k
+  rw [hb,hb]
+  rfl
+
+def uncut (a : Cliques (circleGraph d) n) : Cliques (arrows action d) n :=
+  ⟨fun i => (a.val i).2, fun i j h => (a.property i j h).2⟩
+
+theorem common_cut (a : Cliques (circleGraph d) n) :
+    ∃ r : CX, ∀ i, (a.val i).1 = r := by
+  by_cases h : 0 < n
+  · let j : Fin n := ⟨0,h⟩
+    exact ⟨(a.val j).1,fun i => if e : i = j then congrArg (fun k => (a.val k).1) e else (a.property i j e).1⟩
+  · exact ⟨pt 0,fun i => False.elim (h (Nat.zero_lt_of_lt i.isLt))⟩
+
+/-- The circle takes all its finite clique orbit bounds from the interval. -/
+theorem circle_orbits (hd : 0 < d) (m : ℕ) : OrbitTest (circleGraph d) ⊤ m := by
+  let : Infinite Points := infinite_points
+  have ho := (action_test action hd ⊤ m).mpr (all_translations oligo d m)
+  intro n hn
+  obtain ⟨k,c,hc⟩ := ho n hn
+  refine ⟨k, fun a => c (uncut a), ?_⟩
+  intro a b he
+  obtain ⟨g,_,hg⟩ := hc (uncut a) (uncut b) he
+  obtain ⟨r,hr⟩ := common_cut a
+  obtain ⟨s,hs⟩ := common_cut b
+  obtain ⟨t,_,ht⟩ := chart_actor r s g
+  refine ⟨t,trivial,?_⟩
+  intro i
+  have h' : shift action g (a.val i).2 = (b.val i).2 := hg i
+  change moveArrow t (a.val i) = b.val i
+  calc
+    _ = moveArrow t (r,(a.val i).2) := congrArg _ (Prod.ext (hr i) rfl)
+    _ = (s,(b.val i).2) := by rw [ht,h']
+    _ = _ := Prod.ext (hs i).symm rfl
+
+theorem circle_nonvanishing (w : Fin d → ℝ) (hnv : Nonvanishing action w m)
+    (a : Cliques (circleGraph d) n) (hn : n ≤ m) :
+    ∃ t ∈ pointFix (circleGraph d) ⊤ a.val, evalR w t.2.toAdd ≠ 0 := by
+  obtain ⟨g,hg,hz⟩ := hnv n hn (uncut a)
+  obtain ⟨r,hr⟩ := common_cut a
+  obtain ⟨t,ht,hm⟩ := chart_actor r r g
+  refine ⟨t,⟨trivial,?_⟩,by rw [ht];exact hz⟩
+  intro i
+  have h' : shift action g (a.val i).2 = (a.val i).2 := hg.2 i
+  change moveArrow t (a.val i) = a.val i
+  calc
+    _ = moveArrow t (r,(a.val i).2) := congrArg _ (Prod.ext (hr i) rfl)
+    _ = (r,(a.val i).2) := by rw [hm,h']
+    _ = _ := Prod.ext (hr i).symm rfl
+
+
+
+theorem circle_character (w : Fin d → ℝ) (hw : w ≠ 0) :
+    RealCharacter (ActorsC d) (fun g => evalR w g.2.toAdd) := by
+  refine ⟨fun g h => ?_,?_⟩
+  · change evalR w (g.2.toAdd + h.2.toAdd) = _
+    simp [evalR,mul_add,sum_add_distrib]
+  · obtain ⟨i,hi⟩ := Function.ne_iff.mp hw
+    refine ⟨(1,Multiplicative.ofAdd (step (i,false))),?_⟩
+    change evalR w (step (i,false)) ≠ 0
+    simpa [evalR,step,mul_ite] using hi
+
+theorem circle_center (w : Fin d → ℝ) (hw : w ≠ 0) :
+    ∃ z : ActorsC d, 0 < evalR w z.2.toAdd ∧ ∀ g, Commute z g := by
+  obtain ⟨g,hg⟩ := (circle_character w hw).2
+  have cent (u : Vec d) (b : ActorsC d) :
+      Commute ((1,Multiplicative.ofAdd u) : ActorsC d) b :=
+    Prod.ext ((one_mul _).trans (mul_one _).symm) (mul_comm _ _)
+  rcases lt_or_gt_of_ne hg with hn|hn
+  · exact ⟨(1,Multiplicative.ofAdd (-g.2.toAdd)), by
+      change 0 < evalR w (-g.2.toAdd)
+      simpa [evalR,sum_neg_distrib] using neg_pos.mpr hn, cent _⟩
+  · exact ⟨(1,g.2),hn,cent _⟩
+
+/-- The sufficient half of the degree-one formula for the circle model. -/
+theorem circle_sigma_one [Group.FG (ActorsC d)] (hd : 0 < d)
+    (R : Type) [CommRing R] (w : Fin d → ℝ) (hw : w ≠ 0)
+    (h : ∀ v : Vec d, Primitive v → weight v ≤ 1 → ¬ OnRay w v) :
+    Resolution.HomSigma (ProductGroup (circleGraph d)) R
+      (fun g => evalR w g.right.2.toAdd) 1 := by
+  let : Infinite Points := infinite_points
+  have hm := (stabilizer_rays action hd w hw 1).mpr h
+  apply Resolution.sigma_one_graph (circleGraph d) _ (circle_character w hw)
+    (circle_orbits hd 1) _ (circle_center w hw) R
+  intro v
+  let a : Cliques (circleGraph d) 1 :=
+    ⟨fun _ => v,fun i j hne => False.elim (hne (Subsingleton.elim i j))⟩
+  obtain ⟨g,hg,hχ⟩ := circle_nonvanishing w hm a le_rfl
+  exact ⟨g,hg.2 0,hχ⟩
+
+
+end Circle
+end
 end
 end Schesler
