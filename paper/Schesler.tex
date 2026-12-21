@@ -37,7 +37,7 @@
 \newcommand{\inv}{^{-1}}
 \newcommand{\code}[1]{{\small\ttfamily\detokenize{#1}}}
 \newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
-\newcommand{\src}[2]{\href{https://github.com/TaifengYi/Schesler-Problem/blob/4e662f8a98ccce839cf1341702f70bb2687047d8/#1}{#2}}
+\newcommand{\src}[2]{\href{https://github.com/TaifengYi/Schesler-Problem/blob/1142dc4119c048f5a8f48155440ebca2e70546c8/#1}{#2}}
 
 \title[Strict descent of the BNSR invariants]{Strict descent of the BNSR invariants\\
   in every degree}
@@ -482,20 +482,30 @@ from $x$. The letters commute, so the order of multiplication makes
 no difference. Changing the corner reverses the corresponding signs
 and describes the same cube.
 
-For a finite graph the full complex is the universal cover of the
-Salvetti complex and is contractible \cite[Theorem~2.6]{Charney}.
-The finite-graph statement gives precisely the connectivity we need
-even for an infinite graph. In the CW topology the image of a sphere
-in $\mathcal C$ lies in a finite subcomplex. Collect the finitely many
-directions of its cubes and the letters in words for their corners.
-The Artin group of the finite induced graph on those letters embeds
-in $A$, since killing all other generators gives a retraction.
-Thus the sphere lies in the $m$-skeleton of a contractible Salvetti
-cover. If its dimension is less than $m$, first approximate the sphere
-cellularly within that skeleton. Fill it in the cover and approximate
-the filling relative to its boundary. The disk has dimension at most
-$m$, so it stays in the skeleton. Adjoining the initial homotopy gives
-a filling of the original sphere in $\mathcal C$.
+We first reduce the filling problem to a finite graph. In the CW topology
+the image of a sphere in $\mathcal C$ lies in a finite subcomplex.
+Collect the directions of its cubes and the letters in words for their
+corners. Killing all other generators retracts $A$ onto the Artin group
+of the finite induced graph. On a cube this simply collapses the
+discarded directions. Projecting the sphere and including it back in $\mathcal C$ gives the
+original map, so a filling in the finite graph suffices.
+
+For a finite graph we need just the $(m-1)$-connectivity of the
+$m$-skeleton of the Salvetti cover. This follows from contractibility
+of the full cover \cite[Theorem~2.6]{Charney} by cellular approximation.
+One can also see the connectivity inside finite word balls. Order the
+vertices by word length. By the normal form for graph groups \cite{Charney}, at a nonidentity
+vertex the signed letters
+that shorten a reduced word are exactly those which can be cancelled
+after commuting letters past one another. Two distinct such terminal
+letters commute, since otherwise each would have to follow the other.
+Hence the descending directions span a simplex, truncated to its
+$(m-1)$-skeleton. This link is $(m-2)$-connected. Each cube has a
+unique longest corner, since a move in one direction cannot
+block or expose the cancellation of a letter in a commuting direction. Adding the vertices in order therefore attaches cones on
+these links, preserving $(m-1)$-connectivity from the identity onwards.
+For $m=1$ the link condition just says that every new vertex has a
+neighbour closer to the identity.
 
 The action $(a,u)x=a\,u(x)$ preserves cubes. Moving one corner to the
 identity leaves just the clique and a choice of signs, up to the action
@@ -800,7 +810,7 @@ because $y_\Omega$ need not be invariant under $M$.
 \noindent\emph{Returning to the tuples over $R[A]$.}
 The diagonal action of $A$ on $M^{i+1}$ is free. In fact, if $a\in A$
 fixes a tuple, it fixes the Artin component of its first entry by
-left multiplication, whence $a=1$. Choosing one tuple per orbit now
+left multiplication, whence $a=1$. Normalising that component to $1$ selects one tuple per orbit and
 exhibits $C_i$ as a free $R[A]$-module. Moreover, $A$-invariance
 says exactly that $y_\Omega:C_s\to R$ is linear over $R[A]$, where
 $A$ acts trivially on $R$. This lets us compare the resolutions in the other direction.
@@ -817,7 +827,9 @@ with
 One can construct $H$ by the same lifting procedure. In degree zero
 $\mathrm{id}-fg$ has augmentation zero. In each subsequent degree $i$,
 subtracting $H_{i-1}\partial_i$ leaves a map into the cycles, which we
-lift on a basis of $C_i$ to obtain $H_i$.
+lift on a basis of $C_i$ to obtain $H_i$. Concretely, on a tuple
+$(g_0,\ldots,g_i)$ cone this remaining cycle to $g_0$. Translating
+the tuple translates both the cycle and the cone point, as required.
 
 Apply $y_\Omega$ to the displayed identity. The term with $f_s$
 vanishes by our choice of tests and the term with $\partial_{s+1}$
@@ -883,23 +895,10 @@ $\T_{(E)}\cong\Z\times F^{|E|}$.
 \end{lemma}
 
 \begin{proof}
-Brown and Geoghegan proved that $F$ is of type $F_\infty$ \cite{BG},
-and Brown proved that Thompson's circle group $T$ is finitely presented
-and of type $\FP_\infty(\Z)$ \cite[Theorem~4.17]{Brown}. Starting with a finite presentation complex, one obtains $F_\infty$ for
-$T$ by induction. At stage $n\ge2$ the first possible nonzero homology
-of the $(n-1)$-connected cover is finitely generated over $\Z T$ by
-$\FP_{n+1}(\Z)$. Hurewicz turns its generators into attaching maps for
-finitely many orbits of $(n+1)$-cells \cite[Theorems~8.2.1--8.2.2]{Geo}. Reduction modulo one gives a central
-extension
-\[
-       1\longrightarrow\Z\longrightarrow\T\longrightarrow T
-        \longrightarrow1.
-\]
-Indeed, a circle map in $T$ lifts by choosing a dyadic lift of the
-image of zero and continuing around the circle. Two choices differ
-by an integer translation, which commutes with every lift by periodicity.
-Since type $F_m$ is preserved under extensions for each $m$
-\cite[\S7.2, Exercise~1]{Geo}, this proves the assertion for $\T$.
+Brown and Geoghegan proved that $F$ is of type $F_\infty$ \cite{BG}.
+Write $T$ for the image of $\T$ on $X$, Thompson's circle group.
+The same calculation with marked points will describe the stabilisers
+and give a short proof of finiteness for $T$.
 
 To see how $\T$ acts on tuples, match two cyclically ordered lists of
 distinct points by choosing lifts of their first points and cutting
@@ -916,7 +915,36 @@ forces it to fix every marked lift in the next period. Its restrictions
 to the resulting gaps may be chosen independently. The same subdivision
 argument identifies the group on each closed gap with $F$ by conjugating
 with a dyadic piecewise linear map from $[0,1]$ to that gap. Restoring the
-central translations gives the stated direct product.
+central translations gives the stated direct product. In $T$ the
+translation factor disappears, so $T_{(E)}\cong F^{|E|}$.
+
+For each $m$, let $T$ act on the barycentric subdivision of the
+$m$-skeleton of the full simplex on $X$. This skeleton is
+$(m-1)$-connected, since any finite subcomplex can be coned in the
+full simplex and the filling moved into the skeleton by cellular
+approximation. A flag is specified by a list of at most $m+1$ points
+and a chain of subsets of that list. Hence there are finitely many
+flag orbits. The stabiliser of a flag contains the pointwise stabiliser
+of its largest face with finite index. This face is nonempty, so the
+gap calculation applies. The geometric action criterion used in
+Proposition~\ref{prop:geo} gives $F_m$ for $T$ in every degree
+\cite[cf.\ Theorem~4.17]{Brown}.
+
+Finally reduction modulo one gives a central extension
+\[
+       1\longrightarrow\Z\longrightarrow\T\longrightarrow T
+        \longrightarrow1.
+\]
+To check the kernel, subtract the integer image of $0$ from a lift
+of the identity. The resulting map fixes $0$ and $1$. It fixes every
+dyadic between them since this interval contains only one representative
+of each nonzero class. Periodicity finishes the argument and shows
+that the integer translations are central.
+Pull a free contractible $T$-complex with finitely many cell orbits
+through dimension $m$ back along $\T\to T$. The orbits stay the same
+and each cell stabiliser is now $\Z$. The same action criterion gives
+$F_m$ for $\T$, as in the general extension argument
+\cite[\S7.2, Exercise~1]{Geo}.
 \end{proof}
 
 \subsection*{Functions away from marked points}
@@ -1246,10 +1274,16 @@ For every $D\le L$, the same four representatives in $\HW$ exhibit
 $J_D=P_D\times N$ as a subgroup of index four in $\pi^{-1}(D)$. In particular all
 representatives have zero height for every character pulled back from $L$.
 
-Every element of $A_\Gamma$ belongs to the Artin group of a finite
-induced subgraph. These subgroups embed by the retractions in the
-proof of Proposition~\ref{prop:geo}, and each is torsion-free by the
-Salvetti complex theorem \cite[Theorem~2.6]{Charney}. Since $B$, $\T$,
+For completeness, torsion-freeness of $A=A_\Gamma$ can be seen by
+deleting one generator $a_v$ at a time. Let $W$ be free on the symbols
+$[g]$ for $g\in A$, with $A$ acting by conjugation on the indices.
+Send $a_v$ to $([a_v],1)$ in $W\rtimes A$ and every other $a_w$ to
+$(1,a_w)$. The neighbours of $v$ fix $[a_v]$, so the relations hold.
+Evaluation $[g]\mapsto g$ followed by multiplication by the second
+component is a left inverse. A torsion element projects to a torsion
+element on fewer generators, hence to $1$ by induction on the number of
+letters used. Its image then lies in the free group $W$ and is trivial.
+Since $B$, $\T$,
 $L$ and $\HW$ are also torsion-free, projecting a finite-order element
 through the successive semidirect products shows that $G_d$ is
 torsion-free.
@@ -1524,39 +1558,44 @@ Separation in the BNSR-invariants of the pure braid groups.
 \appendix
 \section{Lean declarations and verification}\label{sec:correspondence}
 The group $G_d$ is \code{Schesler.Circle.G d}. The table omits
-\code{Schesler.} The article and the formalisation sometimes prove the same result by
-different methods. See \code{paper/Verification.md} for these differences.
+the prefix \code{Schesler.} The supplementary guide
+\code{paper/Verification.md} traces each argument through the source files.
 
 \smallskip
 \begin{center}
-\begingroup\small
-\renewcommand{\arraystretch}{1.08}
+\begingroup\footnotesize
+\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.40\linewidth}@{\hspace{1em}}>{\raggedright\arraybackslash}p{.56\linewidth}@{}}
 \toprule
 \emph{Mathematical statement} & \emph{Lean declaration}\\
 \midrule
-Theorem~\ref{thm:main}, group and projection & \code{Circle.properties}\\
+Theorem~\ref{thm:main}, group and projection & \code{Circle.manuscript_properties}\\
 All degrees, all $d>0$ & \code{Circle.all_degrees_unconditional}\\
 Corollary~\ref{cor:three}, same $G_2$ & \code{Circle.rank_two_solution}\\
 Equations \eqref{eq:sigma} and \eqref{eq:kernel} & \code{Paper.sigma_formula}, \code{Paper.preimage_formula}\\
 Character coordinates & \code{Paper.coordinates}\\
 Figures~\ref{fig:cycle} and~\ref{fig:clique} & \code{Paper.triangle_check}, \code{Paper.three_arrows}\\
-Proper subgroups $H_n$ & \code{Circle.covers}\\
+Proper subgroups $H_n$ & \code{Circle.same_group_short}\\
 Strict inclusions & \code{Circle.strict_descent}\\
 Exceptional set & \code{Circle.missed_countable},
 \code{Circle.missed_null}, \code{Circle.both_dense}\\
-Proposition~\ref{prop:geo} & \code{graph_wreath}, \code{central_action}\\
-Lemma~\ref{lem:monoid} & \code{Resolution.clique_generators_of_typeFP}\\
+Proposition~\ref{prop:geo} & \code{graph_wreath}, \code{flag_action}\\
+Lemma~\ref{lem:monoid} & \code{TupleComparison.comparison_maps},
+\code{TupleComparison.eventually_exact},
+\code{Resolution.clique_generators_of_typeFP}\\
 Corollary~\ref{cor:test} & \code{Resolution.orbitTest_of_typeFP},
 \code{Resolution.graph_homSigma_necessary}\\
-Lemma~\ref{lem:dyadic} & \code{brown_input}, \code{Circle.lift_all},
-\code{Circle.circle_oligo}, \code{Circle.circleKeep_all}\\
+Lemma~\ref{lem:dyadic} & \code{brown_input}, \code{Circle.circle_oligo},
+\code{Circle.Thompson.marked_equiv},
+\code{Circle.Thompson.lift_via_extension}\\
 Lemma~\ref{lem:orbit} & \code{Circle.circle_stabilizers_over},
 \code{Circle.circle_threshold}\\
 Proposition~\ref{prop:tests} & \code{Paper.clique_formula},
 \code{Circle.circle_central_rays}\\
 Extension and characters & \code{Circle.G_torsion_free},
-\code{Circle.no_lift_character}, \code{Circle.full_character},
+\code{Circle.Endpoints.translation_identities},
+\code{Circle.Endpoints.no_lift_character},
+\code{Circle.Short.full_character},
 \code{Circle.antipodal}\\
 Comparisons \eqref{eq:compare} and \eqref{eq:index}
 & \code{comparison_input}, \code{typeF_finite_index},
@@ -1571,7 +1610,7 @@ Comparisons \eqref{eq:compare} and \eqref{eq:index}
 The Lean sources at this revision use Lean 4.37.1 and Mathlib v4.37.1.
 \begin{center}
 \url{https://github.com/TaifengYi/Schesler-Problem}\\
-\href{https://github.com/TaifengYi/Schesler-Problem/blob/4e662f8a98ccce839cf1341702f70bb2687047d8/Geometry.lean}{\code{4e662f8a98ccce839cf1341702f70bb2687047d8}}
+\href{https://github.com/TaifengYi/Schesler-Problem/blob/1142dc4119c048f5a8f48155440ebca2e70546c8/Geometry.lean}{\code{1142dc4119c048f5a8f48155440ebca2e70546c8}}
 \end{center}
 From the project root in the companion archive or checkout, run
 \begingroup\small
@@ -1581,6 +1620,7 @@ lake build
 lake env lean GeometryAudit.lean
 lake env lean -o .lake/build/lib/lean/Paper.olean Paper.lean
 lake env lean paper/ReplayPaper.lean
+lake env lean ProofRoutes.lean
 \end{verbatim}
 \endgroup
 The declarations \code{brown_input} and \code{comparison_input} are theorems
@@ -1588,14 +1628,15 @@ proved in the project. No published result is assumed as an axiom.
 For both \code{Circle.extension_unconditional} and
 \code{Circle.full_solution} the audit prints exactly
 \code{[propext, Classical.choice, Quot.sound]}.
-The last command replays the project and companion in the Lean kernel.
-For statement comparisons see \code{VERIFICATION.md}.
+\code{ReplayPaper.lean} replays the project and companion in the Lean kernel.
+The last command checks that the conclusions use the selected arguments
+listed in \code{ProofRoutes.lean}. See \code{VERIFICATION.md} for statement comparisons.
 
 \subsection*{AI disclosure}
 GPT-6.3 Astra, with access to Wolfram Alpha and Visual Studio Code,
 assisted substantially in developing the mathematical arguments,
 writing the manuscript and preparing the Lean formalisation.
 Further AI assistance contributed to the geometric proofs, verification
-scripts, worked example and revision of the exposition.
+scripts, worked example, comparison of resolutions and revision of the exposition.
 The author takes full responsibility for the contents of this work.
 \end{document}

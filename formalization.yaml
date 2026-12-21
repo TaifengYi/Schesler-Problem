@@ -35,7 +35,9 @@ automation:
         Further AI-assisted work with Lean, Lake and Mathlib supplied the
         seven geometric proofs, assembled the unconditional results,
         prepared verification scripts, revised the manuscript and
-        converted the project to Lean modules.
+        converted the project to Lean modules. The shorter arguments in the
+        article were subsequently formalized and connected to the two main
+        theorems. ProofRoutes.lean checks selected proof dependencies.
   notes: >-
     Yi Taifeng takes responsibility for the work. The proof development
     includes machine-generated mathematical arguments and Lean code.

@@ -19,6 +19,9 @@ lake exe cache get
 lake build
 lake env lean GeometryAudit.lean
 lake env lean Replay.lean
+lake env lean -o .lake/build/lib/lean/Paper.olean Paper.lean
+lake env lean paper/ReplayPaper.lean
+lake env lean ProofRoutes.lean
 ```
 
 The default build compiles the proof. A minimal client file can read
@@ -55,12 +58,14 @@ All names in this table have prefix `Schesler.`. The original construction and r
 | Required statement | Proof | Entry module |
 | --- | --- | --- |
 | `DyadicAction.BrownInput` | `brown_input` | CheckedInputs |
-| `AllF Circle.T` | `Circle.lift_all` | CheckedInputs |
+| `AllF Circle.T` | `Circle.Thompson.lift_via_extension` | CircleLiftShort |
 | `GraphWreathInput` | `graph_wreath` | Geometry |
-| `CentralActionInput` | `central_action` | CubeAssemble |
+| `CentralActionInput` | `flag_action` | Geometry |
 | `Circle.FIndexInput` | `f_index` | FIndex |
 | `Circle.SigmaIndexInput` | `sigma_index` | SigmaIndex |
 | `Circle.ComparisonInput` | `comparison_input` | RipsComparison |
+
+[ProofRoutes.lean](ProofRoutes.lean) checks that the final proof terms use the finite-graph reduction, the product over the corner kernel, both chain comparisons, the extension argument and the lifted endpoint tables. The [manuscript guide](paper/Verification.md) explains the individual steps.
 
 The rank-two result on the explicit group is `Circle.rank_two_solution`. Other direct corollaries are `Circle.strict_descent`, `Circle.missed_countable`, `Circle.missed_null` and `Circle.both_dense`. The original `Circle.full_reduction` is still available for users who want the implication with its seven named premises.
 
@@ -75,9 +80,11 @@ $$
 (t_{1/2}f)^3=t_2,\qquad (t_{1/4}f)^5=t_2,\qquad (t_{5/8}f_R)^3=t_2.
 $$
 
-Applying a character to the first two identities forces its value at $t_1$ to vanish. Dyadic divisibility then kills all translations. The third identity and generation of the interval group finish `no_lift_character`. The main factorization theorem also has a shorter proof using reflection invariance.
+Applying a character to the first two identities forces its value at $t_1$ to vanish. Dyadic divisibility then kills all translations. The third identity and generation of the interval group finish `Circle.Endpoints.no_lift_character`. The proof of `Circle.Short.full_character` uses this vanishing directly.
 
 To transfer the obstruction, `includeExpanded_transversal` supplies four representatives of height zero. Restricting a finite free module along this inclusion gives a finite free module with four times the original rank. This applies both to kernels and to the nonnegative character monoids. It transports the direct cochain obstructions without a change of coefficients.
+
+For the moving cut, [TupleComparison.lean](TupleComparison.lean) constructs the comparison maps of Lemma 4. A cocycle vanishing on all monoid translates of finitely many tests pulls back to zero on the finite free module. Composing with the homotopy gives an Artin-invariant primitive. The commuting-cube test in [GraphNecessary.lean](GraphNecessary.lean) contradicts the existence of this primitive whenever the required orbit condition fails.
 
 ## Earlier fixed-cut model
 
@@ -141,7 +148,7 @@ The cohomology calculation uses homogeneous cochains on lists of vertices. The d
 
 `Resolution.Free G R k` is the direct sum of copies of $R$ indexed by $G\times\{1,\ldots,k\}$ with left translation. This is the free monoid-ring module of rank $k$. The recursive definition of `TypeFP` asks for finite free covers of the successive kernels through the specified degree. It uses the finite free formulation of $FP_m$.
 
-To obstruct a resolution, contract a cocycle on a free cover by inserting the group coordinate of a basis element. Restrict to the kernel. If a combination there were a coboundary, extend its primitive using a linear retraction conjugated by the first vertex. Subtracting that boundary allows descent to the original module. Thus independence survives the degree shift. In degree zero, evaluation on finitely many generators contradicts the strong rank condition.
+In the earlier fixed-cut proof, to obstruct a resolution, contract a cocycle on a free cover by inserting the group coordinate of a basis element. Restrict to the kernel. If a combination there were a coboundary, extend its primitive using a linear retraction conjugated by the first vertex. Subtracting that boundary allows descent to the original module. Thus independence survives the degree shift. In degree zero, evaluation on finitely many generators contradicts the strong rank condition.
 
 For a nonnegative monoid, the proof uses an additional support condition. Move a test clique to character values tending to minus infinity. Every positive translate of a fixed tuple eventually misses its support. This uniform vanishing survives each degree shift. At degree zero a single nonzero class would then vanish on all translates of a finite set of generators. This proves nonmembership directly, without a geometric comparison theorem.
 
@@ -229,7 +236,7 @@ All names below have prefix `Schesler.`. The moving-cut rows use the namespace `
 
 ## AI disclosure
 
-GPT-6.3 Astra had access to Wolfram Alpha and Visual Studio Code and provided substantial assistance with developing the proof, writing the manuscript and preparing the Lean formalization. The author takes full responsibility for the contents of this work. Additional AI-assisted Lean development supplied the seven proofs, the unconditional assembly and the verification scripts in this package. Further assistance covered the module conversion, comparison targets, manuscript revision and formal check of the illustrated clique.
+GPT-6.3 Astra had access to Wolfram Alpha and Visual Studio Code and provided substantial assistance with developing the proof, writing the manuscript and preparing the Lean formalization. The author takes full responsibility for the contents of this work. Additional AI-assisted Lean development supplied the seven proofs, the unconditional assembly and the verification scripts in this package. Further assistance covered the module conversion, comparison targets, manuscript revision and formal check of the illustrated clique. Codex also assisted with the shorter proofs, their integration into the main theorems and the dependency check.
 
 ## Authorship and licence
 

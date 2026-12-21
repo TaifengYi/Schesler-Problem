@@ -1,6 +1,6 @@
 # Checking the journal manuscript
 
-[The paper](Schesler.pdf) and [LaTeX source](Schesler.tex) use the Lean files at [4e662f8a98ccce839cf1341702f70bb2687047d8](https://github.com/TaifengYi/Schesler-Problem/commit/4e662f8a98ccce839cf1341702f70bb2687047d8). A full archive contains the sources and logs, so no repository access is needed to inspect it. Run the [reproduction commands](../VERIFICATION.md) from the repository root. To typeset the paper, run pdfLaTeX twice in this directory with the AMS, Latin Modern, TikZ, microtype, needspace, hyperref, bookmark, array and booktabs packages installed.
+[The paper](Schesler.pdf) and [LaTeX source](Schesler.tex) use the Lean files at [1142dc4119c048f5a8f48155440ebca2e70546c8](https://github.com/TaifengYi/Schesler-Problem/commit/1142dc4119c048f5a8f48155440ebca2e70546c8). A full archive contains the sources and logs, so no repository access is needed to inspect it. Run the [reproduction commands](../VERIFICATION.md) from the repository root. To typeset the paper, run pdfLaTeX twice in this directory with the AMS, Latin Modern, TikZ, microtype, needspace, hyperref, bookmark, array and booktabs packages installed.
 
 Appendix A contains the correspondence table, the shortest verification procedure and the AI disclosure. The [proof guide](../PROOF_GUIDE.md) describes the models and intermediate proofs. The [verification record](../VERIFICATION.md) documents the checks of the current and historical theorem statements.
 
@@ -35,17 +35,39 @@ From the project root, `lake env lean GeometryAudit.lean` prints the following l
 
 These are propositional extensionality, classical choice and soundness of the quotient construction. The [replay](ReplayPaper.lean) imports external dependencies, checks the local declarations for axioms and proof holes, then replays their proof terms. The [comparison](../checks/PrimaryComparison.txt) checks the solution against separately exported formal statements. A mathematical reader must still check the interpretation of the definitions, the correspondence with the cited questions and the proofs in the article.
 
-## Where the mathematical proofs differ
+## How the shorter arguments enter the proof
 
-**Proposition 3.** Kropholler–Martino's Theorem A provides the geometric finiteness result. The paper also derives it directly from the action on a subdivided cubical complex. It uses the finite Salvetti complex theorem for connectivity, Geoghegan's Theorem 7.3.1 for the action and the Meier–Meinert–VanWyk action criterion for geometric Sigma. The formal proof builds the required geometry directly. [WallLength.lean](../WallLength.lean) identifies the decreasing directions at a vertex and [CubeFill.lean](../CubeFill.lean) fills spheres by removing longest vertices from finite subcomplexes. The two approaches meet at the flag stabilisers. In the paper the kernel of the action on the corners is normal, so one takes the product of conjugates immediately. [CentralIndex.lean](../CentralIndex.lean) handles any finite-index subgroup by passing to the normal core. [SigmaAction.lean](../SigmaAction.lean) supplies the controlled fillings and [CubeAssemble.lean](../CubeAssemble.lean) assembles the criteria.
+The names below omit `Schesler.`. [ProofRoutes.lean](../ProofRoutes.lean) checks dependencies by following the values of constants in the project, including private proof terms. For the two main results it requires 22 and 25 named steps respectively. It also checks six companion declarations. The [output](../checks/ProofRoutes.txt) records the result. The check distinguishes keeping an earlier lemma in an imported module from using its proof. The correspondence between mathematical definitions and prose remains a question for the reader.
 
-**Lemma 4.** The article uses the comparison theorem for resolutions twice, once over $R[M]$ and once over $R[A]$. The proof in [GraphNecessary.lean](../GraphNecessary.lean) establishes eventual exactness by induction on a resolution. Both proofs use uniform vanishing on all $M$-translates and require invariance only under $A$. The detailed induction is below.
+### Proposition 3
 
-**Lemma 6.** The article deduces finiteness of the lift group from the central extension of Thompson's circle group. The formal proof first proves finiteness for the interval group using forests and matching complexes. [LiftComplex.lean](../LiftComplex.lean) then uses finite sets of dyadics of diameter at most one as simplices. A stabiliser is a product of interval groups. Clipping the dyadics to larger and larger bounded intervals supplies the contractions. This route avoids assuming a finiteness theorem for the circle group.
+[FiniteCube.lean](../FiniteCube.lean) constructs the inclusion and retraction for a finite induced graph. Both preserve the face order, even when a direction is collapsed. The composite fixes an entire compact image once a finite set of letters for all its corners has been chosen. `Short.Cubes.from_finite_graphs` therefore reduces the filling problem to `Short.finite_cube_fills`. The finite case uses the descending links in finite word balls, with [WallLength.lean](../WallLength.lean) proving the facts about decreasing directions and [CubeFill.lean](../CubeFill.lean) handling deletion of a longest vertex. The conclusion is the precise skeleton connectivity used in the article. The full Salvetti theorem is cited for context.
 
-**Section 9.** The endpoint table in the article proves the three translation identities by affine interpolation. In [SolutionCore.lean](../SolutionCore.lean), the private lemmas `cube_first`, `fifth_first` and `cube_second` verify them by cases on dyadic intervals. The public theorem `Circle.no_lift_character` uses the identities to prove the character calculation. The table is a way of working through those identities by hand.
+[FlagCentre.lean](../FlagCentre.lean) identifies the kernel of the permutation action on the corners of a flag's largest cube. It is a conjugate of the pointwise clique stabiliser. The proof of `Short.normal_coset_product` uses its normality directly. The conjugates commute in the centre of the kernel, and their product has character value equal to the original value times the index. The geometry in [SigmaAction.lean](../SigmaAction.lean) supplies controlled fillings. The two entry points in [Geometry.lean](../Geometry.lean) are `graph_wreath` and `flag_action`.
 
-## The induction behind eventual exactness
+### Lemma 4 and Corollary 5
+
+In [TupleComparison.lean](../TupleComparison.lean), `G` denotes the monoid $M$ and `K` the group $A$ of the article. A list of length $s+1$ represents a tuple in degree $s$. The empty list gives the augmentation. `TupleComparison.comparison_maps` constructs the comparison through the requested finite degree, carrying the maps on cycles and the preceding homotopy along the partial free resolution.
+
+* To define $f$ on a free generator, cone the previously mapped boundary to the identity, then extend by $M$-linearity.
+* For $g$, normalise the first entry of a tuple using its Artin component. Lift on the representatives and extend by $A$-linearity.
+* For $H_s$, cone the error on a tuple to its first entry. The field `Comparison.identity` asserts $\partial H_s=1-f_sg_s-H_{s-1}\partial$ on chains in degree $s$.
+
+Only $f$ has to respect the entire monoid. The finite supports of the basis images and uniform vanishing on their translates imply $y_\Omega f_s=0$. The cocycle condition removes the other boundary term. `TupleComparison.eventually_exact` returns the primitive $y_\Omega H_{s-1}$. [GraphNecessary.lean](../GraphNecessary.lean) applies this result in `eventually_box` and tests the primitive against the commuting cube. The two uses are the group orbit test and the obstruction for a nonnegative monoid.
+
+### Lemma 6
+
+`Circle.T` acts on the line. Its image on the circle is `Circle.Thompson.Base` in [CircleQuotient.lean](../CircleQuotient.lean). The file proves that the kernel consists of integer translations, identifies it with the integers and proves its centrality. Fixing the lift of a marked point removes precisely this ambiguity, leaving a product of interval groups. [CircleActionF.lean](../CircleActionF.lean) uses the subdivision of the skeleton of the full simplex on the circle points to deduce finiteness from tuple orbits and the nonempty marked stabilisers. [ShortExtension.lean](../ShortExtension.lean) pulls a free quotient action back to the extension and identifies the cell stabilisers with the kernel. [CircleLiftShort.lean](../CircleLiftShort.lean) combines these results in `Circle.Thompson.lift_via_extension`.
+
+### Section 9, Theorem 1 and Corollary 2
+
+[SolutionCore.lean](../SolutionCore.lean) proves `raag_torsion_free` by moving one generator into a free group indexed by the original Artin group. [LiftEndpoints.lean](../LiftEndpoints.lean) checks the three rows of the endpoint table, using affine interpolation on every interval and periodicity to keep track of full turns. `Circle.Endpoints.two_turns` gives the common iteration argument. [CharacterShort.lean](../CharacterShort.lean) uses vanishing on the lift group in the proof that every character factors uniquely.
+
+[ShortObstruction.lean](../ShortObstruction.lean) applies the clique obstruction to the index-four subgroup and to the nonnegative monoid separately. [Geometry.lean](../Geometry.lean) combines these exclusions with the positive halves of the two formulas. `Circle.same_group_short` then uses the direction $(n,1)$, the preimage of the intersection on the real chart and the index-$(n+2)$ subgroups. `Circle.strict_descent` states the full strict inclusions for both invariants.
+
+## Supplementary alternative proof of eventual exactness
+
+The following induction with coefficients is retained for comparison. It describes the private `Schesler.Resolution.eventually_exact`. The proof of Lemma 4 above uses `Schesler.TupleComparison.eventually_exact`. The dependency check excludes the earlier induction from the two main conclusions and the six companion proofs it inspects.
 
 In [GraphNecessary.lean](../GraphNecessary.lean) the monoid, the group of invariance and the coefficient module are called `G`, `K` and `M`. Write them here as $M$, $A$ and $W$ to agree with the article's use of $M=A\rtimes\Lambda$. Lean works with an arbitrary filter of indices. For Lemma 4 the indices are finite sets of ordered cliques, with eventual statements holding on every set containing a fixed finite set.
 
