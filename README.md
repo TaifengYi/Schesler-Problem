@@ -9,8 +9,8 @@ Fix the ordered dyadic action defined below. The group $G_d$ constructed in the 
 - $K_v$ is finitely generated exactly when $q>1$.
 - Over **every nonzero commutative ring with identity** $R$, there are infinitely many independent classes in $H^q(K_v;R)$ with trivial coefficients. In particular, $K_v$ fails $FP_q(R)$.
 - Every positive real multiple of the character fails the homological $\Sigma^m(G_d;R)$ test for every $m\ge q$. In degree one this exclusion is exact on the subspace of translation characters.
-- For $d=2$ and $v=(n,1)$, the same group realizes these obstructions for all $n\ge0$. They persist on the kernels of epimorphisms of pairwise distinct proper subgroups of indices $n+2$.
-- In this group $\Sigma^0(G_2;R)\supsetneq\Sigma^1(G_2;R)\supsetneq\Sigma^2(G_2;R)$, witnessed by $(0,1)$ and $(1,1)$. The two kernels have exact homological finiteness lengths zero and one.
+- For $d=2$ and $v=(n,1)$, the same group realizes these obstructions for all $n\ge0$. The cohomology and kernel $FP_{n+1}$ obstructions persist on the kernels of epimorphisms of pairwise distinct proper subgroups of indices $n+2$.
+- In this group $\Sigma^0(G_2;R)\supsetneq\Sigma^1(G_2;R)\supsetneq\Sigma^2(G_2;R)$, witnessed by $(0,1)$ and $(1,1)$. The two kernels have exact homological finiteness lengths zero and one. The proof establishes the inclusions themselves by truncating resolutions.
 
 The homological test used here is $FP_m$ of the trivial module over the monoid ring of the nonnegative half of a character. The definition makes sense for these groups in all degrees. A claim that the ambient group itself has type $F_\infty$ would require additional work.
 
@@ -21,6 +21,8 @@ theorem schesler_three (brown : DyadicAction.BrownInput) (km : GraphWreathInput)
     (disc : DiscreteInput) (suff : CentralActionInput) :
     ThreeProperties (Ambient DyadicAction.action 2)
 ```
+
+The predicate `ThreeProperties` requires `AllF`, a separating character for every pair of successive degrees, failure of relative openness of the all-degree intersection, and the proper finite-index family in the same group. The separating character belongs in degree $m$ and fails in degree $m+1$. The proof gives an exact conditional formula on the translation subspace. It does not separately establish general monotonicity of the geometric definition on all real characters.
 
 All four inputs are undischarged mathematical hypotheses. In particular, the obstruction for $K_{(n,1)}$ does not prove the positive $F_n$ bound. The full Schesler problem and Kourovka 21.119 are not solved unconditionally by this repository.
 
@@ -77,6 +79,8 @@ To obstruct a resolution, contract a cocycle on a free cover by inserting the gr
 For a nonnegative monoid, the proof uses an additional support condition. Move a test clique to character values tending to minus infinity. Every positive translate of a fixed tuple eventually misses its support. This uniform vanishing survives each degree shift. At degree zero a single nonzero class would then vanish on all translates of a finite set of generators. This proves nonmembership directly, without a geometric comparison theorem.
 
 For the degree-one converse, the proof uses connectivity of a right Cayley graph after forgetting edge directions. Positive powers of a central actor raise walks above height zero. A nonzero stabilizer value lets the proof choose positive transport to every required vertex.
+
+For an arbitrary epimorphism to the integers, the degree-one discrete criterion is proved separately. Choose an element mapping to one. In each half-monoid, projecting a walk to its horizontal component expresses the kernel using translates of a finite set by powers of this element. The two signs give opposite bounds. A finite band of conjugates then generates the kernel. The converse uses a generating set for the kernel together with a lift of the positive generator. This argument concerns $FP_1$ and the monoid definition of homological Sigma.
 
 ## What remains conditional
 
