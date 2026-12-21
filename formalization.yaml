@@ -1,0 +1,113 @@
+version: v0.4
+project:
+  name: "Clique orbits, stabilizer rays and a conditional reduction of Schesler’s problem"
+  description: >-
+    For a graph on labelled arrows over an infinite linearly ordered set, we
+    prove an exact criterion for finiteness of clique orbits under a subgroup
+    of the translation lattice, assuming finitely many endpoint tuple orbits.
+    For a primitive integral covector v the orbits under its translation
+    kernel are finite in every size through m exactly when m is less than the
+    one-norm of v. The test for nonvanishing of a real character on all
+    pointwise clique stabilizers excludes exactly the positive rays of
+    primitive integral vectors of one-norm at most m. In the chart (x,1) the
+    test strictly decreases in every degree and its intersection is the set
+    of irrational numbers. For the associated Artin semidirect products we
+    reduce Schesler’s Problem 3.2(3) and Kourovka 21.119 to two explicit
+    inputs about ordered actions and graph-wreath products. Those inputs
+    remain unproved in Lean. The formalization makes no identification of
+    the stabilizer test with a BNSR invariant.
+  authors:
+    - Yi Taifeng
+  responsible_maintainers:
+    - Yi Taifeng
+  license: Apache-2.0
+classification:
+  arxiv: [math.GR]
+  msc2020: ["20F65", "20J05"]
+automation:
+  methods:
+    - method: agent
+      tool_setup: >-
+        GPT-6.3 Astra had access to Wolfram Alpha and Visual Studio Code
+        and provided substantial assistance with developing the proof,
+        writing the manuscript and preparing the Lean formalization.
+        The author takes full responsibility for the contents of this work.
+  notes: >-
+    The local development used Lean, Lake, Mathlib, Comparator and con-ron.
+    The README and VERIFICATION.md describe the scope and limits of these checks.
+review:
+  status: unchecked
+  notes: >-
+    No independent human mathematical review is claimed. Local machine
+    checks apply only to the statements listed in comparator.json.
+sources:
+  - type: other
+    title: "Strict descent of the BNSR invariants in every degree"
+    authors: [Yi Taifeng]
+    relationship: adapts
+    note: >-
+      Research draft dated 21 December 2026. The argument in sections
+      3 and 4 is adapted to one fixed linear order. The finite-index
+      construction comes from section 1. Only the stabilizer calculation
+      from section 6 is treated, without the BNSR conclusion.
+  - type: other
+    title: "Some problems in geometric group theory"
+    authors: [Eduard Schesler]
+    url: "https://eduardschesler.de/Questions___homepage.pdf#page=3"
+    relationship: background
+    note: "Problem 3.2, especially part (3)."
+  - type: book
+    title: "Unsolved Problems in Group Theory. The Kourovka Notebook, 21st issue"
+    url: "https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt-2.pdf#page=203"
+    contributors:
+      - name: E. I. Khukhro
+        role: editor
+      - name: V. D. Mazurov
+        role: editor
+      - name: Eduard Schesler
+        role: problem-proposer
+    relationship: background
+    note: "Problem 21.119 on page 203."
+  - type: paper
+    title: "Graph-wreath products and finiteness conditions"
+    authors: ["P. H. Kropholler", "A. Martino"]
+    doi: "10.1016/j.jpaa.2015.07.001"
+    url: "https://arxiv.org/abs/1407.0302"
+    relationship: background
+    note: >-
+      Theorems A and B, Theorem 2.4 and Lemma 2.5 motivate GraphWreathInput.
+      The discussion before Corollary 6.4 treats the dyadic action. These results are not
+      imported as Lean proofs.
+  - type: paper
+    title: "Finiteness properties of groups"
+    authors: ["K. S. Brown"]
+    url: "https://pi.math.cornell.edu/~kbrown/scan/1987.0044.0045.pdf"
+    relationship: background
+    note: "Finiteness properties of Thompson groups relevant to OrderInput."
+  - type: paper
+    title: "Introductory notes on Richard Thompson's groups"
+    authors: ["J. W. Cannon", "W. J. Floyd", "W. R. Parry"]
+    url: "https://www.imo.universite-paris-saclay.fr/~emmanuel.breuillard/Cannon.pdf"
+    relationship: background
+    note: "Piecewise linear model for the intended ordered action."
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Order/CountableDenseLinearOrder.lean"
+    relationship: adapts
+    note: >-
+      The modified back-and-forth argument in extendSeed starts with
+      a prescribed finite partial order isomorphism. Credit to David Wärn.
+  - id: "https://github.com/openai/math/blob/main/lean/ComparatorChallenges/UniversalFInfinity.lean"
+    relationship: adapts
+    note: >-
+      The CW and contractible-cover definition in this challenge inspired
+      TypeF. Here only cells through a specified degree must be finite,
+      and the witnesses for different degrees may vary. No proof from that
+      project is imported.
+scope: >-
+  Results concern the ordered arrow model, its Artin group and a conditional
+  solution of the finite-index kernel problem. All 25 compared statements
+  are explained in the README.
+known_gaps:
+  - "No Lean construction meeting OrderInput is supplied."
+  - "GraphWreathInput remains an explicit hypothesis."
+  - "The BNSR comparison, full character sphere and homological conclusions are outside the proved statements."

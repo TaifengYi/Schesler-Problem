@@ -1,0 +1,36 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Schesler.gauge_criterion",
+    "Schesler.stabilizer_projection",
+    "Schesler.orbit_threshold",
+    "Schesler.primitive_threshold",
+    "Schesler.concrete_all_levels",
+    "Schesler.visible_iff",
+    "Schesler.visible_forever",
+    "Schesler.graph_threshold",
+    "Schesler.epimorphism_and_orbits",
+    "Schesler.rational_action",
+    "Schesler.stabilizer_rays",
+    "Schesler.chart_formula",
+    "Schesler.chart_strict",
+    "Schesler.chart_limit",
+    "Schesler.finite_cover",
+    "Schesler.proper_of_single",
+    "Schesler.kernel_threshold",
+    "Schesler.ambient_all",
+    "Schesler.reduction",
+    "Schesler.proper_reduction",
+    "Schesler.marked_all",
+    "Schesler.restricted_criterion",
+    "Schesler.artin_criterion",
+    "Schesler.lattice_threshold",
+    "Schesler.schesler_reduction"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
