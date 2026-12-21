@@ -1,15 +1,15 @@
 # Local verification record
 
-Checked on 21 December 2026. The 84 comparison targets are identified by the enclosed `comparator.json`. The main geometric result is an implication with four explicit hypotheses. A successful axiom audit checks the implication and does not supply its hypotheses.
+Checked on 21 December 2026. The 100 comparison targets are identified by the enclosed `comparator.json`. The moving-cut reduction has seven explicit hypotheses. The earlier fixed-cut reduction has four. A successful axiom audit checks the implication and does not supply its hypotheses.
 
 | Check | Result |
 | --- | --- |
 | Lean | 4.37.1, commit `6be762c4573d467cf3159beda61a8e74cc269a36` |
 | Mathlib | v4.37.1, commit `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` |
 | Lake | Both modules compiled twice. An empty project build directory yielded the same axiom report. |
-| Solution | 6,249 lines. No holes, extra axioms, native decision procedures or build warnings. |
-| Challenge | 904 lines, 48,806 bytes, 84 intentional statement holes. |
-| Axiom audit | All 84 targets use only `propext`, `Classical.choice` and `Quot.sound`. |
+| Solution | 10,457 lines. No holes, extra axioms, native decision procedures or build warnings. |
+| Challenge | 983 lines, 53,084 bytes, 100 intentional statement holes. |
+| Axiom audit | All 100 targets use only `propext`, `Classical.choice` and `Quot.sound`. |
 | Comparison | Lean’s default kernel and con-ron in verified mode accepted the comparison on the exported declarations. |
 
 The Challenge exceeds Palomar’s advisory size thresholds. It falls below the hard limits of 1,000 lines and 100 KiB. The definitions expose the actual groups, actions, cochains, CW conditions, monoid resolutions and hypotheses for review.
@@ -20,8 +20,8 @@ Lake used local package overrides for the pinned dependency sources and the Math
 
 ## Compared files
 
-- Solution.lean SHA-256 `718d7852e41c60346487863859353dfa383521e3eedf0336ab61db4bc76eebe5`
-- Challenge.lean SHA-256 `9401bb500a0f920cd2034303af12898a348d99c3f1abd2a12b4d907edf7842fc`
+- Solution.lean SHA-256 `24ed9b0ca38d9fa8d21d14e37a5dc8046243386b0ff6232bbc818014df9516ef`
+- Challenge.lean SHA-256 `f4ea56eca1162ea2f520a885bc6bf22a677cdb0a9640af142498ee7c0da7e8ab`
 
 ## Comparator
 
@@ -37,7 +37,7 @@ Your solution is okay!
 Only the local absolute path has been shortened.
 
 ```text
-con-ron: accepted 15731 declarations, 84 axioms justified by the solution Solution.ndjson (24774 declarations accepted) (--verified)
+con-ron: accepted 16012 declarations, 100 axioms justified by the solution Solution.ndjson (27784 declarations accepted) (--verified)
 con-ron: theorem Schesler.gauge_criterion justified by the solution
 con-ron: theorem Schesler.stabilizer_projection justified by the solution
 con-ron: theorem Schesler.orbit_threshold justified by the solution
@@ -122,6 +122,22 @@ con-ron: theorem Schesler.Resolution.fg_ker_iff_fp_one justified by the solution
 con-ron: theorem Schesler.Resolution.discrete_hom_sigma_one justified by the solution
 con-ron: theorem Schesler.translation_split justified by the solution
 con-ron: theorem Schesler.extra_character justified by the solution
+con-ron: theorem Schesler.Circle.T_generators justified by the solution
+con-ron: theorem Schesler.Circle.T_fg justified by the solution
+con-ron: theorem Schesler.Circle.no_lift_character justified by the solution
+con-ron: theorem Schesler.Circle.typeFP_equiv justified by the solution
+con-ron: theorem Schesler.Circle.proper_family_transfer justified by the solution
+con-ron: theorem Schesler.Circle.rational_dense justified by the solution
+con-ron: theorem Schesler.Circle.irrational_dense justified by the solution
+con-ron: theorem Schesler.Circle.irrational_gdelta justified by the solution
+con-ron: theorem Schesler.Circle.irrational_interior_empty justified by the solution
+con-ron: theorem Schesler.Circle.irrational_not_open justified by the solution
+con-ron: theorem Schesler.Circle.verified_extension justified by the solution
+con-ron: theorem Schesler.Circle.betti_realization justified by the solution
+con-ron: theorem Schesler.Circle.intersection_thin justified by the solution
+con-ron: theorem Schesler.Circle.verified_rank_two justified by the solution
+con-ron: theorem Schesler.Circle.extension_formula justified by the solution
+con-ron: theorem Schesler.Circle.full_reduction justified by the solution
 ```
 
 ## Axiom audit
@@ -211,4 +227,20 @@ con-ron: theorem Schesler.extra_character justified by the solution
 'Schesler.Resolution.discrete_hom_sigma_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Schesler.translation_split' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Schesler.extra_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.T_generators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.T_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.no_lift_character' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.typeFP_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.proper_family_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.rational_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.irrational_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.irrational_gdelta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.irrational_interior_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.irrational_not_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.verified_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.betti_realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.intersection_thin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.verified_rank_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.extension_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Schesler.Circle.full_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```

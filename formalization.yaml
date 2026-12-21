@@ -1,18 +1,16 @@
 version: v0.4
 project:
-  name: "Finiteness obstructions and the first two homological Sigma drops in Schesler’s problem"
+  name: "The full real character sphere and finiteness obstructions in Schesler’s problem"
   description: >-
-    For an explicit torsion-free finitely generated group built from a
-    dyadic action and a right-angled Artin group, the kernels of primitive
-    translation characters are finitely generated exactly when their
-    one-norm exceeds one. In degree equal to that norm there are infinitely
-    many independent cohomology classes over every nonzero commutative ring.
-    These obstruct finite resolutions of the kernel. A separate controlled
-    argument obstructs finite resolutions over the nonnegative monoid,
-    excluding the corresponding real rays from homological Sigma. The
-    degree-one formula and the first two strict homological drops are
-    unconditional. For all degrees, the implication covering Schesler’s
-    three geometric questions has four explicit unproved inputs.
+    For each positive rank d, a torsion-free finitely generated group
+    has a split quotient onto the integer lattice of rank d. All real
+    characters factor uniquely through this quotient. The positive-ray
+    space is homeomorphic to the unit sphere. The homological Sigma
+    criterion is exact in degree one. The exclusion of primitive
+    rays from their one-norm onward and failure of FP in that degree
+    for the corresponding kernels hold over every nonzero commutative
+    ring. The exact all-degree formula and the three conclusions of
+    Schesler's problem remain conditional on explicit geometric inputs.
   authors:
     - Yi Taifeng
   responsible_maintainers:
@@ -43,10 +41,10 @@ sources:
     authors: [Yi Taifeng]
     relationship: adapts
     note: >-
-      Research draft dated 21 December 2026. The argument in sections
-      3 and 4 is adapted to one fixed linear order. The finite-index
-      construction comes from section 1. The cohomological obstruction and the Sigma arguments are adapted
-      to the ordered model with the geometric inputs indicated below.
+      Research draft dated 21 December 2026. The fixed-cut model is
+      followed by the moving-cut graph, Hantzsche–Wendt extension,
+      full real character space and the finite-index transfer of
+      the cohomological obstructions.
   - type: other
     title: "Some problems in geometric group theory"
     authors: [Eduard Schesler]
@@ -112,12 +110,19 @@ related_formalizations:
       TypeF. Here only cells through a specified degree must be finite,
       and the witnesses for different degrees may vary. No proof from that
       project is imported.
+  - id: "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/GroupTheory/UniversalGroup/BrownConstruction.lean"
+    relationship: background
+    note: "Consulted for Brown-type constructions. No proofs imported."
+  - id: "https://github.com/TauCetiProject/TauCeti/blob/fb8329992a763bea3e8cb743f54c2ff8d840dd44/TauCeti/AlgebraicTopology/Cellular/Resolution.lean"
+    relationship: background
+    note: "Consulted for cellular resolutions. No proofs imported."
 scope: >-
-  The README explains all 84 comparison targets. The all-degree exclusions,
-  finite generation and degree-one homological formula in the ordered
-  model do not depend on the four external geometric hypotheses.
+  The README describes all 100 comparison targets. The full real character
+  sphere, dimension, finiteness obstructions, degree-one homological
+  formula and first two strict homological drops are unconditional.
+  The geometric conclusions are implications.
 known_gaps:
-  - "BrownInput and GraphWreathInput remain explicit hypotheses for the geometric finiteness conclusions."
-  - "DiscreteInput and CentralActionInput are also hypotheses of schesler_three."
-  - "The all-degree positive inclusion in homological Sigma is unproved."
-  - "The ordered model has additional real characters. The full-sphere extension, prescribed first Betti number and measure conclusion are not formalized."
+  - "The moving-cut reduction assumes BrownInput, AllF of the lift group and GraphWreathInput."
+  - "It also assumes CentralActionInput, FIndexInput, SigmaIndexInput and ComparisonInput."
+  - "The earlier fixed-cut reduction assumes BrownInput, GraphWreathInput, DiscreteInput and CentralActionInput."
+  - "The higher-degree positive homological inclusion and the measure conclusion remain unproved unconditionally."

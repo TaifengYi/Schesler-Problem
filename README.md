@@ -1,12 +1,52 @@
-# Moving-cut extension and the full real character space
-
-The new section `Schesler.Circle` in `Solution.lean` compiles in Lean 4.37.1. In particular `full_character` and `character_sphere` apply to the torsion-free extension `G d`. All nonzero real characters have unique lattice coordinates in this model. The extra character below belongs to the earlier fixed-cut group. The comparator configuration and verification report below describe the preceding 84-target release at `df2b65f`. An expanded audit is in progress.
-
-# Finiteness obstructions and the first two homological Sigma drops in Schesler’s problem
+# The full real character sphere and finiteness obstructions in Schesler’s problem
 
 **Yi Taifeng** · Lean 4.37.1 · Mathlib v4.37.1 · Apache-2.0
 
-## Main results
+This is a partial formalization of *Strict descent of the BNSR invariants in every degree*. The moving-cut extension has the prescribed full real character sphere. Its all-degree geometric finiteness and Sigma formulas remain conditional.
+
+## What Lean proves for the extension
+
+For each positive integer $d$, the construction in `Schesler.Circle` gives a finitely generated torsion-free group $G$ and a split epimorphism $p:G\to\mathbb Z^d$. The comparison target `verified_extension` states the unconditional results together as `VerifiedPart p`. The proof uses the specific group `Circle.G d` and projection `Circle.project d`.
+
+- Every homomorphism from $G$ to the additive reals factors uniquely through $p$, including the zero map. The real character space has dimension $d$. Evaluation on the embedded basis is the continuous inverse of the coordinate parametrization. Passing to positive rays gives a homeomorphism with the unit sphere for the maximum norm. A group automorphism induces the antipodal involution.
+- For each primitive integral vector $v$, let $q=\sum_i |v_i|$ and $K_v=\ker(vp)$. The map $vp$ is onto, and $K_v$ is finitely generated exactly when $q>1$. It fails $FP_q(R)$ for every nonzero commutative ring with identity.
+- More generally, if $p^{-1}(D)$ is $FP_m(R)$ for a sublattice $D$, every nonzero integral covector of norm at most $m$ takes a nonzero value somewhere on $D$.
+- On **all** real characters, membership in homological $\Sigma^m(G;R)$ excludes the primitive integral rays of norm at most $m$. The converse is proved in degree one. The intersection over all degrees has empty interior in coordinates. The density and countable-intersection results for the irrational directions are independent of any assertion that those directions belong to every invariant.
+- For the same rank-two example, $\Sigma^0(G;R)\supsetneq\Sigma^1(G;R)\supsetneq\Sigma^2(G;R)$. The group has pairwise distinct proper subgroups of indices $n+2$ with epimorphisms onto the integers whose kernels are isomorphic to $K_{(n,1)}$. The target `verified_rank_two` includes these witnesses and their $FP_{n+1}$ failures.
+
+### Why the extra character disappears
+
+The earlier fixed-cut group `Ambient` admits a character summing Artin exponents. In the extension the second screw motion conjugates every Artin letter to its inverse. A real character is invariant under conjugation, so its value on each letter is zero. The first screw motion reflects the cut, interchanges the endpoints and negates the lamps. Transitivity makes all single-site values equal, so these vanish too. The Hantzsche–Wendt group is modeled by integral triples in half-unit coordinates. Its translation lattice has index four and it has no nonzero real character.
+
+The dyadic lift group acts on dyadic rationals, with period-one equivariance and a finite piecewise linear description on each unit interval. The proof uses explicit identities in place of a simplicity theorem. Write $t_a$ for translation by $a$, $f$ for the periodized interval rotation and $f_R$ for its periodized right-half copy. Lean checks
+
+$$
+(t_{1/2}f)^3=t_2,\qquad (t_{1/4}f)^5=t_2,\qquad (t_{5/8}f_R)^3=t_2.
+$$
+
+Applying a character to the first two identities forces its value at $t_1$ to vanish. Dyadic divisibility then kills all translations. The third identity and generation of the interval group finish `no_lift_character`. The main factorization theorem also has a shorter proof using reflection invariance.
+
+To transfer the obstruction, `includeExpanded_transversal` supplies four representatives of height zero. Restricting a finite free module along this inclusion gives a finite free module with four times the original rank. This applies both to kernels and to the nonnegative character monoids. It transports the direct cochain obstructions without a change of coefficients.
+
+## What remains to prove
+
+The comparison targets `extension_formula` and `full_reduction` prove implications. They give the full formulas for the same group and all three Schesler conclusions, respectively, **under seven mathematical hypotheses**. These are explicit theorem arguments. An axiom audit of an implication cannot establish its antecedent.
+
+| Hypothesis | Missing proof |
+| --- | --- |
+| `DyadicAction.BrownInput` | Every nonempty finite power of the interval group has type $F_\infty$. |
+| `AllF Circle.T` | The periodic dyadic lift group has type $F_\infty$. |
+| `GraphWreathInput` | The clique-orbit criterion for geometric finiteness of an Artin semidirect product under the stated stabilizer assumptions. |
+| `CentralActionInput` | The geometric Sigma inclusion from nonvanishing central elements of clique stabilizers. |
+| `FIndexInput` | Geometric type $F_m$ passes from a finite-index subgroup to the whole group. |
+| `SigmaIndexInput` | Geometric Sigma membership ascends from a finite-index restriction in the stated setting. |
+| `ComparisonInput` | Type $F_m$ implies $FP_m(R)$, and geometric Sigma membership implies homological membership under the stated hypotheses. |
+
+Lean verifies the marked stabilizer reductions, clique criterion for the specific action, central witnesses, index-four subgroup description and their assembly. The reverse inclusion in homological Sigma in degrees above one, the full geometric theorem, and the measure claim have no unconditional proof in this project. No registry acceptance or independent human review is claimed.
+
+## Earlier fixed-cut model
+
+In the following sections $G_d$ denotes the earlier ordered model. Its obstruction proofs are also used in the circle construction. The theorem `extra_character` concerns this earlier model alone.
 
 Fix the ordered dyadic action defined below. The group $G_d$ constructed in the proof is torsion-free and finitely generated for $d>0$. It carries a family of integral characters indexed by vectors $v$ in $\mathbb Z^d$. For each primitive $v$, the character is onto. Write $q=\|v\|_1$ and $K_v$ for its kernel. Lean proves the following without any assumed geometric finiteness criterion.
 
@@ -86,7 +126,7 @@ For the degree-one converse, the proof uses connectivity of a right Cayley graph
 
 For an arbitrary epimorphism to the integers, the degree-one discrete criterion is proved separately. Choose an element mapping to one. In each half-monoid, projecting a walk to its horizontal component expresses the kernel using translates of a finite set by powers of this element. The two signs give opposite bounds. A finite band of conjugates then generates the kernel. The converse uses a generating set for the kernel together with a lift of the positive generator. This argument concerns $FP_1$ and the monoid definition of homological Sigma.
 
-## What remains conditional
+## Geometric inputs for the earlier model
 
 The definition `TypeF G m` uses a connected Hausdorff CW complex with fundamental group isomorphic to G, a surjective covering map from a contractible space, and finitely many cells in every dimension through m. The definition `AllF G` means that this holds for every m. Its witnesses may vary with m. This distinction matters when comparing it with a formulation using one classifying space.
 
@@ -103,11 +143,11 @@ The proof uses the complete graph on the complement of a marked finite set to id
 
 The restriction to an acting subgroup K is handled by an explicit isomorphism between the Artin product for the restricted action and the preimage of K. Applying this to the lattice subgroups gives the conditional finiteness threshold. Finally, for an epimorphism $\chi:G\to\mathbb Z$, the subgroup $\chi^{-1}((n+2)\mathbb Z)$ has index $n+2$. Dividing the restricted character by $n+2$ preserves the kernel up to isomorphism.
 
-The group is based on a linear order with a fixed cut. The manuscript also uses a circle construction and a further extension to control all real characters. Lean checks that the translation subspace is proper. The sum of all Artin letter exponents is an additional real character. It is nonzero on an Artin generator, where every translation character vanishes. There is no proof here of the manuscript’s specified first Betti number, full sphere formula or measure statement. Even on the translation subspace the all-degree positive homological inclusion has not been established. The character path suffices for the conditional nonopenness conclusion, since a continuous preimage of an open set would be open.
+The exponent-sum character in the fixed-cut construction is nonzero on an Artin generator where every translation character vanishes. The involution in the moving-cut group rules this out. The two constructions have different character spaces.
 
 ## Guide to all compared declarations
 
-All names below have prefix `Schesler.`. Read `Challenge.lean` for the exact statements and `Solution.lean` for their proofs.
+All names below have prefix `Schesler.`. The last six rows are in the namespace `Schesler.Circle`. Read `Challenge.lean` for the exact statements and `Solution.lean` for their proofs.
 
 | Declaration | Meaning |
 | --- | --- |
@@ -152,6 +192,13 @@ All names below have prefix `Schesler.`. Read `Challenge.lean` for the exact sta
 | `sharp_second_degree`, `fp_zero`, `first_two_drops`, `first_two_lengths` | The slope-one kernel, trivial augmentation cover, two strict homological drops and the first two exact homological lengths. |
 | `fg_ker_iff_fp_one`, `discrete_hom_sigma_one` | An integral epimorphism has finitely generated kernel exactly when both signed nonnegative monoids have type $FP_1(R)$. |
 | `translation_split`, `extra_character` | The integral translation lattice is a split quotient. The real exponent-sum character lies outside the translation subspace. |
+| `T_generators`, `T_fg`, `no_lift_character` | Three generators suffice for the lift group, and every additive real character vanishes. |
+| `typeFP_equiv`, `proper_family_transfer` | Isomorphism invariance and simultaneous transfer to proper cyclic covers. |
+| `rational_dense`, `irrational_dense`, `irrational_gdelta`, `irrational_interior_empty`, `irrational_not_open` | Topological properties of the two sets of directions in coordinates. |
+| `verified_extension`, `betti_realization` | Existence of the extension with all unconditional properties and the prescribed real character dimension. |
+| `intersection_thin`, `verified_rank_two` | Empty interior of the homological intersection, two strict drops and the family of proper subgroups. |
+| `extension_formula`, `full_reduction` | All degrees in arbitrary rank and the three questions in rank two, conditional on the seven inputs above. |
+
 ## Building and reviewing
 
 From the project root with the pinned Lean toolchain available, run
@@ -162,7 +209,7 @@ lake build
 lake env lean Audit.lean
 ```
 
-For a fresh checkout on a system supporting the required sandbox, run `lake comparator` with the supplied `comparator.json`. The 84 deliberate statement holes in `Challenge.lean` are the comparison targets. The Solution imports Mathlib directly and contains no holes or additional axioms. [VERIFICATION.md](VERIFICATION.md) records the local checks, including their environment limits.
+For a fresh checkout on a system supporting the required sandbox, run `lake comparator` with the supplied `comparator.json`. The 100 deliberate statement holes in `Challenge.lean` are the comparison targets. The Solution imports Mathlib directly and contains no holes or additional axioms. [VERIFICATION.md](VERIFICATION.md) records the local checks, including their environment limits.
 
 ## Sources and credits
 
@@ -172,6 +219,7 @@ For a fresh checkout on a system supporting the required sandbox, run `lake comp
 - J. Meier, H. Meinert and L. VanWyk, [Higher generation subgroup sets and the Σ-invariants of graph groups](https://ems.press/journals/cmh/articles/217). See also S. Witzel and M. C. B. Zaremsky, [The Σ-invariants of Thompson’s group F via Morse theory](https://arxiv.org/abs/1501.06682). These give context for the geometric hypotheses. They are not Lean dependencies.
 - The proof of `extendSeed` modifies the back-and-forth argument in [Mathlib](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Order/CountableDenseLinearOrder.lean), copyright 2020 David Wärn, Apache-2.0. It starts with a prescribed finite partial isomorphism.
 - The definition of `TypeF` adapts the CW formulation in [OpenAI’s UniversalFInfinity challenge](https://github.com/openai/math/blob/main/lean/ComparatorChallenges/UniversalFInfinity.lean) to finite degrees. No theorem from that development is imported.
+- I also consulted [OpenAI’s Brown construction](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/GroupTheory/UniversalGroup/BrownConstruction.lean) and [TauCeti’s cellular resolution](https://github.com/TauCetiProject/TauCeti/blob/fb8329992a763bea3e8cb743f54c2ff8d840dd44/TauCeti/AlgebraicTopology/Cellular/Resolution.lean) for related approaches. They supply no imported proof in this project.
 
 ## AI disclosure
 
