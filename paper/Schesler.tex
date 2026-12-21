@@ -26,6 +26,8 @@
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\N}{\mathbb N}
 \newcommand{\T}{\widetilde T}
+\newtheorem*{claim}{Claim}
+\newcommand{\HW}{\mathrm{HW}}
 \newcommand{\D}{\Delta}
 \newcommand{\FP}{\mathrm{FP}}
 \newcommand{\Hom}{\operatorname{Hom}}
@@ -73,7 +75,7 @@ $\wt{v}=\sum_i|v_i|$. A covector $v$ is primitive if $v(L)=\Z$.
 Throughout, $R$ is any nonzero commutative ring with identity and $m\ge0$.
 
 \begin{theorem}\label{thm:main}
-For each $d\ge1$ there is a finitely generated torsion-free group $G_d$ of type
+For each $d\ge1$ there is a torsion-free group $G_d$ of type
 $F_\infty$ and a split epimorphism $\pi:G_d\to L$ inducing a homeomorphism
 $\Hom(L,\R)\to\Hom(G_d,\R)$. In these coordinates
 \begin{equation}\label{eq:sigma}
@@ -95,12 +97,23 @@ In particular, for primitive $v$ of weight $s$, the kernel of $v\pi$ has type
 $F_{s-1}$ and fails $\FP_s(R)$.
 \end{theorem}
 
-Schesler asks whether the Sigma invariants can keep decreasing, whether
-their intersection can fail to be open, and whether a single group can
-supply kernels of every finite finiteness length in finite-index subgroups
-\cite[Problem 3.2]{Sch}. The last question also appears as
-Problem~21.119 in the \emph{Kourovka Notebook} \cite{Kou}.
-All three answers come from the same sequence of characters.
+\subsection*{Three questions}
+Here is the form of Schesler's questions \cite[Problem~3.2]{Sch}
+that we address. Write $\Sigma^\infty(G)=\bigcap_{m\ge0}\Sigma^m(G)$.
+\begin{enumerate}
+\item Does there exist a group $G$ of type $F_\infty$ for which
+$\Sigma^{m+1}(G)\subsetneq\Sigma^m(G)$ for every $m\ge0$?
+\item Can $\Sigma^\infty(G)$ fail to be open in $S(G)$ for a group
+$G$ of type $F_\infty$?
+\item Can a single group $G$ have finite-index subgroups $H_n$ and
+homomorphisms $f_n:H_n\to\Z$ for which $\ker f_n$ has type $F_n$ and
+fails $F_{n+1}$ for each $n$?
+\end{enumerate}
+The third question is Problem~21.119 in the \emph{Kourovka Notebook}
+\cite[p.~203]{Kou}. Its formulation imposes no distinctness condition
+on the $H_n$. In fact we can first take every $H_n$ equal to $G$, then
+pass to pairwise distinct proper subgroups without changing a single
+kernel.
 
 \begin{cor}\label{cor:three}
 Let $G=G_2$ from Theorem~\ref{thm:main}. Both sequences of Sigma invariants
@@ -111,17 +124,22 @@ $f_n:H_n\to\Z$ whose kernel has type $F_n$ and fails $F_{n+1}$.
 \end{cor}
 
 \begin{proof}
-The primitive covector $(n,1)$ has weight $n+1$, so its ray lies in
-both invariants in degree $n$ and in neither in degree $n+1$. On the continuous chart
-$x\mapsto[(x,1)]$ the inverse image of the intersection is
-$\R\setminus\Q$, which is not open. Now put
+Write $\chi_n=(n,1)\pi$. Its defining covector is primitive of weight
+$n+1$, so \eqref{eq:sigma} puts its ray in both invariants in degree
+$n$ and in neither in degree $n+1$. On the continuous chart
+$x\mapsto[(x,1)]$ the preimage of $\Sigma^\infty(G)$ is
+$\R\setminus\Q$. Since that set is not open, neither is the intersection.
+
+The same $\chi_n:G\to\Z$ is onto. Its kernel has type $F_n$ and fails
+$\FP_{n+1}(\Z)$ by Theorem~\ref{thm:main}, so it cannot have type
+$F_{n+1}$. This already answers the third question. For the stronger
+assertion in the corollary, take
 \[
- \chi_n=(n,1)\pi,\qquad H_n=\chi_n^{-1}((n+2)\Z),\qquad
- f_n(h)=\chi_n(h)/(n+2).
+ H_n=\chi_n^{-1}((n+2)\Z),\qquad f_n(h)=\chi_n(h)/(n+2).
 \]
-Surjectivity of $\chi_n$ gives both the index and surjectivity of $f_n$.
-Its kernel is exactly $\ker\chi_n$. Apply \eqref{eq:kernel} and use
-$F_{n+1}\Rightarrow\FP_{n+1}(\Z)$. The indices distinguish the subgroups.
+The index is $n+2$ by surjectivity of $\chi_n$. The restriction has
+image exactly $(n+2)\Z$, so division gives an epimorphism to $\Z$
+with the original kernel.
 \end{proof}
 
 \begin{figure}[htbp]
@@ -198,13 +216,55 @@ is that we can dispense with such a bound even on a circle of characters.
 At every finite stage we remove just finitely many points. Their union
 is dense and still leaves a dense complement.
 
-For permutational wreath products with a lamp group of infinite
-abelianisation, Bartholdi, de Cornulier and Kochloukova \cite[Theorem 8]{BCK}
-test characters vanishing on the base by studying positive monoid actions
-on tuples. In graph-wreath products, de Mendon\c ca's degree-one test
-\cite[Theorem 5.1]{Men} involves vertex stabilisers. In our graph, commuting
-tuples select the equations that can act together. Their stabilisers detect
-exactly the short integral directions.
+Schesler's calculation for upper triangular groups gives a useful way
+to see what has to change. For $B_n(\Z[1/N])$, when the primes dividing
+$N$ are sufficiently large, the exceptional directions in degree $m$
+are the rays of nonnegative linear combinations of at most $m$ members
+of a fixed basis of characters \cite[Theorem~2]{Borel}. Once all basis
+elements are available the sequence stabilises. In \eqref{eq:sigma}
+multiplicities matter. The two covectors $(1,1)$ and $(100,1)$ use
+the same coordinates, yet their rays disappear in degrees $2$ and $101$.
+The construction below gives a geometric meaning to the hundred copies
+of the first coordinate.
+
+\subsection*{What the clique test measures}
+In a right-angled Artin group on a finite graph, a character picks
+out the \emph{living} subcomplex of the flag complex, spanned by the
+vertices where it is nonzero. The homological criterion of Meier,
+Meinert and VanWyk \cite[Main Theorem]{MMV} requires this subcomplex
+to be $(m-1)$-acyclic over $R$. For each $s$-clique on which the
+character vanishes, $1\le s\le m$, its link must meet the living
+subcomplex in an $(m-s-1)$-acyclic complex. In particular, when $s=m$
+the intersection must be nonempty.
+
+In our semidirect product the
+characters of interest vanish on \emph{every} Artin generator. The
+relevant information is how the acting group moves a commuting tuple,
+and how much height is available while the tuple is held fixed.
+
+There is a close precedent for this second test. For a permutational
+wreath product of type $\FP_m(\Z)$ with a lamp group of infinite
+abelianisation, Bartholdi, de Cornulier and Kochloukova
+\cite[Theorem~8]{BCK} characterise membership in $\Sigma^m(-;\Z)$
+for characters vanishing on the base. In particular, the character
+must restrict nontrivially to each stabiliser of an ordered tuple of
+length at most $m$, and the restriction must satisfy a lower-degree
+Sigma condition. For graph-wreath products the corresponding
+degree-one test involves the vertex stabilisers
+\cite[Theorem~5.1]{Men}. For ordinary wreath products, de Mendon\c ca
+also uses a height on the orbit of an ordered pair to obtain an obstruction in
+geometric degree two \cite[Lemma~8.3 and Proposition~8.4]{Men}.
+We will use the same height argument for cliques in
+Corollary~\ref{cor:test}.
+
+In a graph only some lamps commute. Lemma~\ref{lem:monoid} singles out
+exactly the tuples we can use to form cubes. It gives a necessary
+generation condition for ordered cliques over an arbitrary submonoid
+of the acting group and over every ring $R$ as above. We need just
+the nonvanishing consequence for the positive monoid. In the other
+direction the special form of our stabilisers will give a central
+element of positive height, which supplies all the required lower-degree
+conditions at once.
 
 \section{Idea of the construction}
 How can a character first become exceptional in degree three if every
@@ -250,11 +310,23 @@ only one cycle can occur at a time, this observation gives the other half
 of the calculation. In the final group the kernel for $(2,-1)$ has type
 $F_2$ and fails $\FP_3(R)$.
 
-The argument has two halves. A cube whose stabiliser can raise height
-helps us fill spheres. A cube whose stabiliser cannot change height
-produces a homological obstruction. We first prove both statements for a
-general graph, then choose its vertices so that the only obstruction is
-the last equation around a cycle.
+\subsection*{From the arrows to the group}
+The points will be dyadic points $X$ on a circle. The finitely supported
+functions $B=\Z^{(X)}$ change labels at the endpoints, while translations
+$\ell\in L$ add the colour values $c(\ell)$. Cutting the circle gives an
+order. We allow at most one arrow in a commuting tuple to return against
+that order, so at most one cycle can close. We move the cut along with
+the points by the torsion-free group $\T$ of lifts of Thompson's circle
+group. This leaves finitely many configurations of each size before the
+labels are restored, with point stabilisers of type $F_\infty$.
+
+The resulting group still has characters that can see the Artin
+generators or the endpoint functions. In Section~\ref{sec:extension}
+the Hantzsche--Wendt group $\HW$ acts by two involutions which make
+both contributions vanish without introducing torsion. By then the
+main computation is over. Proposition~\ref{prop:geo} tells us when a
+commuting tuple permits controlled fillings, and Lemma~\ref{lem:monoid}
+shows how a single tuple can obstruct them.
 
 \section{Finiteness properties and height filtrations}
 Two tests will be useful. One asks for finite generation in a resolution,
@@ -283,15 +355,18 @@ $[\chi]\in\Sigma^m(J)$ if such a model exists on which
  \text{every map }\mathbb S^i\longrightarrow Y_t,\quad 0\le i<m,
  \quad\text{contracts in }Y_u .
 \end{equation}
-In degree zero of the sphere this asks that any two points can be joined.
-The crucial word is \emph{every}. A single lower level must work for all
-the spheres at height $t$, however large their images.
+For $i=0$ the map picks two points, and the contraction joins them by
+a path. Even when $Y_t$ has many components, all such pairs must be
+joinable at the same lower level $u$. In higher dimensions the bound may
+still depend on $t$ alone.
 
 The $m$-skeleton of a universal cover gives the customary model
-\cite[Definition 2.1]{EZ}. Using cellular superlevels changes the filtration
-by a bounded amount. To see this, enclose each representative closed cell in
-a finite subcomplex and bound the oscillation of height there. Translation
-preserves that bound, and there are only finitely many representatives.
+\cite[Definition~2.1]{EZ}. The criterion is independent of the choice
+of free model \cite[Proposition~1.2 and Corollary~1.3]{WZ}.
+In particular, we may pass to cellular superlevels at bounded cost.
+Each representative closed cell lies in a finite subcomplex on which the
+height oscillation is bounded. The same bound holds on every translate,
+and there are only finitely many representative cells.
 
 \subsection*{Changing coefficients and passing to finite index}
 For $I\le J$ of finite index we use
@@ -303,28 +378,16 @@ For $I\le J$ of finite index we use
  [\chi|_I]\in\Sigma^m(I)&\ \Longleftrightarrow\ [\chi]\in\Sigma^m(J).
  \label{eq:index}
 \end{align}
-For the Sigma comparisons we use groups of type $F_\infty$.
-The augmented cellular chains of the universal cover give the first
-implication. For its controlled counterpart see
-\cite[\S1.2.5]{BGK} and \cite{BR,Renz}.
-Restriction in the first part of \eqref{eq:index} amounts to taking a
-finite cover. For ascent apply Brown's cellular criterion \cite{Brown}
-to the join of $m+1$ copies of the finite $J$-set $J/I$, with the
-diagonal action.
-It is $(m-1)$-connected, with finitely many cells, and each cell
-stabiliser is a finite-index subgroup of a conjugate of $I$.
-
-For the last equivalence, a positive power of every element of $J$ lies
-in $I$, so $\chi|_I$ is still nonzero. Restricting a $J$-model to $I$
-leaves every superlevel unchanged. Conversely, compare this restriction
-with a witnessing $I$-model by cellular equivariant maps in both directions.
-Connectivity permits the maps through dimension $m$ and homotopies from
-their composites to the identities through dimension $m-1$. On these
-skeleta finitely many cell orbits bound the height loss uniformly.
-After moving the sphere into the $(m-1)$-skeleton in a cellular superlevel,
-map it across, fill it and map the filling back. The homotopy restores
-the original boundary at a further bounded cost. This proves
-\eqref{eq:height} on the restricted model.
+We apply the Sigma statements when $J$ has type $F_\infty$.
+For \eqref{eq:compare} use the augmented cellular chains on the
+universal cover and the controlled comparison of geometric and
+homological Sigma \cite[\S1.2.5]{BGK}. The first equivalence in
+\eqref{eq:index} is the finite-index theorem
+\cite[Propositions~7.2.2--7.2.3]{Geo}. For the second, use the same
+free $J$-model for $I$ by restriction \cite[Proposition~1.2]{WZ}.
+The number of cell orbits stays finite and the superlevels are unchanged.
+The restriction of $\chi$ is nonzero since some positive power of each
+element of $J$ lies in $I$.
 
 \section{A geometric criterion for graph-wreath products}
 Let $U$ act on a simple graph $\Gamma$ with vertex set $V$. Write
@@ -336,253 +399,442 @@ where $u$ sends $a_v$ to $a_{uv}$. An ordered $s$-clique is a list of $s$
 pairwise adjacent vertices. Write $U_\sigma$ for the pointwise stabiliser.
 We include the empty tuple, with stabiliser $U$.
 
+The finiteness assertion below is the cyclic vertex-group case of
+Kropholler and Martino's sufficient criterion \cite[Theorem~A]{KM}.
+For the general finiteness criterion with an infinite vertex group see
+also Fournier-Facio, Kropholler, Lyman and Zaremsky
+\cite[Theorem~A.8]{FFKLZ}. Our use of the cubical action concerns the
+second assertion. It allows one to choose a different element raising
+height for each clique, even when no single element works for them all.
+
 \begin{prop}\label{prop:geo}
-Suppose the pointwise stabilisers of all finite vertex tuples are of type
-$F_\infty$. Suppose also that $U$ has finitely many orbits of ordered
-$s$-cliques for $0\le s\le m$.
+Suppose the pointwise stabilisers in $U$ of all finite vertex tuples
+are of type $F_\infty$, and that $U$ has finitely many orbits of
+ordered $s$-cliques for $0\le s\le m$.
 \begin{enumerate}
 \item $P$ has type $F_m$.
-\item Suppose in addition that $P$ has type $F_\infty$.
-If $\chi:U\to\R$ is nonzero on the centre of every $U_\sigma$ for
-$|\sigma|\le m$, its pullback to $P$ belongs to $\Sigma^m(P)$.
+\item Suppose in addition that $P$ has type $F_\infty$. Let $\chi:U\to\R$
+be a character whose restriction to the centre of $U_\sigma$ is nonzero
+for every ordered clique $\sigma$ of size at most $m$, including the
+empty clique. Then the pullback of $\chi$ to $P$ represents a point of
+$\Sigma^m(P)$.
 \end{enumerate}
 \end{prop}
 
 \begin{proof}
-For $m=0$ both conclusions are automatic, so suppose $m\ge1$.
-We first construct a space on which a commuting tuple is visible as a
-cube. At a vertex $x\in A$, choose distinct pairwise commuting generators
-and give each a sign. The products obtained by multiplying $x$ on the
-right by every subset of these signed letters form the vertices of a cube.
-Identify descriptions that differ only in the choice of corner, reversing
-the signs of the directions used to change corners. Faces are obtained by
-fixing coordinates. The corners are distinct, as one sees already by
-recording the exponent of each generator. We keep the cubes of dimension
-at most $m$ and write $Y$ for the resulting complex.
+For (1), the empty tuple gives the required finiteness of $U$.
+For each $s$ from $1$ to $m$ there are finitely many orbits of
+unoriented $(s-1)$-simplices in the flag complex of $\Gamma$, since
+an ordering of their vertices gives an ordered clique. A setwise
+stabiliser contains the pointwise stabiliser with finite index, hence
+is of type $F_\infty$ by \eqref{eq:index}. The permutation module on
+these simplices is a finite sum of modules induced from the trivial
+modules of their stabilisers. Inducing their resolutions gives the
+$\FP_{m-s}$ condition in \cite[Theorem~A]{KM}, which proves (1).
 
-\smallskip
-\noindent\emph{Which way is down?}
-Give a vertex $x$ its word length $|x|$. By the normal form theorem for
-graph products \cite[Theorem 3.9]{Green}, a word can be shortened by
-bringing inverse letters together across commuting letters until no such
-pair remains. Two shortest words differ by swaps of commuting neighbours.
-Here one expands each cyclic syllable into letters of a single sign.
-The finite-graph theorem suffices, since deleting all generators outside
-a finite induced subgraph gives a retraction.
+For (2) denote the pullback again by $\chi$. It is nonzero by the
+condition on the empty clique, which settles $m=0$. For $m\ge1$ we use
+the action criterion of Meier, Meinert and VanWyk
+\cite[Theorem~3.2(i)]{MMV}. We need an $(m-1)$-connected complex
+with finitely many cell orbits through dimension $m$. For each
+$p$-cell with $p\le m$, its stabiliser must have nonzero restriction
+of $\chi$ and the ray of that restriction must lie in degree $m-p$
+of its geometric Sigma invariant.
 
-Consequently $|xa|=|x|-1$ for a signed letter $a$ precisely when
-$a^{-1}$ can end a shortest word for $x$. Indeed, a shortest word for $xa$
-followed by $a^{-1}$ proves necessity, and the converse is cancellation.
-Otherwise length goes up by one, by parity. In a fixed shortest word mark
-the letters that can be brought to the end. A marked letter commutes with
-every later letter on a different generator, and only the last occurrence
-of a given generator need be marked. The corresponding shortening
-directions therefore form a finite clique, nonempty for $x\ne1$.
+\subsection*{The cubical action}
+Use the $m$-skeleton $\mathcal C$ of the cubical complex with vertices
+$A$ and an edge from $x$ to $xa_v$ for each $v\in V$. At a corner $x$,
+a clique of $s$ directions specifies an $s$-cube. Its vertices are
+\[
+             x\prod_{v\in I}a_v^{\epsilon_v}
+       \qquad (I\subseteq \{v_1,\ldots,v_s\}),
+\]
+where the signs $\epsilon_v$ specify which way we traverse the edges
+from $x$. The letters commute, so the order of multiplication makes
+no difference. Changing the corner reverses the corresponding signs
+and describes the same cube.
 
-If $a$ and $b$ belong to distinct commuting generators, crossing the
-$b$-edge does not affect whether $a$ shortens. When $b$ lengthens we have
-only appended a letter that cannot block $a^{-1}$. When $b$ shortens,
-read the same argument backwards from $xb$. Hence all parallel edges
-of a cube have the same length increment in the same orientation.
-Every cube has a unique highest vertex, and the cubes descending from
-$x$ are precisely the subsets of at most $m$ shortening directions.
+For a finite graph the full complex is the universal cover of the
+Salvetti complex and is contractible \cite[Theorem~2.6]{Charney}.
+The finite-graph statement gives precisely the connectivity we need
+even for an infinite graph. In the CW topology the image of a sphere
+in $\mathcal C$ lies in a finite subcomplex. Collect the finitely many
+directions of its cubes and the letters in words for their corners.
+The Artin group of the finite induced graph on those letters embeds
+in $A$, since killing all other generators gives a retraction.
+Thus the sphere lies in the $m$-skeleton of a contractible Salvetti
+cover. If its dimension is less than $m$, first approximate the sphere
+cellularly within that skeleton. Fill it in the cover and approximate
+the filling relative to its boundary. The disk has dimension at most
+$m$, so it stays in the skeleton. Adjoining the initial homotopy gives
+a filling of the original sphere in $\mathcal C$.
 
-\smallskip
-\noindent\emph{Filling spheres.}
-Filter $Y$ by the subcomplexes of cubes whose highest vertex has length
-at most $l$. At the step for $x$ of length $l>0$, take coordinates zero
-at $x$ and increasing downwards. The part of its descending cubes already
-present is exactly $\max_i t_i=1$. Radial projection
-$t\mapsto t/\sum_i t_i$ identifies this part with the $(m-1)$-skeleton
-of the simplex on the shortening directions. Its inverse divides by the
-maximum coordinate. The whole new piece is a cone on this space.
+The action $(a,u)x=a\,u(x)$ preserves cubes. Moving one corner to the
+identity leaves just the clique and a choice of signs, up to the action
+of $U$. Each cube has only finitely many flags of faces, so the
+barycentric subdivision also has finitely many orbits of simplices.
+A simplex is a flag $\tau$ of faces of different dimensions. Its
+stabiliser $P_\tau$ preserves each face in the flag and hence fixes
+the simplex pointwise.
 
-That skeleton is $(m-2)$-connected. A sphere of dimension at most $m-2$
-fills in the simplex and cellular approximation keeps the filling in
-the skeleton after a homotopy there. For $m=1$ we need only nonemptiness.
-Attaching the cone preserves $(m-1)$-connectivity. For $m=1$ the union
-stays connected. For $m\ge2$ van Kampen gives simple connectivity,
-and the reduced Mayer--Vietoris sequence gives vanishing homology through
-dimension $m-1$. The conclusion follows by Hurewicz. Distinct cones at the same
-level meet only in the preceding stage, by uniqueness of the highest
-vertex. Starting from the identity gives the assertion by induction.
-Even for an infinite graph, a compact sphere in the CW topology lies in
-a finite subcomplex, hence at a bounded level. This proves that $Y$ is
-$(m-1)$-connected.
+\subsection*{From a clique to a simplex stabiliser}
+Let $\sigma$ order the directions of the largest cube in $\tau$.
+The kernel $I_\tau$ of the action of $P_\tau$ on the corners of that
+cube has finite index. Conjugate so that one corner is $1$. An element
+fixing $1$ lies in $U$. It fixes the neighbouring corners individually
+exactly when it fixes the directions in $\sigma$ individually, in
+which case it fixes the entire cube. This identifies $I_\tau$ with
+$U_\sigma$ and proves that $P_\tau$ has type $F_\infty$.
 
-\smallskip
-\noindent\emph{Stabilisers and height.}
-Subdivide $Y$ into flags of faces. The action $(a,u)x=a\,u(x)$ preserves
-cubes, and the stabiliser of a flag fixes its barycentric simplex pointwise
-because its faces have different dimensions. Moving a corner to $1$
-leaves a clique, signs and a flag in a finite cube. The orbit hypothesis
-therefore gives finitely many simplex orbits.
+Our hypothesis gives $z\in Z(I_\tau)$ with $\chi(z)>0$, after inversion
+if necessary. A symmetry of the flag may permute the directions, so
+$z$ need not be central in $P_\tau$. Here we can use the fact that $I_\tau$
+is the kernel of a permutation action. In particular it is normal,
+so all the conjugates of $z$ by elements of $P_\tau$ belong to the
+same abelian group $Z(I_\tau)$. Form the finite product
+\[
+        z_\tau=\prod_{gI_\tau\in P_\tau/I_\tau}g z g^{-1}.
+\]
+Each factor depends only on the coset because $z$ centralises
+$I_\tau$. Conjugation by an element of $P_\tau$ permutes the factors,
+which commute. Since a character takes the same value on conjugates,
+\[
+ z_\tau\in Z(P_\tau),\qquad
+ \chi(z_\tau)=[P_\tau:I_\tau]\,\chi(z)>0 .
+\]
 
-Let $P_\tau$ stabilise a flag $\tau$ and let $\sigma$ list the directions
-of its largest cube. The kernel of the action on the corners of this cube
-has finite index in $P_\tau$. After moving one corner to $1$, fixing that
-corner forces the $A$-component to be trivial, and fixing its neighbours
-is precisely the condition $u\in U_\sigma$. Conversely these conditions
-fix the whole cube. Hence $P_\tau$ is of type $F_\infty$ by
-\eqref{eq:index}. Brown's cellular criterion \cite{Brown} proves (1).
-This is the cyclic vertex-group case of \cite[Theorem A]{KM} under our
-stabiliser assumptions.
+\subsection*{Uniform control of the filling}
+Let $p=\dim\tau$ and $j=m-p$. Nonvanishing suffices for $j=0$.
+Otherwise choose a free cocompact $(j-1)$-connected $j$-dimensional
+model for $P_\tau$, with height $h$ for the restricted character.
+Translation by $z_\tau$ is equivariant because $z_\tau$ is central.
+It increases every height by the same amount $a=\chi(z_\tau)>0$.
 
-For (2), the kernel just described contains a central element $z$
-of nonzero character value. A positive power of $z$ lies in the normal
-core of the kernel in $P_\tau$ and centralises that core. Multiply its
-conjugates over representatives of the quotient by the core. These factors
-belong to the centre of the core, so they commute, and conjugation by
-$P_\tau$ permutes them. Their product is central in $P_\tau$, with
-nonzero value since all summands in its height are equal.
+On the $(j-1)$-skeleton, the identity and this translation are joined
+by an equivariant homotopy. Construct it on one representative cell
+per orbit and extend by equivariance. At the step for an $i$-cell the
+boundary of its cylinder gives an $i$-sphere, which fills since
+$i\le j-1$. The height loss along the homotopy is bounded by a constant
+$b$ on the representative closed cells, and equivariance gives the
+same bound on all translates.
 
-Invert the product if necessary to obtain a positive central translation.
-On a free cocompact model for $P_\tau$ it raises height equivariantly.
-On the skeleton one dimension below the desired degree it is equivariantly
-homotopic to the identity by connectivity. A sphere there bounds somewhere.
-Translate a filling high enough, then join its boundary back to the original
-sphere using successive translates of this homotopy. The first homotopy
-has bounded loss by cocompactness, and each subsequent one starts higher.
-Together with cellular approximation this gives \eqref{eq:height} in
-every degree. For a $p$-simplex we need only degree $m-p$ and a nonzero
-restriction. The action criterion of Meier, Meinert and VanWyk
-\cite[Theorem 3.2(i)]{MMV} now gives (2).
+Consider any sphere of dimension less than $j$ above level $t$.
+By cellular approximation in a cellular superlevel we can move it to
+the $(j-1)$-skeleton above $t-c$, for a constant $c$ independent of the
+sphere. It bounds a disk in the model. The disk may descend arbitrarily
+far, but its image is compact. Some power $z_\tau^l$ therefore carries
+the whole disk above $t$. To join the original boundary to the new one,
+concatenate the $l$ translates of the homotopy just constructed.
+The translate numbered $i$, starting at $i=0$, stays above
+$t-c+ia-b$. All the resulting fillings stay above $t-c-b$, however
+large $l$ has to be. This proves \eqref{eq:height} on the stabiliser.
+Every flag now meets the hypotheses of the action criterion, proving (2).
 \end{proof}
 
 \section{The clique obstruction over a monoid ring}\label{sec:obstruction}
-A single orbit of cliques can split into infinitely many levels when we
-measure it by a character. Moving only in the positive direction, we may
-have no way to reach arbitrarily low levels from a finite set. The following
-lemma is what makes this observation a homological obstruction.
+Suppose a nonzero character of $U$ vanishes on the stabiliser of a clique
+$\sigma$. All the elements carrying $\sigma$ to a given translate then
+have the same height. This makes height a function on the orbit itself.
+The orbit reaches arbitrarily far down, so moving upwards from finitely
+many cliques can never cover it. To use this observation we must explain
+why a finite resolution would supply such a finite set of cliques.
 
 \begin{lemma}\label{lem:monoid}
-Let $\mathcal{U}\subseteq U$ be a submonoid and $M=A\rtimes \mathcal{U}$.
-If $M$ has type $\FP_s(R)$, then a finite set of ordered $s$-cliques
-generates all ordered $s$-cliques by the action of $\mathcal{U}$.
+Let $\Lambda$ be a submonoid of the group $U$, and set $M=A\rtimes\Lambda$.
+If $M$ has type $\FP_s(R)$, there is a finite set $\Omega$ of ordered
+$s$-cliques such that every ordered $s$-clique is $\lambda\sigma$ for
+some $\lambda\in\Lambda$ and $\sigma\in\Omega$.
 \end{lemma}
 
-\begin{proof}
-The empty tuple settles $s=0$. For $s>0$ we shall associate to each
-ordered clique a cocycle that detects its commuting cube. If generation
-fails, we can choose these cocycles to vanish on the translates of any
-prescribed finite set of simplices. A finite resolution will then force
-one of them to vanish on its own cube.
+For $s=0$ the empty tuple suffices. Fix $s>0$. The proof will use
+two ways of evaluating the same cocycle. We shall build a cocycle for
+each clique which takes value one on its own cube. If no finite
+$\Omega$ works, the clique can be chosen so that the cocycle vanishes
+on \emph{all} translates of any prescribed finite list of simplices.
+The task of the resolution is to turn these local vanishings into a
+single primitive, valid on all simplices at once.
 
-\smallskip
-\noindent\emph{Detecting a cube.}
-Write $\bar g$ for the $\mathcal{U}$-component of $g\in M$ and let
-$c(g)\in\Z^{(V)}$ record the exponent sums of its Artin component. Since
-$c(hg)=c(h)+\bar h\,c(g)$, simultaneous left translation by $h$ permutes
-the coordinates of every difference $c(g_i)-c(g_{i-1})$ by $\bar h$.
-For $\sigma=(v_1,\ldots,v_s)$ put
+\subsection*{A cocycle for an ordered clique}
+We work with ordered tuples of elements of $M$, allowing repetitions.
+An $n$-simplex is a tuple $\mathbf g=(g_0,\ldots,g_n)$, and a scalar
+cochain assigns an element of $R$ to each such tuple. Its coboundary is
+\[
+  (\delta y)(g_0,\ldots,g_{n+1})
+    =\sum_{i=0}^{n+1}(-1)^i
+      y(g_0,\ldots,\widehat{g_i},\ldots,g_{n+1}).
+\]
+The same formula applies to cochains with values in an $R$-module.
+We write $h\mathbf g=(hg_0,\ldots,hg_n)$. The distinction between
+translations by $A$ and by $M$ will matter throughout the proof.
+
+Write $g=(a,\bar g)$ in $A\rtimes\Lambda$, and let
+$\nu(g)\in\Z^{(V)}$ record the exponent sums in $a$. They are well
+defined since the relations of $A$ are commutations. If $h$ acts on the
+left, its Artin component adds a fixed vector while $\bar h$ permutes
+the coordinates. In particular,
+\[
+ \nu(hg)=\nu(h)+\bar h\,\nu(g),\qquad
+ \nu(hg')-\nu(hg)=\bar h\big(\nu(g')-\nu(g)\big).
+\]
+For an ordered clique $\sigma=(v_1,\ldots,v_s)$ put
 \begin{equation}\label{eq:cup}
- z_\sigma(g_0,\ldots,g_s)=
- \prod_{i=1}^{s}\big(c(g_i)-c(g_{i-1})\big)_{v_i}\quad\text{in }R .
+ z_\sigma(g_0,\ldots,g_s)
+    =\prod_{i=1}^s\big(\nu(g_i)-\nu(g_{i-1})\big)_{v_i}
+     \quad\text{in }R .
 \end{equation}
-With the alternating deletion differential $\delta$ this is a cocycle.
-In fact each coordinate difference is the coboundary of a function on
-vertices, and the product in \eqref{eq:cup} is their cup product. It is
-invariant under $A$, since $\bar h=1$ for $h\in A$.
-
-Triangulate the cube of $\sigma$ by taking the signed sum, over
-$\tau\in\mathfrak S_s$ with coefficients $\operatorname{sgn}(\tau)$, of
+This is the cup product, in the indicated order, of the coboundaries
+of the vertex functions $g\mapsto\nu(g)_{v_i}$. Hence $\delta z_\sigma=0$
+by the product rule. Although the individual vertex functions can
+change under left translation by $A$, their differences are
+$A$-invariant. More generally,
 \[
- \big(1,a_{v_{\tau(1)}},a_{v_{\tau(1)}}a_{v_{\tau(2)}},\ldots,
-                    a_{v_{\tau(1)}}\cdots a_{v_{\tau(s)}}\big).
+             z_\sigma(h\mathbf g)=z_{\bar h^{-1}\sigma}(\mathbf g).
 \]
-Deleting an interior vertex pairs two permutations that exchange the
-steps on either side of it, since the steps commute. Deleting the first
-vertex gives a translate of the face obtained by moving the first step
-to the end and deleting the last vertex. The cyclic shift has sign
-$(-1)^{s-1}$, while the last deletion has sign $(-1)^s$. Hence a
-coboundary with an $A$-invariant primitive evaluates to zero on the sum.
-For $z_\sigma$ the successive differences are the unit vectors in the
-order prescribed by $\tau$. Only the identity contributes, giving $1_R$.
-This is why we keep the order of a clique. There is no division by $s!$
-and no need to pass to a field.
+The inverse here is taken in $U$, where it acts on the graph even
+when it does not belong to $\Lambda$.
 
-\smallskip
-\noindent\emph{Choosing cliques.}
-Suppose generation fails. For each finite set $E$ of ordered $s$-cliques
-choose $\sigma_E\notin \mathcal{U}E$ and put $z_E=z_{\sigma_E}$. We direct these
-sets by inclusion. For each fixed tuple $\mathbf g=(g_0,\ldots,g_s)$,
+\subsection*{Evaluation on a commuting cube}
+For a pair of commuting letters $a_{v_1},a_{v_2}$ the square splits
+into two triangles. If we abbreviate the letters to $a_1,a_2$, the
+corresponding chain is
+\[
+                (1,a_1,a_1a_2)-(1,a_2,a_2a_1).
+\]
+The diagonal cancels in the boundary, and opposite edges differ by
+a translation in $A$. Consequently every coboundary of an
+$A$-invariant $1$-cochain gives zero on this chain. On the first
+triangle $z_{(v_1,v_2)}$ reads a step in direction $v_1$ followed by
+a step in direction $v_2$ and gives one. On the other triangle the
+first step is in the wrong direction and the value is zero.
+
+In general put $a_i=a_{v_i}$ and form the signed sum
+\[
+  \Box_\sigma=\sum_{\tau\in\mathfrak S_s}\operatorname{sgn}(\tau)
+    \big(1,a_{\tau(1)},a_{\tau(1)}a_{\tau(2)},\ldots,
+                   a_{\tau(1)}\cdots a_{\tau(s)}\big).
+\]
+All tuples have entries in $A\subseteq M$. If we delete an interior
+vertex, exchanging the two consecutive steps on either side gives
+exactly the same face with opposite sign. This is where commutation
+is needed. For the first face, move the first step to the very end
+of the permutation and take the last face instead. Left translation
+of that face by the original first letter recovers the first face.
+The cyclic shift contributes $(-1)^{s-1}$ and the last deletion
+contributes $(-1)^s$, so these faces also cancel upon evaluation by
+any $A$-invariant cochain.
+
+In other words $\Box_\sigma$ is a cycle after identifying $A$-translates.
+In \eqref{eq:cup} the successive differences along its summand for
+$\tau$ are the unit vectors at $v_{\tau(1)},\ldots,v_{\tau(s)}$.
+Only the identity permutation contributes. We have proved
+\begin{equation}\label{eq:cubepair}
+ z_\sigma(\Box_\sigma)=1_R,\qquad
+ (\delta b)(\Box_\sigma)=0
+ \quad\text{for every $A$-invariant $(s-1)$-cochain $b$.}
+\end{equation}
+Keeping the order has isolated one simplex among the $s!$ possible
+orders. There is no division by $s!$, even when it vanishes in $R$.
+
+\subsection*{A family of cocycles}
+Suppose now that the conclusion of Lemma~\ref{lem:monoid} fails.
+For each finite set $\Omega$ of ordered $s$-cliques choose
+\[
+       \sigma_\Omega\notin\Lambda\Omega,\qquad
+       \zeta_\Omega=z_{\sigma_\Omega}.
+\]
+We order the finite sets by inclusion. A statement holds
+\emph{eventually} if some finite $\Omega_0$ makes it true for
+\emph{every} $\Omega\supseteq\Omega_0$. For instance, to impose two
+eventual conditions one takes the union of their two finite sets.
+Nothing requires the cliques to be countable, or the choices
+$\sigma_\Omega$ to be compatible.
+
+Fix a tuple $\mathbf g=(g_0,\ldots,g_s)$. For $1\le i\le s$ put
+$V_i=\operatorname{supp}(\nu(g_i)-\nu(g_{i-1}))$. Each $V_i$ is
+finite. Let $\Omega_0$ consist of all ordered cliques belonging to
+$V_1\times\cdots\times V_s$. If $\zeta_\Omega(h\mathbf g)\ne0$, then
+every factor in the product is nonzero, so
+$\bar h^{-1}\sigma_\Omega\in\Omega_0$. For $\Omega\supseteq\Omega_0$
+this implies $\sigma_\Omega\in\Lambda\Omega$, contrary to its choice.
+We have proved
 \begin{equation}\label{eq:escape}
- \exists E_0\quad\forall E\supseteq E_0\quad\forall h\in M,
- \qquad z_E(h\mathbf g)=0 .
+ \forall\mathbf g\quad\exists\,\Omega_0\text{ finite}\quad
+ \forall\Omega\supseteq\Omega_0\quad\forall h\in M,\qquad
+                \zeta_\Omega(h\mathbf g)=0 .
 \end{equation}
-To see this, take $E_0$ to consist of the cliques obtained by choosing
-the $i$th vertex in the finite support of $c(g_i)-c(g_{i-1})$ for every
-$i$. A nonzero value would put $\bar h^{-1}\sigma_E$ in $E_0$, since
-$\bar h$ acts by a graph automorphism. This would give
-$\sigma_E\in \mathcal{U} E$. Crucially, $E_0$ is independent of $h$. For any
-finite collection of tuples we can simply take the union of their sets
-$E_0$, even if the graph is uncountable.
+The finite set may depend on $\mathbf g$, but it works simultaneously
+for all $h$. By taking a finite union we can handle finitely many
+tuples. We cannot apply this argument directly to $\Box_{\sigma_\Omega}$,
+since the cube itself changes with $\Omega$.
+
+\subsection*{The induction on a resolution}
+Passing from a module to the kernel of a free cover lowers the length
+of the available resolution by one. We therefore allow a coefficient
+module $W$ in the following claim. At the end we take $W=R$ with the
+trivial action.
+
+Write $y(\mathbf g\,;w)$ for a cochain with values in $\Hom_R(W,R)$
+evaluated at $w\in W$. It is $R$-linear in $w$, and $\delta$ deletes
+vertices of $\mathbf g$ while keeping $w$ fixed. Invariance now means
+\[
+       y(a\mathbf g\,;aw)=y(\mathbf g\,;w)\qquad(a\in A).
+\]
+This is the diagonal action on $R[M^{n+1}]\otimes_R W$ in degree $n$.
+
+\begin{claim}[Eventual exactness]
+Let $W$ be a left $R[M]$-module, projective as an $R$-module, with a
+free $R[M]$-resolution finitely generated through degree $n$. Let
+$y_\Omega$ be $A$-invariant $n$-cocycles as above. Assume that, for
+each fixed $\mathbf g\in M^{n+1}$ and $w\in W$, eventually
+\begin{equation}\label{eq:uniform}
+            y_\Omega(h\mathbf g\,;hw)=0\qquad\text{for all }h\in M .
+\end{equation}
+Then there is a single finite $\Omega_*$ such that, for every
+$\Omega\supseteq\Omega_*$, the cocycle $y_\Omega$ has an $A$-invariant
+primitive on all inputs. In degree zero the conclusion is
+$y_\Omega=0$.
+\end{claim}
+
+\begin{proof}
+When $n=0$ the cocycle identity says that $y_\Omega(g\,;w)$ is
+independent of $g$. Choose finitely many $R[M]$-generators
+$w_1,\ldots,w_l$ of $W$. Apply \eqref{eq:uniform} to the pairs
+$(1,w_j)$ and take the union of the resulting finite sets. Beyond
+that union we have
+\[
+        y_\Omega(g\,;hw_j)=y_\Omega(h\,;hw_j)=0
+             \qquad(g,h\in M,\ 1\le j\le l).
+\]
+The elements $hw_j$ span $W$ over $R$. Linearity now gives the
+conclusion on all inputs. This is the step at which uniformity in
+$h$ turns finite generation over $R[M]$ into simultaneous vanishing.
 
 \smallskip
-\noindent\emph{What a finite resolution forces.}
-We prove the following assertion by induction on $n$. Let $T$ be a left
-$R[M]$-module, projective over $R$, with a free resolution finite through
-degree $n$. Consider $A$-invariant cocycles $y_E$ of degree $n$ on
-$M$, with values in $\Hom_R(T,R)$. In other words we evaluate on
-$\mathbf g\otimes t\in R[M^{n+1}]\otimes_R T$, with deletion acting on
-the tuple and $A$ acting diagonally, so
+\noindent\emph{Lifting to the free module.}
+Suppose $n\ge1$ and take the first map of the given resolution,
 \[
- y_E(a\mathbf g)(at)=y_E(\mathbf g)(t)\qquad(a\in A).
+        0\longrightarrow W'\longrightarrow E
+          \xrightarrow{\,p\,}W\longrightarrow0,\qquad
+        E=R[M]^l .
 \]
-Suppose that for each fixed $(\mathbf g,t)$, eventually
-$y_E(h\mathbf g)(ht)=0$ for all $h\in M$. We claim that eventually
-$y_E$ admits an $A$-invariant primitive, with the conclusion in degree
-zero understood as $y_E=0$. Here a single threshold must work for the
-whole cocycle.
+The tail of the resolution supplies the required finiteness for $W'$
+through degree $n-1$. Since $W$ is projective over $R$, choose an
+$R$-linear section $\iota:W\to E$ of $p$. Then $W'$ is an $R$-direct
+summand of the free $R$-module $E$, and so is projective over $R$.
 
-In degree zero, $y_E$ is constant in its vertex. Apply the hypothesis at
-the vertex $1$ to each of finitely many $R[M]$-generators of $T$.
-Beyond the union of the resulting thresholds, the constant functional
-vanishes on every $M$-translate of every generator. These span $T$ over
-$R$, as required.
+Write $[g,j]$ for the $R$-basis vector of $E$ indexed by $g\in M$ and
+$1\le j\le l$. The advantage of $E$ is that each basis vector supplies
+a vertex $g$ at which to cone a simplex. For $\mathbf g\in M^n$ define
+an $(n-1)$-cochain by
+\begin{equation}\label{eq:conefree}
+ b_\Omega(\mathbf g\,;[g,j])
+       =y_\Omega(g,\mathbf g\,;p[g,j]),
+\end{equation}
+extending $R$-linearly in the second argument. Under translation by
+$a\in A$, the vector $[g,j]$ becomes $[ag,j]$. The cone vertex moves
+with the tuple, so $A$-invariance of $y_\Omega$ gives that of $b_\Omega$.
 
-For $n>0$ take the first free cover $p:\mathcal{P}\twoheadrightarrow T$ and
-write $T'=\ker p$. The cover splits over $R$, so $T'$ is again
-$R$-projective. The tail resolves $T'$ through degree $n-1$.
-Write $[g,j]$ for the $R$-basis of $\mathcal{P}$, where $g\in M$ and $j$ runs
-over the finite free generators. Use $g$ as a cone vertex by setting
+For $\mathbf x=(x_0,\ldots,x_n)$, separate the first deletion in
+$\delta y_\Omega(g,\mathbf x\,;p[g,j])=0$. We get
 \[
- b_E(\mathbf g)([g,j])=y_E(g,\mathbf g)\big(p[g,j]\big)
- \qquad(\mathbf g\in M^n).
+ y_\Omega(\mathbf x\,;p[g,j])
+  =\sum_{i=0}^n(-1)^i
+   y_\Omega(g,x_0,\ldots,\widehat{x_i},\ldots,x_n\,;p[g,j]).
 \]
-Translating the tuple and the basis element by $a\in A$ translates the
-cone vertex by $a$ as well, so $b_E$ is invariant. Separating the first
-deletion in $\delta y_E(g,g_0,\ldots,g_n)=0$ gives $\delta b_E=y_E\circ p$.
-In particular $b_E|_{T'}$ is a cocycle. For $t'=\sum r_{gj}[g,j]\in T'$
-we have
-\[
- b_E(h\mathbf g)(ht')=\sum r_{gj}\,
- y_E(hg,h\mathbf g)\big(hp[g,j]\big).
-\]
-The sum is finite. Each summand vanishes uniformly in $h$ beyond the
-threshold for $((g,\mathbf g),p[g,j])$. Taking their union proves the
-induction hypothesis applies to $b_E|_{T'}$.
+The right side is $\delta b_\Omega(\mathbf x\,;[g,j])$. It follows
+on all of $E$ that
+\begin{equation}\label{eq:pullcochain}
+             \delta b_\Omega(\mathbf x\,;e)=y_\Omega(\mathbf x\,;pe).
+\end{equation}
+We now have a primitive on $E$. To get one on $W$, we must make it
+independent of the chosen lift of a coefficient. Equivalently, we
+must arrange that it vanishes on $W'$.
 
-For all sufficiently large $E$ we can now correct $b_E$ to vanish on
-$T'$. If $n=1$ it already does. Otherwise write $b_E|_{T'}=\delta u_E$
-with $u_E$ invariant. An $R$-linear retraction $q:\mathcal{P}\to T'$ need not
-respect $A$, but the first vertex $g_0$ of the input to $u_E$ gives us
-a choice that does transform correctly. With $a_0$ the Artin component
-of $g_0$, put
+\smallskip
+\noindent\emph{Restricting to the kernel.}
+By \eqref{eq:pullcochain}, $b_\Omega|_{W'}$ is an $(n-1)$-cocycle.
+To apply the induction hypothesis we need to check
+\eqref{eq:uniform} again, this time for $W'$. Fix $\mathbf g\in M^n$
+and $w'\in W'$, and write $w'=\sum r_{gj}[g,j]$ with finite support.
+For every $h\in M$, \eqref{eq:conefree} gives
 \[
- q_{g_0}(x)=a_0q(a_0^{-1}x),\qquad
- \widetilde u_E(\mathbf g)(x)=u_E(\mathbf g)(q_{g_0}(x)).
+ b_\Omega(h\mathbf g\,;hw')
+    =\sum r_{gj}\,y_\Omega(hg,h\mathbf g\,;h\,p[g,j]).
 \]
-Each $q_{g_0}$ fixes $T'$ and $q_{ag_0}(ax)=a q_{g_0}(x)$ for $a\in A$.
-Thus $\widetilde u_E$ is an invariant extension. Subtracting
-$\delta\widetilde u_E$ from $b_E$ leaves its coboundary unchanged and
-makes it zero on $T'$. The corrected cochain factors through $p$, giving
-the desired invariant primitive on $T$.
+The pair to which we apply the original hypothesis in each summand
+is $((g,\mathbf g),p[g,j])$. It is independent of $h$. We need only
+finitely many such pairs because $w'$ has finite support. The union
+of their finite sets proves the required eventual vanishing for this
+$\mathbf g$ and $w'$.
 
-Apply the assertion to $T=R$ with trivial action, $n=s$ and
-$y_E(\mathbf g)(r)=r z_E(\mathbf g)$. Condition~\eqref{eq:escape}
-supplies the hypothesis. Evaluating the resulting primitive at $1_R$
-contradicts the value $1_R\ne0$ on the cube of $\sigma_E$.
+The induction hypothesis now gives a \emph{single} $\Omega_*$ for
+the entire restricted cocycle. Fix any $\Omega\supseteq\Omega_*$ for
+the rest of the proof, suppressing it from the notation. If $n=1$,
+the degree-zero conclusion says that $b$ already vanishes on $W'$,
+so we can take $v=b$ in the descent below. If $n\ge2$, the induction
+gives an $A$-invariant $(n-2)$-cochain $u$ with
+$\delta u=b|_{W'}$.
+
+\smallskip
+\noindent\emph{Extending the correction equivariantly.}
+For $n\ge2$ we want to extend $u$ to coefficients in $E$ and subtract
+its coboundary from $b$. The obvious retraction
+$\theta_*:E\to W'$, $\theta_*(e)=e-\iota(pe)$, need not respect the $A$-action.
+The tuple of an $(n-2)$-cochain still has a first vertex, even when
+$n=2$. It lets us choose a retraction separately at each tuple.
+
+Write that first vertex as $g_0=(a_0,\bar g_0)\in A\rtimes\Lambda$.
+Define
+\[
+ \theta_{g_0}(e)=a_0\theta_*(a_0^{-1}e),\qquad
+ \widetilde u(\mathbf g\,;e)=u(\mathbf g\,;\theta_{g_0}(e)).
+\]
+Each $\theta_{g_0}$ fixes $W'$ pointwise. Equivariance is a property of
+this family. The first component of $ag_0$ is $aa_0$, so
+\[
+ \theta_{ag_0}(ae)=aa_0\theta_*((aa_0)^{-1}ae)=a\,\theta_{g_0}(e).
+\]
+This identity and invariance of $u$ give
+$\widetilde u(a\mathbf g\,;ae)=\widetilde u(\mathbf g\,;e)$.
+When the first vertex is deleted, the retraction used on that face
+may change. On coefficients in $W'$ every retraction is the identity,
+so the restrictions of $\delta\widetilde u$ and $\delta u$ still
+agree face by face. Thus
+\[
+           v=b-\delta\widetilde u
+\]
+is invariant and vanishes on $W'$. Its coboundary is still the right
+side of \eqref{eq:pullcochain}, since $\delta^2=0$.
+
+\smallskip
+\noindent\emph{Descending the primitive.}
+In either case put $\gamma(\mathbf g\,;w)=v(\mathbf g\,;\iota w)$.
+Any two lifts of $w$ differ by an element of $W'$, so the value is
+independent of the lift. In particular $\iota(aw)$ and $a\iota(w)$
+give the same value on $a\mathbf g$. It follows that
+\[
+ \gamma(a\mathbf g\,;aw)
+     =v(a\mathbf g\,;a\iota(w))
+     =v(\mathbf g\,;\iota(w))=\gamma(\mathbf g\,;w).
+\]
+Finally $\delta\gamma(\mathbf x\,;w)=y(\mathbf x\,;p\iota(w))
+=y(\mathbf x\,;w)$. The initial choice of $\Omega_*$ came from
+the induction on $W'$, and none of the corrections required a larger
+set. This completes the induction.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:monoid}]
+If finite generation of the cliques failed, take the family in
+\eqref{eq:escape}. Apply the claim in degree $s$ to the trivial
+module $W=R$, with
+$y_\Omega(\mathbf g\,;w)=w\zeta_\Omega(\mathbf g)$. The module is free
+over $R$ and has the required resolution over $R[M]$ by hypothesis.
+Because $hw=w$, condition \eqref{eq:uniform} follows from
+\eqref{eq:escape}. For any $\Omega$ beyond the threshold in the claim,
+evaluating the primitive at $1_R$ gives an $A$-invariant primitive
+of $\zeta_\Omega$. Now we may use the cube of $\sigma_\Omega$ itself.
+Equation~\eqref{eq:cubepair} gives both $0$ and $1_R$ on that cube,
+contradicting $1_R\ne0$.
 \end{proof}
 
 \begin{cor}\label{cor:test}
@@ -593,7 +845,7 @@ size $m$.
 \end{cor}
 \begin{proof}
 Truncate the resolution at each $s\le m$. For the first assertion take
-$\mathcal{U}=U$. For the second take $\mathcal{U}=U_\chi$, so the positive monoid of the
+$\Lambda=U$. For the second take $\Lambda=U_\chi$, so the positive monoid of the
 pullback is $A\rtimes U_\chi$. If $\chi$ vanishes on $U_\sigma$, the
 function $u\sigma\mapsto\chi(u)$ is well defined on the orbit of $\sigma$
 and unbounded below. Only generators in that orbit can reach it, and
@@ -663,9 +915,9 @@ criterion now gives the assertion for $\T$.
 Put $B=\Z^{(X)}$, the additive group of finitely supported integer functions
 on $X$, with $(tb)(x)=b(t^{-1}x)$. For finite $E\subseteq X$ set
 \[
-                 Y_E=\Z^{(X\setminus E)}\rtimes\T_{(E)} .
+                 \Psi_E=\Z^{(X\setminus E)}\rtimes\T_{(E)} .
 \]
-Each $Y_E$ has type $F_\infty$, including $Y_\varnothing$. The complete
+Each $\Psi_E$ has type $F_\infty$, including $\Psi_\varnothing$. The complete
 graph on $X\setminus E$ has free abelian Artin group $\Z^{(X\setminus E)}$.
 A tuple stabiliser is obtained by adjoining its entries to $E$, and
 there are finitely many orbits by marking $E$ first. Apply
@@ -799,29 +1051,29 @@ orbit. The same last equation occurs in both calculations.
 \smallskip
 \noindent\emph{Fixing a tuple.}
 Let $E$ be the union of the cuts, tails and heads in an arbitrary finite
-tuple. Its pointwise stabiliser must fix each of these points on the
+tuple $\sigma$. Its pointwise stabiliser must fix each of these points on the
 circle. Once $t\in\T_{(E)}$ has been chosen, the label equations involve
 only the restriction $u=b|_E$ and the translation $\ell$. Set
 \[
- W_E=\{(u,\ell)\in\Z^E\times D:
+ \Xi_\sigma=\{(u,\ell)\in\Z^E\times D:
         u(x)-u(y)+c(\ell)=0\text{ for every arrow in the tuple}\}.
 \]
-Here the equations, and hence $W_E$, depend on the tuple. Extending $u$
-by zero and choosing $t=1$ embeds $W_E$ in the stabiliser. Subtracting
+Extending $u$
+by zero and choosing $t=1$ embeds $\Xi_\sigma$ in the stabiliser. Subtracting
 that extension from $b$ leaves a function supported off $E$. This gives
 a unique factorisation, and the two factors commute because
 $\T_{(E)}$ acts trivially on functions supported on $E$. We have obtained
-a direct product $Y_E\times W_E$. The second factor is a subgroup of a
+a direct product $\Psi_E\times \Xi_\sigma$. The second factor is a subgroup of a
 finite-rank free abelian group and hence itself free abelian of finite
 rank. Both factors have type $F_\infty$, as does their product. The
-empty tuple gives $Y_\varnothing\times D$.
+empty tuple gives $\Psi_\varnothing\times D$.
 
 For a clique and a specified $\ell\in D$, start at the initial vertex
 of each path and apply $u(y)=u(x)+c(\ell)$ along its arrows.
 On a cycle, starting anywhere, the value on returning is the initial
 one plus $\la_C(\ell)$. The equations are consistent precisely when this
 increment is zero, including for a loop. Set any unused values to zero.
-The lift so constructed lies in the abelian direct factor $W_E$, which
+The lift so constructed lies in the abelian direct factor $\Xi_\sigma$, which
 proves the centrality assertion.
 
 \smallskip
@@ -875,8 +1127,9 @@ The group $P_D$ has type $F_m$ precisely when $m<q(D)$, with the
 same condition for $\FP_m(R)$. For $0\ne w\in\Hom(L,\R)$ the following are
 equivalent.
 \begin{enumerate}
-\item On every pointwise clique stabiliser in $U_L$ through size $m$,
-the character induced by $w$ detects a central element.
+\item The character induced by $w$ is nonzero on the centre of the
+pointwise stabiliser in $U_L$ of every ordered clique of size at most
+$m$.
 \item The ray of $w$ contains no primitive covector of weight at most $m$.
 \end{enumerate}
 \end{prop}
@@ -906,17 +1159,17 @@ must all vanish, or we would create the very problem we are trying to solve.
 \subsection*{A group of affine motions}
 Use the following integral form of the Hantzsche--Wendt group. Let
 \[
- \mathcal H=\{(a,b,c)\in\Z^3:b\equiv c\pmod2\},\qquad
+ \HW=\{(a,b,c)\in\Z^3:b\equiv c\pmod2\},\qquad
  \varepsilon_{(a,b,c)}=\operatorname{diag}\big((-1)^b,(-1)^a,(-1)^{a+b}\big).
 \]
-The product is $p\cdot q=p+\varepsilon_p q$. Parities add under this rule, so the
+The product is $p\cdot p'=p+\varepsilon_p p'$. Parities add under this rule, so the
 matrices multiply as required for affine composition. The map
 $p\mapsto(a,b)\bmod 2$ has kernel $N=2\Z^3$ and is onto, as witnessed by
 $u_1=(1,0,0)$ and $u_2=(0,1,1)$. Each nonzero parity has a unique fixed
 coordinate for its diagonal matrix. That coordinate is odd in $p$, so
-$p^2$ is a nonzero translation. Thus $\mathcal H$ is torsion-free. Conjugation by $u_1$ reverses the second and third axes of $N$, and
+$p^2$ is a nonzero translation. Thus $\HW$ is torsion-free. Conjugation by $u_1$ reverses the second and third axes of $N$, and
 conjugation by $u_2$ reverses the first and third. Any real character therefore kills $N$ and factors through a
-finite group. It vanishes on $\mathcal H$.
+finite group. It vanishes on $\HW$.
 
 \subsection*{The two involutions}
 Let $\rho$ denote negation on the line or the circle. Define $\alpha$ on
@@ -935,33 +1188,25 @@ fixes $U_L$ and sends each $a_v$ to $a_v^{-1}$. This prescription preserves
 the defining commutations and commutes with every permutation of the letters,
 in particular with $\alpha$.
 
-Let $\mathcal H$ act through its two parities, the first by $\alpha$ and the second
+Let $\HW$ act through its two parities, the first by $\alpha$ and the second
 by $\beta$. Our group and its projection are
 \begin{equation}\label{eq:final}
-             G_d=P\rtimes \mathcal H,\qquad \pi:G_d\longrightarrow L,
-             \qquad \pi\big((a,(b,t,\ell)),q\big)=\ell .
+             G_d=P\rtimes \HW,\qquad \pi:G_d\longrightarrow L,
+             \qquad \pi\big((a,(b,t,\ell)),p\big)=\ell .
 \end{equation}
 Both involutions fix $L$ pointwise, so its inclusion splits $\pi$.
 The subgroup over the trivial parity is $J=P\times N$, of index four.
-For every $D\le L$, the same four representatives in $\mathcal H$ give
+For every $D\le L$, the same four representatives in $\HW$ give
 $J_D=P_D\times N$ index four in $G_D=\pi^{-1}(D)$. In particular all
 representatives have zero height for every character pulled back from $L$.
 
-\subsection*{Torsion}
-The only factor still requiring attention is $A_\Gamma$. Work in a finite
-induced subgraph containing the support of a word. Its group embeds by the
-retraction killing all other generators. On deleting one vertex $v$, let $H$
-be the group of the remaining graph and $H_v\le H$ the subgroup generated by
-neighbours of $v$. Let $H$ act by left translation on the set of cosets $H/H_v$. The original group is
-\[
-                       \operatorname{Free}(H/H_v)\rtimes H .
-\]
-To see this, send the letter indexed by $hH_v$ to $ha_vh^{-1}$, well defined since
-$H_v$ commutes with $a_v$. Conversely send $a_v$ to the letter indexed by $H_v$
-and keep $H$ fixed. The maps are inverse on generators. Induction and
-torsion-freeness of free groups finish the argument. In each extension a
-torsion element must first project to the identity and then vanish in the
-kernel. This proves that $G_d$ is torsion-free.
+Every element of $A_\Gamma$ belongs to the Artin group of a finite
+induced subgraph. These subgroups embed by the retractions in the
+proof of Proposition~\ref{prop:geo}, and each is torsion-free by the
+Salvetti complex theorem \cite[Theorem~2.6]{Charney}. Since $B$, $\T$,
+$L$ and $\HW$ are also torsion-free, projecting a finite-order element
+through the successive semidirect products shows that $G_d$ is
+torsion-free.
 
 \subsection*{Characters of the lift group}
 Write $\tau_s$ for translation by $s\in\D$. On $[0,1]$ consider the map
@@ -1001,8 +1246,8 @@ a periodised element of $F$ after a dyadic translation bringing its value
 at zero back to zero. This proves $\Hom(\T,\R)=0$.
 
 \subsection*{The full character sphere}
-Let $\xi:G_d\to\R$ be a character. Its restrictions to $\mathcal H$ and $\T$ vanish.
-Conjugating by $u_2\in \mathcal H$ inverts each Artin generator, so $\xi$ kills
+Let $\xi:G_d\to\R$ be a character. Its restrictions to $\HW$ and $\T$ vanish.
+Conjugating by $u_2\in \HW$ inverts each Artin generator, so $\xi$ kills
 $A_\Gamma$. By transitivity on $X$, the values of $\xi$ on the unit
 functions $\delta_x\in B$ are all equal. Conjugating by $u_1$ sends
 $\delta_x$ to $-\delta_{-x}$, forcing this common value to vanish.
@@ -1016,7 +1261,7 @@ explanation. An automorphism of $G_d$ induces the antipodal map on
 $S(G_d)$. Negate $k$ in
 each arrow and negate $b,\ell$ in \eqref{eq:action}. Leave all other data
 fixed. Both sides of the label rule change sign, and this involution commutes
-with the two parity actions. It therefore extends over $\mathcal H$ by the identity.
+with the two parity actions. It therefore extends over $\HW$ by the identity.
 It exchanges the two orientations of every integral character. In
 particular a failure detected on one ray must also occur on its opposite,
 although the orbit argument below detects each ray directly.
@@ -1043,10 +1288,10 @@ If $w$ lies on a short primitive ray, the corresponding cycle gives a
 clique of size at most $m$ whose stabiliser in $U_L\times N$ is killed by
 $w$. Corollary~\ref{cor:test} excludes $[\chi|_J]$ homologically. Here
 restriction still works for the positive monoids. In the unique expression
-$g=jr$ with $j\in J$ and $r$ a chosen representative in $\mathcal H$, we have
+$g=j\eta$ with $j\in J$ and $\eta$ a chosen representative in $\HW$, we have
 $\chi(g)=\chi(j)$. In other words,
 \[
-              (G_d)_\chi=\coprod_{r\in\{1,u_1,u_2,u_1u_2\}} J_{\chi|_J}\,r .
+              (G_d)_\chi=\coprod_{\eta\in\{1,u_1,u_2,u_1u_2\}} J_{\chi|_J}\,\eta .
 \]
 Thus the monoid ring is again free of rank four on restriction. This excludes $[\chi]$ homologically and, by \eqref{eq:compare},
 geometrically. The two cases exhaust the character sphere.
@@ -1092,18 +1337,25 @@ torsion-free $\mathrm{FP}_\infty$ group.
 Introductory notes on Richard Thompson's groups.
 \emph{Enseign. Math.} (2) \textbf{42} (1996), 215--256.
 
+\bibitem{Charney} R. Charney.
+An introduction to right-angled Artin groups.
+\emph{Geom. Dedicata} \textbf{125} (2007), 141--158. \arxiv{math/0610668}.
+
 \bibitem{EZ} M. Ershov and M. C. B. Zaremsky.
 Dense and empty BNSR-invariants of the McCool groups.
 \emph{Canad. J. Math.} (2026), 1--27.
 \href{https://doi.org/10.4153/S0008414X26102089}{doi:10.4153/S0008414X26102089}.
 
-\bibitem{Green} E. R. Green. \emph{Graph products of groups}.
-Ph.D. thesis, University of Leeds, 1990.
-\href{https://etheses.whiterose.ac.uk/id/eprint/236/}{White Rose eTheses, 236}.
+\bibitem{FFKLZ} F. Fournier-Facio, P. H. Kropholler, R. A. Lyman and
+M. C. B. Zaremsky. Finiteness properties of stabilisers of oligomorphic
+actions. Preprint, \arxiv{2506.02319}, version 2 (2026).
+
+\bibitem{Geo} R. Geoghegan. \emph{Topological Methods in Group Theory}.
+Graduate Texts in Mathematics \textbf{243}, Springer, New York, 2008.
 
 \bibitem{Kou} E. I. Khukhro and V. D. Mazurov, eds.
 \emph{Unsolved Problems in Group Theory. The Kourovka Notebook},
-21st issue, Novosibirsk, 2026.
+21st issue, Novosibirsk, 14 December 2026, p.~203.
 \href{https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt-2.pdf\#page=203}{Problem 21.119}, posed by E. Schesler.
 
 \bibitem{KM} P. H. Kropholler and A. Martino.
@@ -1123,12 +1375,15 @@ On the $\Sigma$-invariants of wreath products.
 \bibitem{Renz} B. Renz. \emph{Geometrische Invarianten und
 Endlichkeitseigenschaften von Gruppen}. Dissertation, Frankfurt am Main, 1988.
 
+\bibitem{Borel} E. Schesler. The $\Sigma$-invariants of $S$-arithmetic
+subgroups of Borel groups. \emph{Trans. Amer. Math. Soc.}
+\textbf{376} (2023), 4173--4237. \arxiv{2203.10132}.
+
 \bibitem{Sch} E. Schesler.
-\emph{Some problems in geometric group theory}. Online problem list,
-Problem~3.2, p.~3. Formerly at
+\emph{Some problems in geometric group theory}. Author's problem list,
+Problem~3.2, p.~3. Earlier version at
 \url{https://eduardschesler.de/Questions___homepage.pdf}.
-The \href{https://eduardschesler.de/openproblems.html}{author's page}
-lists it as under revision (21 December 2026).
+For the finite-index question see also \cite[Problem~21.119]{Kou}.
 
 \bibitem{WZ} S. Witzel and M. C. B. Zaremsky.
 The $\Sigma$-invariants of Thompson's group $F$ via Morse theory.
@@ -1142,28 +1397,16 @@ Separation in the BNSR-invariants of the pure braid groups.
 
 \clearpage
 \appendix
-\section{Correspondence with the Lean formalisation}\label{sec:correspondence}
-The group used throughout Theorem~\ref{thm:main} is
-\code{Schesler.Circle.G d}. In particular the real character calculation
-refers to the extension \eqref{eq:final}. The smaller group $P$ and the
-separate example with a fixed cut have additional characters. Neither is
-used for the full sphere in \eqref{eq:sigma}.
-
-\subsection*{Definitions and main declarations}
-The geometric definitions \code{TypeF} and \code{InSigma} appear in
-\src{SolutionCore.lean}{\code{SolutionCore.lean}}, alongside the algebraic definitions
-\code{Resolution.TypeFP} and \code{Resolution.HomSigma}.
-In \src{Solution.lean}{\code{Solution.lean}}, \code{Circle.VerifiedPart}
-records the structural conclusions and \code{Circle.AllDegrees} records
-the formulas. For the seven arguments
-of the original reduction see \src{Geometry.lean}{\code{Geometry.lean}}.
-There \code{Circle.full_solution} gives the conclusion without hypotheses.
-The table omits the prefix \code{Schesler.}
+\section{Lean declarations and verification}\label{sec:correspondence}
+The group $G_d$ of Theorem~\ref{thm:main} is \code{Schesler.Circle.G d}.
+The table omits the prefix \code{Schesler.} The companion
+\src{Paper.lean}{\code{Paper.lean}} includes the zero character in the
+homeomorphism and expresses the threshold using the minimum $q(D)$.
 
 \smallskip
 \begin{center}
 \begingroup\small
-\renewcommand{\arraystretch}{1.21}
+\renewcommand{\arraystretch}{1.14}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.40\linewidth}@{\hspace{1em}}>{\raggedright\arraybackslash}p{.56\linewidth}@{}}
 \toprule
 \emph{Mathematical statement} & \emph{Lean declaration}\\
@@ -1171,6 +1414,9 @@ The table omits the prefix \code{Schesler.}
 Theorem~\ref{thm:main}, group and projection & \code{Circle.properties}\\
 All degrees, all $d>0$ & \code{Circle.all_degrees_unconditional}\\
 Corollary~\ref{cor:three}, same $G_2$ & \code{Circle.rank_two_solution}\\
+Equations \eqref{eq:sigma} and \eqref{eq:kernel} & \code{Paper.sigma_formula}, \code{Paper.preimage_formula}\\
+Character coordinates & \code{Paper.coordinates}\\
+Figures~\ref{fig:cycle} and~\ref{fig:clique} & \code{Paper.triangle_check}, \code{Paper.three_arrows}\\
 Proper subgroups $H_n$ & \code{Circle.covers}\\
 Strict inclusions & \code{Circle.strict_descent}\\
 Exceptional set & \code{Circle.missed_countable},
@@ -1197,161 +1443,34 @@ Comparisons \eqref{eq:compare} and \eqref{eq:index}
 \end{center}
 \smallskip
 
-The companion \src{Paper.lean}{\code{Paper.lean}} proves \code{Paper.below_q}, identifying
-$m<q(D)$ with \code{Avoids D m}. Its \code{sigma_formula} expands positive
-scaling explicitly, and \code{preimage_formula} states \eqref{eq:kernel}
-with the minimum in $\N\cup\{\infty\}$. The homeomorphism \code{Paper.coordinates}
-includes the zero character. For Figure~\ref{fig:clique},
-\code{Paper.triangleClique} constructs the ordered clique and
-\code{Paper.triangle_check} checks its cycle, colour sum and change of
-labels. The kernel calculation is \code{Paper.three_arrows}.
-
-The existential statements in the comparison have explicit witnesses.
-For every $d>0$ the proof of \code{Circle.extension_unconditional} uses
-\code{Circle.G d} and \code{Circle.project d}. In rank two one can also
-read off the answer directly from \code{Paper.three_answers}. In particular
-the integer $n$ in Corollary~\ref{cor:three} changes the character and the
-subgroup, while the group in the conclusion stays fixed.
-
-\clearpage
-
-\section{Models and comparison arguments}
-Several standard implications enter the argument in
-Sections~4 and~5. The development proves the instances it needs.
-We describe the main constructions here, including where the route to
-the same conclusion differs from the one taken in the text.
-
-\subsection*{Coordinates}
-A sphere $\mathbb S^i$ in \code{Fills} is the boundary of the maximum-norm
-unit ball in $\R^{i+1}$. Radial rescaling identifies it with the round
-sphere. The character space uses pointwise convergence. Openness can be
-tested before passing to rays because the sets in question are saturated
-and the topology on rays is the quotient topology.
-The group \code{Circle.T} is $\T$, acting on the line. An endpoint at
-offset $a\in(0,1)\cap\D$ from a lift of $r$ moves to offset
-$t(r+a)-t(r)$. Periodicity makes this independent of the lift. This is
-the order used in Figure~\ref{fig:clique}.
-
-\subsection*{From actions to free models}
-The formal arguments behind \eqref{eq:index} and
-Proposition~\ref{prop:geo} use finite lists of attaching maps. Starting
-with one free orbit of vertices, the construction kills the next homotopy
-group by finitely many orbits of disks at each required stage. To pass
-from $I$ to $J$ it restricts a free $J$-complex to $I$, where an orbit
-splits into only finitely many orbits. Attaching the $J$-translates of
-the resulting list kills at least the $I$-translates. For a cellular
-action with stabilisers, the corresponding lists are assembled over
-representatives of the cells, one dimension at a time. Above the
-prescribed degree all attaching maps are allowed. A compact sphere in
-the union already lies in one stage, so the resulting cover is
-contractible. The height version uses finitely many representative cells
-to bound losses in the comparison maps and homotopies.
-
-\subsection*{Height on the stabilisers}
-For a central element of positive height the translates of a filling
-eventually lie above any chosen level. The point of
-\code{SigmaAction} is to use that observation over the cells of the
-action, where different stabilisers can supply different elements.
-The cellular induction compares maps on the boundaries first and extends
-over each orbit of cells with a uniform height bound. Only finitely many
-orbits enter in any one degree. This is the special case of the action
-criterion needed for \code{central_action}.
-
-\subsection*{Two descending links}
-For the interval group the height in the forest model counts leaves.
-Simultaneous merges correspond to disjoint adjacent pairs. The descending
-link calculation reduces to matching complexes of paths, as in \cite{WZ}.
-The bound in \code{matching_fills} is $3m+1$ edges for filling spheres
-of dimension below $m$. For the Artin cubes, \code{WallLength} counts
-crossings of oriented walls to detect the shortening directions used in
-Proposition~\ref{prop:geo}. The proof in \code{CubeFill} closes a finite
-support under shortening, removes a longest vertex, and processes its
-incident faces in increasing dimension. This implements the cone
-attachment in the subdivision into flags.
-
-\subsection*{From height to resolutions}
-For both implications in \eqref{eq:compare} the development works with
-lists in $J_\chi$, taking $\chi=0$ for the group case. A bound on a list
-is a finite set containing the displacements $x^{-1}y$ of all its pairs.
-The key assertion is uniform in the cycle. For a fixed degree and initial
-bound there is a new finite bound within which \emph{every} such cycle
-fills. Subdivision can depend on the cycle. The displacement bound cannot.
-The proof labels a controlled geometric filling, then uses a common right
-translation to put labels back in the monoid. This conjugates the bound
-to another finite set. Normalising each nonempty list at an entry of
-least height leaves only finitely many possibilities in a fixed length.
-The induction in \code{RipsFP} uses their images to generate successive
-kernels in a partial free resolution. This accounts for the arbitrary
-coefficient ring in the comparison.
-
-\clearpage
-
-\section{Verification and disclosure}
-The proof sources are in the repository
+\subsection*{Verification}
+The proof uses Lean 4.37.1 and Mathlib v4.37.1. The Lean sources are
+pinned at the following revision of the repository.
 \begin{center}
-\url{https://github.com/TaifengYi/Schesler-Problem}
+\url{https://github.com/TaifengYi/Schesler-Problem}\\
+\href{https://github.com/TaifengYi/Schesler-Problem/blob/4e662f8a98ccce839cf1341702f70bb2687047d8/Geometry.lean}{\code{4e662f8a98ccce839cf1341702f70bb2687047d8}}
 \end{center}
-with the Lean files pinned at \href{https://github.com/TaifengYi/Schesler-Problem/blob/4e662f8a98ccce839cf1341702f70bb2687047d8/Geometry.lean}{the following revision}.
-\begin{center}
-\code{4e662f8a98ccce839cf1341702f70bb2687047d8}
-\end{center}
-The companion archive \code{Schesler-Verified.zip} contains the same Lean
-sources, this paper and the verification records. The project pins Lean
-4.37.1 and Mathlib v4.37.1. In a clean extraction, with Lean's toolchain
-manager installed, run the following from the project root.
-
+From the project root in the companion archive or checkout, run
 \begingroup\small
 \begin{verbatim}
-sha256sum --check SHA256SUMS
-sha256sum --check paper/SHA256SUMS
 lake exe cache get
 lake build
-lake env lean Audit.lean
 lake env lean GeometryAudit.lean
-lake env lean Replay.lean
 lake env lean -o .lake/build/lib/lean/Paper.olean Paper.lean
 lake env lean paper/ReplayPaper.lean
 \end{verbatim}
 \endgroup
-The audits cover 104 original declarations, 47 geometric and concluding
-declarations, and ten statements in the companion. Each reports only
-\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
-The first replay checks 4,075 declarations in 100 project modules against
-a fresh kernel environment with the external dependencies loaded. With
-the companion it checks 4,118 declarations in 101 modules. The conjunction
-\code{Schesler.seven_inputs} records the seven geometric results used by
-the final proof.
+The audit reports the axioms of the main results, including
+\code{Circle.full_solution}. The final command replays the proof and
+companion in a fresh kernel environment. The supplementary file
+\code{VERIFICATION.md} describes the independent statement comparisons.
 
-\subsection*{Comparing the statements}
-The independent statement file \code{Challenge.lean} imports only Mathlib
-modules. It leaves two proofs open for comparison. In the namespace
-\code{Schesler.Circle}, the first theorem, \code{extension_unconditional},
-gives the result in arbitrary positive rank. The second,
-\code{full_solution}, requires all three answers for the same group.
-The proof imports neither this file nor the earlier statement file.
-To run both comparisons, put \code{leanexport} and \code{con-ron} on the
-executable search path and run
-\begingroup\small
-\begin{verbatim}
-lake build Challenge LegacyChallenge
-lake env python3 verify_extended.py
-\end{verbatim}
-\endgroup
-The first comparison checks the two results above. The second combines
-the 104 earlier targets in \code{LegacyChallenge.lean} with ten further
-statements, including the seven geometric inputs. Both comparisons passed
-in verified mode. See \code{VERIFICATION.md} for the procedure and
-\code{checks/} for the logs. These checks concern formal declarations.
-The identification of the mathematics with those declarations remains
-a matter for mathematical review.
-
-\bigskip
+\medskip
 \subsection*{AI disclosure}
-GPT-6.3 Astra had access to Wolfram Alpha and Visual Studio Code and
-provided substantial assistance with developing the proof, writing the
-manuscript and preparing the Lean formalisation. Further AI assistance
-was used to prove the seven geometric inputs, develop the verification
-scripts, prepare the companion, convert the sources to Lean modules
-and revise the exposition. The author takes full responsibility for the
-contents of this work.
+GPT-6.3 Astra, with access to Wolfram Alpha and Visual Studio Code,
+assisted substantially in developing the mathematical arguments,
+writing the manuscript and preparing the Lean formalisation.
+Further AI assistance contributed to the geometric proofs, verification
+scripts, worked example and revision of the exposition.
+The author takes full responsibility for the contents of this work.
 \end{document}
