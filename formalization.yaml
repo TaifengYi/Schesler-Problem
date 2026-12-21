@@ -6,11 +6,10 @@ project:
     has a split quotient onto the integer lattice of rank d. All real
     characters factor uniquely through this quotient. The positive-ray
     space is homeomorphic to the unit sphere. The homological Sigma
-    criterion is exact in degree one. The exclusion of primitive
-    rays from their one-norm onward and failure of FP in that degree
-    for the corresponding kernels hold over every nonzero commutative
-    ring. The exact all-degree formula and the three conclusions of
-    Schesler's problem remain conditional on explicit geometric inputs.
+    criterion agrees with geometric Sigma in every degree. The excluded
+    rays are the primitive integral directions of weight at most the
+    degree. All seven geometric inputs of the original reduction and
+    all three rank-two conclusions are proved in Lean.
   authors:
     - Yi Taifeng
   responsible_maintainers:
@@ -29,12 +28,14 @@ automation:
         The author takes full responsibility for the contents of this work.
   notes: >-
     The local development used Lean, Lake, Mathlib, Comparator and con-ron.
+    Additional AI-assisted Lean development proved the seven inputs.
     The README and VERIFICATION.md describe the scope and limits of these checks.
 review:
   status: unchecked
   notes: >-
     No independent human mathematical review is claimed. Local machine
-    checks apply only to the statements listed in comparator.json.
+    checks include the original 104 statements and ten additional targets.
+    See VERIFICATION.md for the scope and reproducible commands.
 sources:
   - type: other
     title: "Strict descent of the BNSR invariants in every degree"
@@ -117,12 +118,10 @@ related_formalizations:
     relationship: background
     note: "Consulted for cellular resolutions. No proofs imported."
 scope: >-
-  The README describes all 104 comparison targets. The full real character
-  sphere, dimension, finiteness obstructions, degree-one homological
-  formula and first two strict homological drops are unconditional.
-  The geometric conclusions are implications.
+  Geometry imports the original Solution through the new proof modules.
+  The main conclusion is Schesler.Circle.full_solution. The general
+  positive-rank conclusion is Schesler.Circle.all_degrees_unconditional.
+  The original comparator configuration remains unchanged.
 known_gaps:
-  - "The moving-cut reduction assumes BrownInput, AllF of the lift group and GraphWreathInput."
-  - "It also assumes CentralActionInput, FIndexInput, SigmaIndexInput and ComparisonInput."
-  - "The earlier fixed-cut reduction assumes BrownInput, GraphWreathInput, DiscreteInput and CentralActionInput."
-  - "Higher-degree membership is unresolved. The countability, measure and density conclusions for the Sigma intersection rely on the all-degree formula."
+  - "DiscreteInput for arbitrary groups is separate from the seven inputs. The fixed-cut result bypasses it."
+  - "No independent human review or registry verification is claimed."

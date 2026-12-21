@@ -1,0 +1,128 @@
+Preparing 10 statement-only goals using the original Challenge definitions
+ExtendedChallenge.lean:5:8: warning: declaration uses `sorry`
+ExtendedChallenge.lean:6:8: warning: declaration uses `sorry`
+ExtendedChallenge.lean:7:8: warning: declaration uses `sorry`
+ExtendedChallenge.lean:8:8: warning: declaration uses `sorry`
+ExtendedChallenge.lean:9:8: warning: declaration uses `sorry`
+ExtendedChallenge.lean:10:8: warning: declaration uses `sorry`
+ExtendedChallenge.lean:11:8: warning: declaration uses `sorry`
+ExtendedChallenge.lean:12:8: warning: declaration uses `sorry`
+ExtendedChallenge.lean:15:8: warning: declaration uses `sorry`
+ExtendedChallenge.lean:18:8: warning: declaration uses `sorry`
+Exporting ExtendedChallenge
+Exporting Geometry
+con-ron: accepted 18576 declarations, 114 axioms justified by the solution Geometry.ndjson (35160 declarations accepted) (--verified)
+con-ron: theorem Schesler.gauge_criterion justified by the solution
+con-ron: theorem Schesler.stabilizer_projection justified by the solution
+con-ron: theorem Schesler.orbit_threshold justified by the solution
+con-ron: theorem Schesler.primitive_threshold justified by the solution
+con-ron: theorem Schesler.concrete_all_levels justified by the solution
+con-ron: theorem Schesler.visible_iff justified by the solution
+con-ron: theorem Schesler.visible_forever justified by the solution
+con-ron: theorem Schesler.graph_threshold justified by the solution
+con-ron: theorem Schesler.epimorphism_and_orbits justified by the solution
+con-ron: theorem Schesler.rational_action justified by the solution
+con-ron: theorem Schesler.stabilizer_rays justified by the solution
+con-ron: theorem Schesler.chart_formula justified by the solution
+con-ron: theorem Schesler.chart_strict justified by the solution
+con-ron: theorem Schesler.chart_limit justified by the solution
+con-ron: theorem Schesler.finite_cover justified by the solution
+con-ron: theorem Schesler.proper_of_single justified by the solution
+con-ron: theorem Schesler.kernel_threshold justified by the solution
+con-ron: theorem Schesler.ambient_all justified by the solution
+con-ron: theorem Schesler.reduction justified by the solution
+con-ron: theorem Schesler.proper_reduction justified by the solution
+con-ron: theorem Schesler.marked_all justified by the solution
+con-ron: theorem Schesler.restricted_criterion justified by the solution
+con-ron: theorem Schesler.artin_criterion justified by the solution
+con-ron: theorem Schesler.lattice_threshold justified by the solution
+con-ron: theorem Schesler.schesler_reduction justified by the solution
+con-ron: theorem Schesler.DyadicAction.segment justified by the solution
+con-ron: theorem Schesler.DyadicAction.interpolate justified by the solution
+con-ron: theorem Schesler.DyadicAction.oligo justified by the solution
+con-ron: theorem Schesler.DyadicAction.infinite_points justified by the solution
+con-ron: theorem Schesler.DyadicAction.stabilizer_exists justified by the solution
+con-ron: theorem Schesler.DyadicAction.pointwise_all justified by the solution
+con-ron: theorem Schesler.DyadicAction.order_input justified by the solution
+con-ron: theorem Schesler.DyadicAction.concrete_orbits justified by the solution
+con-ron: theorem Schesler.DyadicAction.concrete_reduction justified by the solution
+con-ron: theorem Schesler.sigma_precomp justified by the solution
+con-ron: theorem Schesler.sigma_scale justified by the solution
+con-ron: theorem Schesler.central_witnesses justified by the solution
+con-ron: theorem Schesler.real_lift_character justified by the solution
+con-ron: theorem Schesler.proper_in_ambient justified by the solution
+con-ron: theorem Schesler.continuous_sigmaPath justified by the solution
+con-ron: theorem Schesler.sigma_nonvanishing justified by the solution
+con-ron: theorem Schesler.sigma_formula justified by the solution
+con-ron: theorem Schesler.sigma_chart justified by the solution
+con-ron: theorem Schesler.sigma_chart_limit justified by the solution
+con-ron: theorem Schesler.three_properties justified by the solution
+con-ron: theorem Schesler.schesler_three justified by the solution
+con-ron: theorem Schesler.Bar.orbit_classes justified by the solution
+con-ron: theorem Schesler.Bar.lattice_classes justified by the solution
+con-ron: theorem Schesler.Bar.kernel_classes justified by the solution
+con-ron: theorem Schesler.Bar.all_degrees justified by the solution
+con-ron: theorem Schesler.Resolution.not_fp_of_classes justified by the solution
+con-ron: theorem Schesler.Resolution.kernel_not_fp justified by the solution
+con-ron: theorem Schesler.Resolution.all_degrees_not_fp justified by the solution
+con-ron: theorem Schesler.Resolution.graph_not_fp justified by the solution
+con-ron: theorem Schesler.Resolution.positive_not_fp justified by the solution
+con-ron: theorem Schesler.Resolution.typeFP_of_le justified by the solution
+con-ron: theorem Schesler.Resolution.positive_not_fp_of_le justified by the solution
+con-ron: theorem Schesler.Resolution.hom_sigma_necessary justified by the solution
+con-ron: theorem Schesler.Resolution.hom_sigma_stabilizers justified by the solution
+con-ron: theorem Schesler.Resolution.dyadic_omission justified by the solution
+con-ron: theorem Schesler.Resolution.transport_classes justified by the solution
+con-ron: theorem Schesler.Resolution.proper_obstructions justified by the solution
+con-ron: theorem Schesler.raag_torsion_free justified by the solution
+con-ron: theorem Schesler.dyadic_torsion_free justified by the solution
+con-ron: theorem Schesler.DyadicAction.two_generators justified by the solution
+con-ron: theorem Schesler.DyadicAction.fg justified by the solution
+con-ron: theorem Schesler.ambient_fg justified by the solution
+con-ron: theorem Schesler.kernel_fg justified by the solution
+con-ron: theorem Schesler.Resolution.fp_one_of_cayley justified by the solution
+con-ron: theorem Schesler.Resolution.fp_one_of_fg justified by the solution
+con-ron: theorem Schesler.Resolution.cayley_of_fp_one justified by the solution
+con-ron: theorem Schesler.Resolution.fg_of_fp_one justified by the solution
+con-ron: theorem Schesler.Resolution.sigma_one_graph justified by the solution
+con-ron: theorem Schesler.Resolution.sigma_one_formula justified by the solution
+con-ron: theorem Schesler.Resolution.dyadic_kernel_fg justified by the solution
+con-ron: theorem Schesler.Resolution.dyadic_sigma_one justified by the solution
+con-ron: theorem Schesler.Resolution.sharp_second_degree justified by the solution
+con-ron: theorem Schesler.Resolution.fp_zero justified by the solution
+con-ron: theorem Schesler.Resolution.first_two_drops justified by the solution
+con-ron: theorem Schesler.Resolution.first_two_lengths justified by the solution
+con-ron: theorem Schesler.Resolution.fg_ker_iff_fp_one justified by the solution
+con-ron: theorem Schesler.Resolution.discrete_hom_sigma_one justified by the solution
+con-ron: theorem Schesler.translation_split justified by the solution
+con-ron: theorem Schesler.extra_character justified by the solution
+con-ron: theorem Schesler.Circle.T_generators justified by the solution
+con-ron: theorem Schesler.Circle.T_fg justified by the solution
+con-ron: theorem Schesler.Circle.no_lift_character justified by the solution
+con-ron: theorem Schesler.Circle.typeFP_equiv justified by the solution
+con-ron: theorem Schesler.Circle.proper_family_transfer justified by the solution
+con-ron: theorem Schesler.Circle.rational_dense justified by the solution
+con-ron: theorem Schesler.Circle.irrational_dense justified by the solution
+con-ron: theorem Schesler.Circle.irrational_gdelta justified by the solution
+con-ron: theorem Schesler.Circle.irrational_interior_empty justified by the solution
+con-ron: theorem Schesler.Circle.irrational_not_open justified by the solution
+con-ron: theorem Schesler.Circle.verified_extension justified by the solution
+con-ron: theorem Schesler.Circle.betti_realization justified by the solution
+con-ron: theorem Schesler.Circle.intersection_thin justified by the solution
+con-ron: theorem Schesler.Circle.verified_rank_two justified by the solution
+con-ron: theorem Schesler.Circle.extension_formula justified by the solution
+con-ron: theorem Schesler.Circle.full_reduction justified by the solution
+con-ron: theorem Schesler.Circle.countable_missed justified by the solution
+con-ron: theorem Schesler.Circle.limit_measure justified by the solution
+con-ron: theorem Schesler.Circle.ray_density justified by the solution
+con-ron: theorem Schesler.Circle.all_strict justified by the solution
+con-ron: theorem Schesler.brown_input justified by the solution
+con-ron: theorem Schesler.Circle.lift_all justified by the solution
+con-ron: theorem Schesler.graph_wreath justified by the solution
+con-ron: theorem Schesler.central_action justified by the solution
+con-ron: theorem Schesler.f_index justified by the solution
+con-ron: theorem Schesler.sigma_index justified by the solution
+con-ron: theorem Schesler.comparison_input justified by the solution
+con-ron: theorem Schesler.seven_inputs justified by the solution
+con-ron: theorem Schesler.Circle.extension_unconditional justified by the solution
+con-ron: theorem Schesler.Circle.full_solution justified by the solution

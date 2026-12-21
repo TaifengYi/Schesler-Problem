@@ -1,6 +1,6 @@
 name = "ScheslerOrbits"
 version = "0.3.0"
-defaultTargets = ["Challenge", "Solution"]
+defaultTargets = ["Solution", "Geometry"]
 
 [[require]]
 name = "mathlib"
@@ -13,3 +13,7 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Solution"
+
+[[lean_lib]]
+name = "Geometry"
+roots = ["ActionAssemble", "ActionCollar", "ActionCriterion", "ActionLayer", "AttachCells", "AttachExtend", "AttachTop", "BoundaryCont", "BrownCW", "BrownDelete", "BrownForest", "BrownLevels", "BrownLinks", "BrownMarks", "BrownMatching", "BrownMatchingBase", "BrownProduct", "BrownStar", "BrownSupport", "CWContractible", "CWProduct", "CellMaps", "CentralIndex", "CheckedInputs", "CoarseLabel", "CoherentReps", "ComparisonMaps", "Compression", "ControlledFlag", "ControlledHomotopy", "CoverAction", "CoverCW", "CubeAction", "CubeAlgebra", "CubeAssemble", "CubeBase", "CubeFill", "CubeFlags", "CubeHull", "CubeIdeal", "CubeLevel", "CubeSingleton", "CubeWord", "DegreeOne", "DescendingBox", "DiskPair", "FIndex", "FPAscent", "FaceLink", "FiniteAttach", "FixedCut", "Geometry", "GeometryImports", "GraphNecessary", "LayerGlue", "LiftComplex", "LocalExtension", "LowLattice", "PrismCollar", "PrismProduct", "ProductBase", "QuotientAction", "QuotientCW", "RipsBasic", "RipsBridge", "RipsCarrier", "RipsColor", "RipsComparison", "RipsDefs", "RipsDiagram", "RipsFP", "RipsGeometric", "RipsMap", "RipsMesh", "RipsNorm", "RipsParam", "RipsSpace", "RipsSubdivide", "RipsTemporal", "SigmaAction", "SigmaAscent", "SigmaIndex", "SigmaOne", "SigmaPush", "SigmaTransfer", "SimplexSkeleton", "SkeletonAction", "SkeletonFills", "SphereLower", "Stage", "StageBase", "StageConclusion", "StageSeparate", "StageUnion", "TypeFModel", "UnionData", "WallBasic", "WallLength"]
