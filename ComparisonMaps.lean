@@ -1,9 +1,14 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import LiftComplex
-import SigmaIndex
-import ActionCriterion
+module
+
+public import LiftComplex
+public import SigmaIndex
+public import ActionCriterion
+
+@[expose] public section
+
 
 open Topology Topology.CWComplex Function Set Metric
 

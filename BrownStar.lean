@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import BrownSupport
-import SigmaAscent
+module
+
+public import BrownSupport
+public import SigmaAscent
+
+@[expose] public section
+
 open Function Metric Topology Set
 namespace Schesler.FlagSpace
 noncomputable section

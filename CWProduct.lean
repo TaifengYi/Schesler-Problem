@@ -1,10 +1,15 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import ProductBase
-import PrismProduct
-import CWContractible
-import SkeletonFills
+module
+
+public import ProductBase
+public import PrismProduct
+public import CWContractible
+public import SkeletonFills
+
+@[expose] public section
+
 
 open Function Topology Topology.CWComplex Set Metric
 
@@ -97,11 +102,11 @@ open Prism
 
 variable {k j n : ℕ}
 
-private def shape (i : PairCell d c n) : Disk n → WeakProd d c := by
+def shape (i : PairCell d c n) : Disk n → WeakProd d c := by
   obtain ⟨a,b,rfl,x,y⟩ := i
   exact chart d c x y ∘ (combine a b).symm
 
-private def place (n : ℕ) (i : PairCell d c n) (x : Fin n → ℝ) : WeakProd d c := by
+def place (n : ℕ) (i : PairCell d c n) (x : Fin n → ℝ) : WeakProd d c := by
   classical
   exact shape d c i (if h : x ∈ closedBall 0 1 then ⟨x,h⟩ else ⟨0,mem_closedBall_self zero_le_one⟩)
 
@@ -111,7 +116,7 @@ private theorem place_disk (i : PairCell d c n) (x : Disk n) :
   simp only [place,dite_eq_left x.property]
 
 omit [T2Space E] [T2Space Y] in
-private theorem pc (i : PairCell d c n) : ContinuousOn (place d c n i) (closedBall 0 1) := by
+theorem pc (i : PairCell d c n) : ContinuousOn (place d c n i) (closedBall 0 1) := by
   rw [continuousOn_iff_continuous_domRestrict]
   suffices h : Continuous (shape d c i) from h.congr (fun z => (place_disk d c i z).symm)
   obtain ⟨a,b,rfl,x,y⟩ := i
@@ -134,7 +139,7 @@ private theorem parameter (a : d.cell k) {u : Disk k} (v : Disk k)
   exact Subtype.ext ((d.map k a).injOn ((d.source_eq k a).symm ▸ hu)
     ((d.source_eq k a).symm ▸ hv) e)
 
-private theorem pi' (i : PairCell d c n) (x : Fin n → ℝ) (hx : x ∈ ball 0 1)
+theorem pi' (i : PairCell d c n) (x : Fin n → ℝ) (hx : x ∈ ball 0 1)
     (z : Fin n → ℝ) (hz : z ∈ closedBall 0 1)
     (e : place d c n i x = place d c n i z) : x = z := by
   obtain ⟨k,j,rfl,a,b⟩ := i
@@ -150,7 +155,7 @@ private theorem pi' (i : PairCell d c n) (x : Fin n → ℝ) (hx : x ∈ ball 0 
   have e₂ : v = t := parameter c b t hv (congrArg snd e)
   rw [← he,← he',e₁,e₂]
 
-private theorem pinj (n : ℕ) (i : PairCell d c n) : InjOn (place d c n i) (ball 0 1) :=
+theorem pinj (n : ℕ) (i : PairCell d c n) : InjOn (place d c n i) (ball 0 1) :=
   fun x hx z hz => pi' d c i x hx z (ball_subset_closedBall hz)
 
 omit [T2Space E] [T2Space Y] in
@@ -172,7 +177,7 @@ private theorem prod_open (i : PairCell d c n) (x : WeakProd d c) :
     rw [chart_pair]
     exact congrArg₂ WeakProd.mk eu ev
 
-private theorem inverse_chart {n : ℕ} (f : (Fin n → ℝ) → WeakProd d c)
+theorem inverse_chart {n : ℕ} (f : (Fin n → ℝ) → WeakProd d c)
     (hf : ContinuousOn f (closedBall 0 1))
     (hi : ∀ x ∈ ball 0 1, ∀ z ∈ closedBall 0 1, f x = f z → x = z)
     (h : InjOn f (ball 0 1)) :
@@ -229,7 +234,7 @@ private theorem bound (a : d.cell k) (b : d.cell j) (u : Disk k)
         (ENat.natCast_le_natCast.mpr hge))
         (cellFrontier_subset_skeletonLT (C := (univ : Set E)) k a ⟨u,hu,rfl⟩) h
 
-private theorem front (i : PairCell d c n) :
+theorem front (i : PairCell d c n) :
     ∃ J : ∀ m, Finset (PairCell d c m), MapsTo (place d c n i) (sphere 0 1)
       (⋃ (m < n) (j ∈ J m), place d c m j '' closedBall 0 1) := by
   obtain ⟨k,j,rfl,a,b⟩ := i
@@ -258,7 +263,7 @@ private theorem front (i : PairCell d c n) :
   · exact image_mono ball_subset_closedBall ((prod_open d c t _).mpr ⟨hx,hy⟩)
 
 omit [T2Space E] [T2Space Y] in
-private theorem cl (A : Set (WeakProd d c))
+theorem cl (A : Set (WeakProd d c))
     (h : ∀ n i, IsClosed (A ∩ place d c n i '' closedBall 0 1)) : IsClosed A := by
   refine isClosed_iSup_iff.mpr fun k => isClosed_iSup_iff.mpr fun j =>
     isClosed_iSup_iff.mpr fun a => isClosed_iSup_iff.mpr fun b => isClosed_coinduced.mpr ?_

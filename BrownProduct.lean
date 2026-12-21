@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import CWProduct
-import ActionCriterion
+module
+
+public import CWProduct
+public import ActionCriterion
+
+@[expose] public section
+
 
 open Function Metric Topology Set
 

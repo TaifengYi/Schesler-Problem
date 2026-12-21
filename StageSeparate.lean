@@ -1,6 +1,11 @@
-import StageBase
-import CWContractible
-import GeometryImports
+module
+
+public import StageBase
+public import CWContractible
+public import GeometryImports
+
+@[expose] public section
+
 
 open Topology Function Set Metric
 namespace Schesler

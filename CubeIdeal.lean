@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import DescendingBox
+module
+
+public import DescendingBox
+
+@[expose] public section
+
 
 open Finset
 namespace Schesler.Wall

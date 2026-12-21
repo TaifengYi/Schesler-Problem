@@ -1,12 +1,17 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import RipsMap
-import RipsColor
-import RipsDiagram
-import RipsParam
-import ControlledFlag
-import CoarseLabel
+module
+
+public import RipsMap
+public import RipsColor
+public import RipsDiagram
+public import RipsParam
+public import ControlledFlag
+public import CoarseLabel
+
+@[expose] public section
+
 
 open Function Topology Set
 

@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import SigmaAscent
+module
+
+public import SigmaAscent
+
+@[expose] public section
+
 
 open Metric
 namespace Schesler.Prism
@@ -9,7 +14,7 @@ noncomputable section
 
 variable {k j : ℕ}
 
-private def joinDisk (p : Disk k × Disk j) : Disk (k+j) :=
+def joinDisk (p : Disk k × Disk j) : Disk (k+j) :=
   ⟨Fin.append p.1.val p.2.val,mem_closedBall_zero_iff.mpr <|
     (pi_norm_le_iff_of_nonneg zero_le_one).mpr (by
       intro i
@@ -21,7 +26,7 @@ private def joinDisk (p : Disk k × Disk j) : Disk (k+j) :=
         rw [Fin.append_right]
         exact (norm_le_pi_norm p.2.val l).trans (mem_closedBall_zero_iff.mp p.2.property))⟩
 
-private def partDisk (x : Disk (k+j)) : Disk k × Disk j :=
+def partDisk (x : Disk (k+j)) : Disk k × Disk j :=
   (⟨fun i => x.val (Fin.castAdd j i), mem_closedBall_zero_iff.mpr <|
       (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun i =>
         (norm_le_pi_norm x.val (Fin.castAdd j i)).trans (mem_closedBall_zero_iff.mp x.property)⟩,

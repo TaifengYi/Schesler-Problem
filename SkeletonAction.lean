@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import Solution
-import GeometryImports
+module
+
+public import Solution
+public import GeometryImports
+
+@[expose] public section
+
 
 open Function Metric Topology Topology.CWComplex Set
 
@@ -14,22 +19,22 @@ namespace Intrinsic
 
 variable {Y : Type} [TopologicalSpace Y] {A : Set Y} (d : CWComplex A) (n : ℕ) (i : d.cell n)
 
-private theorem lands (x : Fin n → ℝ) (hx : x ∈ closedBall 0 1) : d.map n i x ∈ A :=
+theorem lands (x : Fin n → ℝ) (hx : x ∈ closedBall 0 1) : d.map n i x ∈ A :=
   closedCell_subset_complex (C := A) n i ⟨x,hx,rfl⟩
 
 open scoped Classical in
-private def liftChar (x : Fin n → ℝ) : A :=
+def liftChar (x : Fin n → ℝ) : A :=
   if h : x ∈ closedBall 0 1 then ⟨d.map n i x, lands d n i x h⟩ else
     ⟨d.map n i 0, lands d n i _ (mem_closedBall_self zero_le_one)⟩
 
-private theorem liftChar_val (x : Fin n → ℝ) (hx : x ∈ closedBall 0 1) :
+theorem liftChar_val (x : Fin n → ℝ) (hx : x ∈ closedBall 0 1) :
     (liftChar d n i x).val = d.map n i x := by
   rw [liftChar, dite_eq_left hx]
 
-private theorem in_ball {x : Fin n → ℝ} (hx : x ∈ (d.map n i).source) : x ∈ closedBall 0 1 :=
+theorem in_ball {x : Fin n → ℝ} (hx : x ∈ (d.map n i).source) : x ∈ closedBall 0 1 :=
   ball_subset_closedBall (by rwa [d.source_eq] at hx)
 
-private def chart : PartialEquiv (Fin n → ℝ) A where
+def chart : PartialEquiv (Fin n → ℝ) A where
   toFun := liftChar d n i
   invFun y := (d.map n i).symm y
   source := (d.map n i).source
@@ -49,10 +54,10 @@ private def chart : PartialEquiv (Fin n → ℝ) A where
     rw [liftChar_val _ _ _ _ (in_ball d n i ((d.map n i).map_target hy))]
     exact (d.map n i).right_inv hy
 
-private theorem chart_val (x : Fin n → ℝ) (hx : x ∈ closedBall 0 1) :
+theorem chart_val (x : Fin n → ℝ) (hx : x ∈ closedBall 0 1) :
     (chart d n i x).val = d.map n i x := liftChar_val d n i x hx
 
-private theorem chart_image :
+theorem chart_image :
     Subtype.val '' (chart d n i '' closedBall 0 1) = d.map n i '' closedBall 0 1 := by
   rw [Set.image_image]
   exact Set.image_congr (fun x hx => chart_val d n i x hx)
@@ -140,7 +145,7 @@ theorem skeleton_nonempty (m : ℕ) (hne : Nonempty Y) :
     ⟨0,ENat.natCast_le_natCast.mpr (Nat.zero_le _),i,
       CWComplex.map_zero_mem_openCell (C := (univ : Set Y)) 0 i⟩⟩⟩
 
-private theorem skeleton_cell (m n : ℕ) (i : cw.cell n) :
+theorem skeleton_cell (m n : ℕ) (i : cw.cell n) :
     i ∈ (skeleton (univ : Set Y) (m : ℕ∞)).I n ↔ n ≤ m := by
   rw [skeleton,CWComplex.skeletonLT_I]
   change (n : ℕ∞) < m + 1 ↔ n ≤ m

@@ -1,9 +1,14 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import LayerGlue
-import CoherentReps
-import LocalExtension
+module
+
+public import LayerGlue
+public import CoherentReps
+public import LocalExtension
+
+@[expose] public section
+
 
 open Function Topology Topology.CWComplex Set Metric
 

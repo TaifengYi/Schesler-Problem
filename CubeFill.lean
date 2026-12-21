@@ -1,9 +1,14 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import CubeIdeal
-import FaceLink
-import CubeSingleton
+module
+
+public import CubeIdeal
+public import FaceLink
+public import CubeSingleton
+
+@[expose] public section
+
 
 open Finset
 namespace Schesler.Wall

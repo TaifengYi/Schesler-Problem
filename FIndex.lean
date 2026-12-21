@@ -1,13 +1,18 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import AttachCells
-import StageUnion
-import StageBase
-import UnionData
-import ActionCriterion
-import FiniteAttach
-import StageConclusion
+module
+
+public import AttachCells
+public import StageUnion
+public import StageBase
+public import UnionData
+public import ActionCriterion
+public import FiniteAttach
+public import StageConclusion
+
+@[expose] public section
+
 
 open Topology Set Function Metric
 

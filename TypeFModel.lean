@@ -1,4 +1,9 @@
-import FIndex
+module
+
+public import FIndex
+
+@[expose] public section
+
 
 open Metric Topology Set Function
 namespace Schesler

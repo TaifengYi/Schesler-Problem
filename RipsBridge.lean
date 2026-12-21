@@ -1,9 +1,14 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import RipsCarrier
-import RipsTemporal
-import RipsSubdivide
+module
+
+public import RipsCarrier
+public import RipsTemporal
+public import RipsSubdivide
+
+@[expose] public section
+
 
 namespace Schesler.Rips
 noncomputable section

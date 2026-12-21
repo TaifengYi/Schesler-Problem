@@ -1,12 +1,17 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import BrownMatching
-import BrownLinks
-import BrownProduct
-import Compression
-import ActionAssemble
-import DegreeOne
+module
+
+public import BrownMatching
+public import BrownLinks
+public import BrownProduct
+public import Compression
+public import ActionAssemble
+public import DegreeOne
+
+@[expose] public section
+
 
 namespace Schesler
 open DyadicAction Forest.Stein

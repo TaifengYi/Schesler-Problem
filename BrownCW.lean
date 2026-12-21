@@ -1,12 +1,17 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import BrownForest
-import BrownSupport
-import BrownStar
-import BrownDelete
-import CWContractible
-import TypeFModel
+module
+
+public import BrownForest
+public import BrownSupport
+public import BrownStar
+public import BrownDelete
+public import CWContractible
+public import TypeFModel
+
+@[expose] public section
+
 
 open Function Topology Metric Schesler.FlagSpace
 

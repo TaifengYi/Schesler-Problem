@@ -1,4 +1,5 @@
 module
+import all SolutionCore
 import all Solution
 public import Solution
 

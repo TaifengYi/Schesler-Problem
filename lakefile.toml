@@ -12,7 +12,11 @@ rev = "v4.37.1"
 name = "Challenge"
 
 [[lean_lib]]
+name = "LegacyChallenge"
+
+[[lean_lib]]
 name = "Solution"
+roots = ["SolutionCore", "Solution"]
 
 [[lean_lib]]
 name = "Geometry"

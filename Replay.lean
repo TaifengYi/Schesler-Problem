@@ -2,12 +2,18 @@
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 Run from the project root after building Geometry.
 -/
-import Geometry
-import Lean.Replay
+module
+
+public meta import Lean.Elab.Command
+public meta import Lean.Replay
+
+@[expose] public section
+
 open Lean
 set_option maxHeartbeats 0 in
 run_cmd do
-  let env ← getEnv
+  -- Load proof bodies, including private declarations hidden by module interfaces.
+  let env ← importModules #[{ module := `Geometry }] {} (level := .private)
   let names := (← System.FilePath.readDir ".").map (·.fileName)
   let loc (m : Name) := names.contains (m.toString ++ ".lean")
   let mut math : Array Import := #[]
@@ -15,7 +21,7 @@ run_cmd do
   let mut count : Nat := 0
   for m in env.header.moduleNames, d in env.header.moduleData do
     if loc m then
-      if m == `Challenge then throwError "Unexpected Challenge import"
+      if m == `Challenge || m == `LegacyChallenge then throwError "Unexpected Challenge import"
       count := count + 1
       for i in d.imports do
         unless loc i.module || math.any (·.module == i.module) do

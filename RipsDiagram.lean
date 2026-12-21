@@ -1,4 +1,9 @@
-import RipsSpace
+module
+
+public import RipsSpace
+
+@[expose] public section
+
 open Set
 namespace Schesler.Rips
 noncomputable section

@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import CheckedInputs
-import CubeAssemble
+module
+
+public import CheckedInputs
+public import CubeAssemble
+
+@[expose] public section
+
 
 namespace Schesler
 open DyadicAction Resolution

@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import BrownLevels
-import BrownMarks
+module
+
+public import BrownLevels
+public import BrownMarks
+
+@[expose] public section
+
 
 open Function Topology Metric Schesler.FlagSpace Set
 namespace Schesler.DyadicAction.Forest.Stein

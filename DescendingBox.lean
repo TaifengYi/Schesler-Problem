@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import WallLength
-import CubeWord
+module
+
+public import WallLength
+public import CubeWord
+
+@[expose] public section
+
 
 open Finset
 namespace Schesler.Wall

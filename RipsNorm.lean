@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import RipsBasic
+module
+
+public import RipsBasic
+
+@[expose] public section
+
 
 open Set Function
 namespace Schesler.Rips

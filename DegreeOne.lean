@@ -1,10 +1,15 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import SigmaOne
-import LowLattice
-import FIndex
-import GraphNecessary
+module
+
+public import SigmaOne
+public import LowLattice
+public import FIndex
+public import GraphNecessary
+
+@[expose] public section
+
 
 open Function Topology Topology.CWComplex Metric Set
 

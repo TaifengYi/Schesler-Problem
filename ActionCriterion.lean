@@ -1,11 +1,16 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import QuotientAction
-import QuotientCW
-import CoverCW
-import SphereLower
-import SigmaTransfer
+module
+
+public import QuotientAction
+public import QuotientCW
+public import CoverCW
+public import SphereLower
+public import SigmaTransfer
+
+@[expose] public section
+
 
 open Function Topology Metric Set
 namespace Schesler

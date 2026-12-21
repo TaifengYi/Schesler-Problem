@@ -1,5 +1,10 @@
-import WallBasic
-import BrownMatchingBase
+module
+
+public import WallBasic
+public import BrownMatchingBase
+
+@[expose] public section
+
 
 open Finset
 namespace Schesler.Wall

@@ -4,6 +4,7 @@ Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 module
 
 public import Solution
+import all SolutionCore
 import all Solution
 
 @[expose] public section

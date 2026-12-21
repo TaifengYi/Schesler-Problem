@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import RipsSpace
-import BrownMatchingBase
+module
+
+public import RipsSpace
+public import BrownMatchingBase
+
+@[expose] public section
+
 
 open Finset Function Metric
 namespace Schesler.Rips

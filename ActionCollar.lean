@@ -1,10 +1,15 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import ProductBase
-import ComparisonMaps
-import PrismCollar
-import ActionCriterion
+module
+
+public import ProductBase
+public import ComparisonMaps
+public import PrismCollar
+public import ActionCriterion
+
+@[expose] public section
+
 
 open Function Topology Topology.CWComplex Set Metric
 

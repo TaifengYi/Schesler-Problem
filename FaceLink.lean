@@ -1,9 +1,14 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import CubeLevel
-import CubeHull
-import BrownMatching
+module
+
+public import CubeLevel
+public import CubeHull
+public import BrownMatching
+
+@[expose] public section
+
 
 open Function Topology Metric Schesler.FlagSpace Finset
 

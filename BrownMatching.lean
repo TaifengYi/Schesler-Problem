@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import BrownMatchingBase
-import BrownDelete
+module
+
+public import BrownMatchingBase
+public import BrownDelete
+
+@[expose] public section
+
 
 open Function Topology Set
 namespace Schesler

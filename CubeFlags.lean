@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import CubeAction
+module
+
+public import CubeAction
+
+@[expose] public section
+
 
 open Function Finset Metric SemidirectProduct
 namespace Schesler.Wall

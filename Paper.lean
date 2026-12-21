@@ -2,11 +2,14 @@
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 
 Companion to Strict descent of the BNSR invariants in every degree.
-Use Lean 4.37.1 and the Schesler-Problem sources at
-6ac2d40dec1d834e78f31739e796e1b7de92b970. After lake build, put this
-file next to Geometry.lean and run lake env lean Paper.lean.
+Build Geometry first, then run lake env lean Paper.lean from the project root.
 -/
-import Geometry
+module
+
+public import Geometry
+
+@[expose] public section
+
 
 noncomputable section
 namespace Schesler.Paper
@@ -125,6 +128,56 @@ omit hd in
 /-- Corollary 2, with one and the same group throughout. -/
 theorem three_answers : ThreeProperties (G 2) := rank_two_solution
 
+section
+omit hd
+
+/-- The offsets 1/4, 1/2 and 3/4 from the cut. -/
+def arrowPattern : Pattern Points 2 3 :=
+  let x : Points := ⟨powTwo (-2), by decide +kernel⟩
+  let y : Points := ⟨powTwo (-1), by decide +kernel⟩
+  let z : Points := ⟨1 - powTwo (-2), by decide +kernel⟩
+  { j := 0
+    x := ![x, y, z]
+    y := ![y, z, x]
+    c := ![(0, false), (1, true), (0, false)]
+    tails := by unfold Function.Injective; decide +kernel
+    heads := by unfold Function.Injective; decide +kernel
+    ok := by unfold Allowed; decide
+    closeColor := by decide +kernel
+    uniqueClose := by decide +kernel }
+
+/-- The labelled triangle at cut zero. -/
+def triangleClique (k : Fin 3 → ℤ) : Cliques (circleGraph 2) 3 :=
+  withCut (pt 0) (listClique action (arrowPattern, k))
+
+/-- The values 0, 2 and 1 on the three successive tails, zero elsewhere. -/
+def triangleGauge : CX →₀ ℤ :=
+  Finsupp.mapDomain (point (pt 0) ∘ arrowPattern.x) (Finsupp.equivFunOnFinite.symm ![0, 2, 1])
+
+theorem triangle_check :
+    ClosedEdges arrowPattern.x arrowPattern.y Finset.univ ∧
+    signature arrowPattern.c Finset.univ = triangle ∧
+    ∀ i, moveArrow (⟨Multiplicative.ofAdd triangleGauge, 1⟩, 1)
+      ((triangleClique ![2, -1, 4]).val i) = (triangleClique ![0, 0, 5]).val i := by
+  have next (j : Fin 3) : arrowPattern.y j = arrowPattern.x (j + 1) := by fin_cases j <;> rfl
+  refine ⟨?_, ?_, ?_⟩
+  · unfold ClosedEdges; decide +kernel
+  · funext i
+    fin_cases i <;> norm_num [signature, Fin.sum_univ_three, arrowPattern, step, triangle]
+  have values (i : Fin 3) :
+      triangleGauge (point (pt 0) (arrowPattern.x i)) = ![0, 2, 1] i :=
+    Finsupp.mapDomain_apply_of_injective ((point_inj _).comp arrowPattern.tails) _ _
+  intro i
+  refine Prod.ext (act_one _) (Arrow.ext rfl (local_one _ _) (local_one _ _) rfl ?_)
+  change ![2, -1, 4] i + (triangleGauge (act 1 (point (pt 0) (arrowPattern.x i))) -
+    triangleGauge (act 1 (point (pt 0) (arrowPattern.y i)))) +
+    pair (step (arrowPattern.c i)) 0 = ![0, 0, 5] i
+  rw [act_one, act_one, next, values, values, pair_zero]
+  fin_cases i <;> decide
+
+end
+
+#print axioms triangle_check
 #print axioms below_q
 #print axioms coordinates
 #print axioms coordinates_apply

@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import BrownForest
-import BrownMatchingBase
+module
+
+public import BrownForest
+public import BrownMatchingBase
+
+@[expose] public section
+
 
 namespace Schesler.DyadicAction.Forest.Stein
 

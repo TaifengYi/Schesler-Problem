@@ -1,4 +1,9 @@
-import Solution
+module
+
+public import Solution
+
+@[expose] public section
+
 
 /-!
 Cellular approximation for spheres in a finite dimensional CW complex.
@@ -305,7 +310,7 @@ private theorem flow_boundary (t : unitInterval) (d z : Cube m) (h : ‖z‖ = 1
   have he : dest d z = z := by simp [dest,h]
   rw [flow,he,← add_smul,sub_add_cancel,one_smul]
 
-private abbrev Cylinder (k : ℕ) := unitInterval × Sph k
+abbrev Cylinder (k : ℕ) := unitInterval × Sph k
 private abbrev Incident (f : Sph k → Y) (i : cw.cell m) :=
   {a : Cylinder k × disk m | f a.1.2 = cw.map m i a.2.val}
 

@@ -1,8 +1,13 @@
-import StageBase
-import UnionData
-import ActionCriterion
-import SkeletonFills
-import CWContractible
+module
+
+public import StageBase
+public import UnionData
+public import ActionCriterion
+public import SkeletonFills
+public import CWContractible
+
+@[expose] public section
+
 
 open Function Topology Metric Set
 namespace Schesler.Stage

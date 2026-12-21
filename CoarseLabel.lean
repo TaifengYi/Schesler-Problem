@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import SigmaTransfer
+module
+
+public import SigmaTransfer
+
+@[expose] public section
+
 
 open Function Topology Set
 namespace Schesler.FiniteCellAction

@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import RipsColor
-import RipsDiagram
+module
+
+public import RipsColor
+public import RipsDiagram
+
+@[expose] public section
+
 
 open Set Metric
 namespace Schesler.Rips

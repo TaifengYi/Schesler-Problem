@@ -1,9 +1,14 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import ProductBase
-import ComparisonMaps
-import DiskPair
+module
+
+public import ProductBase
+public import ComparisonMaps
+public import DiskPair
+
+@[expose] public section
+
 
 open Function Topology Topology.CWComplex Metric Set
 namespace Schesler.Compress

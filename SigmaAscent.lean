@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import SigmaTransfer
-import CellMaps
+module
+
+public import SigmaTransfer
+public import CellMaps
+
+@[expose] public section
+
 
 open Function Topology Metric
 

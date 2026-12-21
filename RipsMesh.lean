@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import RipsBasic
+module
+
+public import RipsBasic
+
+@[expose] public section
+
 
 open Topology Set Filter
 
@@ -11,7 +16,7 @@ noncomputable section
 section Prism
 variable {X Y R : Type} [CommRing R] (f g : X → Y)
 
-private def prismAt : List X → Chain Y R
+def prismAt : List X → Chain Y R
   | [] => 0
   | x :: l => cone (f x) (unit ((x::l).map g) - prismAt l)
 

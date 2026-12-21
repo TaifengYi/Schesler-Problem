@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import PrismProduct
+module
+
+public import PrismProduct
+
+@[expose] public section
+
 
 open Set Metric
 

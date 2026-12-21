@@ -1,9 +1,14 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import SphereLower
-import Stage
-import AttachTop
+module
+
+public import SphereLower
+public import Stage
+public import AttachTop
+
+@[expose] public section
+
 
 open Function Metric Topology Topology.CWComplex Set
 

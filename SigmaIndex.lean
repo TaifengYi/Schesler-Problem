@@ -1,11 +1,16 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import SigmaPush
-import CoverAction
-import CoverCW
-import SkeletonAction
-import SkeletonFills
+module
+
+public import SigmaPush
+public import CoverAction
+public import CoverCW
+public import SkeletonAction
+public import SkeletonFills
+
+@[expose] public section
+
 
 open Function Topology Topology.CWComplex Set
 

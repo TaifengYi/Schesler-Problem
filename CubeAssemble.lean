@@ -1,11 +1,16 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import CubeFlags
-import CubeFill
-import CentralIndex
-import SigmaAction
-import GraphNecessary
+module
+
+public import CubeFlags
+public import CubeFill
+public import CentralIndex
+public import SigmaAction
+public import GraphNecessary
+
+@[expose] public section
+
 
 open Function Topology Topology.CWComplex Set
 namespace Schesler

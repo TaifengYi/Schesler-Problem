@@ -1,5 +1,10 @@
-import UnionData
-import StageSeparate
+module
+
+public import UnionData
+public import StageSeparate
+
+@[expose] public section
+
 
 /-!
 The union of a sequence of free cellular actions with fixed lower skeleta.

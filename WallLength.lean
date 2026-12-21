@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import WallBasic
+module
+
+public import WallBasic
+
+@[expose] public section
+
 
 namespace Schesler.Wall
 noncomputable section

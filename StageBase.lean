@@ -1,4 +1,9 @@
-import Stage
+module
+
+public import Stage
+
+@[expose] public section
+
 
 open Metric Topology Set Function
 namespace Schesler.Stage

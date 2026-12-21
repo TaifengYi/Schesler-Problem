@@ -1,5 +1,10 @@
-import RipsDefs
-import BrownSupport
+module
+
+public import RipsDefs
+public import BrownSupport
+
+@[expose] public section
+
 namespace Schesler.Rips
 noncomputable section
 variable {G : Type} [Group G] {k : ℕ}

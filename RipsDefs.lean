@@ -1,4 +1,9 @@
-import Solution
+module
+
+public import Solution
+
+@[expose] public section
+
 namespace Schesler.Rips
 noncomputable section
 variable {X Y : Type} {R : Type} [CommRing R]

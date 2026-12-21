@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import RipsBasic
-import RipsDiagram
+module
+
+public import RipsBasic
+public import RipsDiagram
+
+@[expose] public section
+
 
 namespace Schesler.Rips
 noncomputable section

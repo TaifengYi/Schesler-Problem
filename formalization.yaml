@@ -1,15 +1,18 @@
 version: v0.4
 project:
-  name: "The full real character sphere and finiteness obstructions in Schesler’s problem"
+  name: "Strict descent of the BNSR invariants in every degree"
   description: >-
-    For each positive rank d, a torsion-free finitely generated group
-    has a split quotient onto the integer lattice of rank d. All real
-    characters factor uniquely through this quotient. The positive-ray
-    space is homeomorphic to the unit sphere. The homological Sigma
-    criterion agrees with geometric Sigma in every degree. The excluded
-    rays are the primitive integral directions of weight at most the
-    degree. All seven geometric inputs of the original reduction and
-    all three rank-two conclusions are proved in Lean.
+    For each d ≥ 1 we construct a finitely generated torsion-free group
+    of type F∞ with a split projection onto ℤ^d through which every real
+    character factors uniquely. In degree m the homotopical and homological
+    BNSR invariants omit exactly the positive rays of primitive integral
+    covectors whose coordinates have absolute values summing to at most m.
+    For a subgroup D of the lattice, its preimage has type F_m, equivalently
+    FP_m over any nonzero commutative ring with identity, precisely when
+    no such covector vanishes on D. One group in rank two answers all
+    three questions of Schesler. Its invariants decrease strictly at every
+    step, their intersection is not open, and for each n ≥ 0 a subgroup
+    of index n+2 maps onto ℤ with a kernel of finiteness length n.
   authors:
     - Yi Taifeng
   responsible_maintainers:
@@ -21,40 +24,56 @@ classification:
 automation:
   methods:
     - method: agent
+      models: ["GPT-6.3 Astra"]
       tool_setup: >-
-        GPT-6.3 Astra had access to Wolfram Alpha and Visual Studio Code
-        and provided substantial assistance with developing the proof,
-        writing the manuscript and preparing the Lean formalization.
-        The author takes full responsibility for the contents of this work.
+        The model had access to Wolfram Alpha and Visual Studio Code and
+        provided substantial assistance in developing the proof, writing
+        the manuscript and preparing the Lean formalization.
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Further AI-assisted work with Lean, Lake and Mathlib supplied the
+        seven geometric proofs, assembled the unconditional results,
+        prepared verification scripts, revised the manuscript and
+        converted the project to Lean modules.
   notes: >-
-    The local development used Lean, Lake, Mathlib, Comparator and con-ron.
-    Additional AI-assisted Lean development proved the seven inputs.
-    The README and VERIFICATION.md describe the scope and limits of these checks.
+    Yi Taifeng takes responsibility for the work. The proof development
+    includes machine-generated mathematical arguments and Lean code.
+    VERIFICATION.md describes the local checks and their scope.
 review:
   status: unchecked
   notes: >-
-    No independent human mathematical review is claimed. Local machine
-    checks include the original 104 statements and ten additional targets.
-    See VERIFICATION.md for the scope and reproducible commands.
+    No independent human mathematical review is claimed. Local compilation,
+    axiom inspection and comparison of formal statements cannot determine
+    whether a definition captures its intended mathematical meaning.
 sources:
-  - type: other
+  - type: paper
     title: "Strict descent of the BNSR invariants in every degree"
     authors: [Yi Taifeng]
+    id: "Yi Taifeng, research manuscript, 21 December 2026, paper/Schesler.pdf"
+    location: "Theorem 1 and Corollary 2"
     relationship: adapts
     note: >-
-      Research draft dated 21 December 2026. The fixed-cut model is
-      followed by the moving-cut graph, Hantzsche–Wendt extension,
-      full real character space and the finite-index transfer of
-      the cohomological obstructions.
+      The development grew out of the author's earlier construction with
+      a fixed cut. Moving the cut and adjoining a Hantzsche–Wendt action
+      produce the full character calculation. The accompanying manuscript
+      was revised alongside the Lean development. No claim of priority
+      or independent publication is made.
   - type: other
     title: "Some problems in geometric group theory"
     authors: [Eduard Schesler]
-    url: "https://eduardschesler.de/Questions___homepage.pdf#page=3"
+    id: "https://eduardschesler.de/Questions___homepage.pdf#page=3"
+    location: "Problem 3.2, parts (1)–(3)"
     relationship: background
-    note: "Problem 3.2, parts (1) through (3)."
+    note: >-
+      The author's online problem list motivated the three conclusions.
+      The identifier gives its former location. As of 21 December 2026,
+      https://eduardschesler.de/openproblems.html reports that the list
+      is offline for revision. The finite-index question also appears
+      in the Kourovka Notebook.
   - type: book
     title: "Unsolved Problems in Group Theory. The Kourovka Notebook, 21st issue"
-    url: "https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt-2.pdf#page=203"
+    id: "https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt-2.pdf#page=203"
     contributors:
       - name: E. I. Khukhro
         role: editor
@@ -63,12 +82,16 @@ sources:
       - name: Eduard Schesler
         role: problem-proposer
     relationship: background
-    note: "Problem 21.119 on page 203."
+    location: "Novosibirsk, 2026, Problem 21.119, p. 203"
+    note: >-
+      Schesler asks for a family of finite-index subgroups with maps to
+      the integers and kernels of prescribed finiteness lengths. Here
+      the maps are onto and the subgroups have prescribed distinct indices.
   - type: paper
     title: "Graph-wreath products and finiteness conditions"
     authors: ["P. H. Kropholler", "A. Martino"]
-    doi: "10.1016/j.jpaa.2015.07.001"
-    url: "https://arxiv.org/abs/1407.0302"
+    id: "https://doi.org/10.1016/j.jpaa.2015.07.001"
+    location: "J. Pure Appl. Algebra 220 (2016), 422–434, arXiv:1407.0302"
     relationship: background
     note: >-
       Theorems A and B, Theorem 2.4 and Lemma 2.5 motivate GraphWreathInput.
@@ -77,34 +100,49 @@ sources:
   - type: paper
     title: "Finiteness properties of groups"
     authors: ["K. S. Brown"]
-    url: "https://pi.math.cornell.edu/~kbrown/scan/1987.0044.0045.pdf"
+    id: "https://doi.org/10.1016/0022-4049(87)90015-6"
+    location: "J. Pure Appl. Algebra 44 (1987), 45–75"
     relationship: background
     note: "Finiteness properties of Thompson groups relevant to BrownInput."
   - type: paper
     title: "Introductory notes on Richard Thompson's groups"
     authors: ["J. W. Cannon", "W. J. Floyd", "W. R. Parry"]
-    url: "https://www.imo.universite-paris-saclay.fr/~emmanuel.breuillard/Cannon.pdf"
+    id: "https://www.imo.universite-paris-saclay.fr/~emmanuel.breuillard/Cannon.pdf"
     relationship: background
     note: "Piecewise linear model for the intended ordered action."
   - type: paper
     title: "Higher generation subgroup sets and the Σ-invariants of graph groups"
     authors: ["John Meier", "Holger Meinert", "Leonard VanWyk"]
-    url: "https://ems.press/journals/cmh/articles/217"
+    id: "https://doi.org/10.1007/S000140050044"
+    location: "Comment. Math. Helv. 73 (1998), 22–44, Theorem 3.2(i)"
     relationship: background
     note: "Geometric action criteria relevant to CentralActionInput."
   - type: paper
     title: "The Σ-invariants of Thompson's group F via Morse theory"
     authors: ["Stefan Witzel", "Matthew C. B. Zaremsky"]
-    url: "https://arxiv.org/abs/1501.06682"
+    id: "https://arxiv.org/abs/1501.06682"
     relationship: background
     note: "Geometric definitions and the discrete kernel criterion."
+  - type: paper
+    title: "Valuations on free resolutions and higher geometric invariants of groups"
+    authors: ["R. Bieri", "B. Renz"]
+    id: "https://doi.org/10.1007/BF02566775"
+    location: "Comment. Math. Helv. 63 (1988), 464–497"
+    relationship: background
+    note: "Framework for the homological Sigma invariants."
+  - type: paper
+    title: "The Σ-invariants of Thompson's group F"
+    authors: ["R. Bieri", "R. Geoghegan", "D. H. Kochloukova"]
+    id: "https://arxiv.org/abs/0807.5138"
+    relationship: background
+    note: "Comparison of the geometric and homological formulations and a related computation."
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Order/CountableDenseLinearOrder.lean"
     relationship: adapts
     note: >-
       The modified back-and-forth argument in extendSeed starts with
       a prescribed finite partial order isomorphism. Credit to David Wärn.
-  - id: "https://github.com/openai/math/blob/main/lean/ComparatorChallenges/UniversalFInfinity.lean"
+  - id: "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/UniversalFInfinity.lean"
     relationship: adapts
     note: >-
       The CW and contractible-cover definition in this challenge inspired
@@ -112,16 +150,74 @@ related_formalizations:
       and the witnesses for different degrees may vary. No proof from that
       project is imported.
   - id: "https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/GroupTheory/UniversalGroup/BrownConstruction.lean"
-    relationship: background
+    relationship: other
     note: "Consulted for Brown-type constructions. No proofs imported."
   - id: "https://github.com/TauCetiProject/TauCeti/blob/fb8329992a763bea3e8cb743f54c2ff8d840dd44/TauCeti/AlgebraicTopology/Cellular/Resolution.lean"
-    relationship: background
+    relationship: other
     note: "Consulted for cellular resolutions. No proofs imported."
-scope: >-
-  Geometry imports the original Solution through the new proof modules.
-  The main conclusion is Schesler.Circle.full_solution. The general
-  positive-rank conclusion is Schesler.Circle.all_degrees_unconditional.
-  The original comparator configuration remains unchanged.
+status:
+  scope: >-
+    The default comparison pairs Challenge.lean with Geometry.lean.
+    Both existential theorems have explicit witnesses in the proof,
+    Schesler.Circle.G d and Schesler.Circle.project d. Geometry proves all
+    seven geometric premises of the earlier reduction. The historical
+    comparisons are separate tests.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: Schesler.Circle.extension_unconditional
+      file: Geometry.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: Schesler.Circle.full_solution
+      file: Geometry.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+alignment:
+  - declaration: Schesler.Circle.extension_unconditional
+    source: "Theorem 1"
+    statement: >-
+      For each positive rank, one torsion-free finitely generated group
+      has a split lattice quotient and an involution inducing negation.
+      Pullback identifies all its nonzero real characters homeomorphically
+      with the nonzero real covectors. Positive rays form a sphere.
+      A primitive covector of weight s gives an epimorphism to ℤ whose
+      kernel is finitely generated exactly when s exceeds one. The kernel
+      has type F_m exactly for m < s and fails FP_s over every nonzero
+      commutative ring with identity. In all degrees m ≥ 0 the same
+      weight test gives both Sigma invariants and the finiteness of every
+      lattice subgroup preimage, as stated in the abstract.
+  - declaration: Schesler.Circle.full_solution
+    source: "Theorem 1 in rank two and Corollary 2"
+    statement: >-
+      All the preceding conclusions hold simultaneously on a single
+      rank-two example. After each degree m a real character drops out
+      of geometric Sigma. The intersection over all degrees is not open
+      among nonzero characters. For each n ≥ 0 a proper subgroup of
+      index n+2 surjects onto ℤ with a kernel of type F_n that fails
+      F_(n+1). The subgroups are pairwise distinct.
+fidelity:
+  divergences: >-
+    AllF means type F_m for every finite m, with the classifying space
+    allowed to depend on m. Sigma is tested on nonzero characters with
+    the pointwise topology and is invariant under positive scaling.
+    The explicit homeomorphism in VerifiedPart concerns the punctured
+    spaces. The companion Paper.coordinates treats the origin as well.
+    Avoids expresses the lattice bound by quantifying over all short
+    nonzero integral covectors, including nonprimitive ones. This is
+    equivalent to the minimum convention in the paper, as proved by
+    Paper.below_q. The zero subgroup and degree zero are included.
+    In the rank-two statement ThreeProperties records a witness for each
+    geometric drop. The full set inclusions for both versions also follow
+    from AllDegrees and are proved separately in Circle.strict_descent.
 known_gaps:
-  - "DiscreteInput for arbitrary groups is separate from the seven inputs. The fixed-cut result bypasses it."
-  - "No independent human review or registry verification is claimed."
+  - >-
+    The general discrete-character criterion DiscreteInput belongs to
+    an earlier conditional argument. Neither compared theorem assumes it.
+  - >-
+    Independent human review and registry verification are not claimed.

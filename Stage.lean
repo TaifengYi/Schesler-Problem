@@ -1,4 +1,9 @@
-import Solution
+module
+
+public import Solution
+
+@[expose] public section
+
 open Metric Topology Set Function
 
 namespace Schesler

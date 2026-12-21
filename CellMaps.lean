@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import Solution
+module
+
+public import Solution
+
+@[expose] public section
+
 
 open Function Metric Topology Topology.CWComplex Set
 

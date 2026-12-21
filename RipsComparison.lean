@@ -1,10 +1,15 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import RipsFP
-import RipsGeometric
-import RipsBridge
-import SigmaIndex
+module
+
+public import RipsFP
+public import RipsGeometric
+public import RipsBridge
+public import SigmaIndex
+
+@[expose] public section
+
 
 open Set Topology
 namespace Schesler

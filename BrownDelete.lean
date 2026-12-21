@@ -1,10 +1,15 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import BrownSupport
-import BrownStar
-import SkeletonFills
-import SigmaAscent
+module
+
+public import BrownSupport
+public import BrownStar
+public import SkeletonFills
+public import SigmaAscent
+
+@[expose] public section
+
 
 open Function Metric Topology Topology.CWComplex Set
 

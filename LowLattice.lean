@@ -2,6 +2,7 @@
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
 module
+import all SolutionCore
 import all Solution
 public import Solution
 

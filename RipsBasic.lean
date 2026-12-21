@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import RipsDefs
+module
+
+public import RipsDefs
+
+@[expose] public section
+
 
 namespace Schesler.Rips
 noncomputable section

@@ -1,5 +1,10 @@
-import CubeBase
-import BrownDelete
+module
+
+public import CubeBase
+public import BrownDelete
+
+@[expose] public section
+
 open Finset
 namespace Schesler.Wall
 noncomputable section

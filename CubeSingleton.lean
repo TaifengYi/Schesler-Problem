@@ -1,9 +1,14 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import CubeLevel
-import CubeAlgebra
-import SimplexSkeleton
+module
+
+public import CubeLevel
+public import CubeAlgebra
+public import SimplexSkeleton
+
+@[expose] public section
+
 
 open Finset
 

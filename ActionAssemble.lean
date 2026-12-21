@@ -1,10 +1,15 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import TypeFModel
-import ProductBase
-import CWProduct
-import ComparisonMaps
+module
+
+public import TypeFModel
+public import ProductBase
+public import CWProduct
+public import ComparisonMaps
+
+@[expose] public section
+
 
 open Function Topology Topology.CWComplex Metric Set
 namespace Schesler

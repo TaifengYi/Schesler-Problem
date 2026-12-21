@@ -1,4 +1,9 @@
-import Geometry
+module
+
+public import Geometry
+
+@[expose] public section
+
 open Schesler
 #print axioms Schesler.f_index
 #print axioms Schesler.sigma_index

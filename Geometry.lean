@@ -1,9 +1,14 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import FixedCut
-import RipsComparison
-import FPAscent
+module
+
+public import FixedCut
+public import RipsComparison
+public import FPAscent
+
+@[expose] public section
+
 
 /-!
 # The seven geometric inputs and the unconditional all-degree theorem

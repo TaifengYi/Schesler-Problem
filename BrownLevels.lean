@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import BrownCW
-import BrownDelete
+module
+
+public import BrownCW
+public import BrownDelete
+
+@[expose] public section
+
 
 open Function Topology Metric Schesler.FlagSpace Schesler.Prism Set
 namespace Schesler.DyadicAction.Forest.Stein

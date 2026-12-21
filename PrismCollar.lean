@@ -1,7 +1,12 @@
 /-
 Copyright (c) 2026 Yi Taifeng. Released under the Apache License 2.0.
 -/
-import PrismProduct
+module
+
+public import PrismProduct
+
+@[expose] public section
+
 
 open Metric Set
 
@@ -10,17 +15,17 @@ noncomputable section
 
 variable {X Y S : Type} {j : ℕ}
 
-private def inside (x : Disk j) (h : ‖x.val‖ ≤ 1/2) : Disk j :=
+def inside (x : Disk j) (h : ‖x.val‖ ≤ 1/2) : Disk j :=
   ⟨(2 : ℝ) • x.val,mem_closedBall_zero_iff.mpr (by
     rw [norm_smul,Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
     linarith)⟩
 
-private def outside (x : Disk j) (h : 1/2 ≤ ‖x.val‖) : Rim j :=
+def outside (x : Disk j) (h : 1/2 ≤ ‖x.val‖) : Rim j :=
   ⟨‖x.val‖⁻¹ • x.val,mem_sphere_zero_iff_norm.mpr (by
     rw [norm_smul,Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg _)),
       inv_mul_cancel₀ (by linarith : ‖x.val‖ ≠ 0)])⟩
 
-private def clock (x : Disk j) (h : 1/2 ≤ ‖x.val‖) : unitInterval :=
+def clock (x : Disk j) (h : 1/2 ≤ ‖x.val‖) : unitInterval :=
   ⟨2 - 2 * ‖x.val‖,by constructor <;> linarith [mem_closedBall_zero_iff.mp x.property]⟩
 
 /-- Compress a disk map to the half-radius cube and append a boundary
