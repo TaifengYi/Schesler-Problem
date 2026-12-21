@@ -1,0 +1,8 @@
+Schesler.Circle.extension_unconditional: found all 22 selected steps, no excluded alternatives.
+Schesler.Circle.full_solution: found all 25 selected steps, no excluded alternatives.
+Schesler.Paper.sigma_formula: found all 1 selected steps, no excluded alternatives.
+Schesler.Paper.preimage_formula: found all 1 selected steps, no excluded alternatives.
+Schesler.Paper.primitive_kernel: found all 1 selected steps, no excluded alternatives.
+Schesler.Paper.coordinates: found all 1 selected steps, no excluded alternatives.
+Schesler.Paper.three_answers: found all 4 selected steps, no excluded alternatives.
+Schesler.Paper.clique_formula: found all 3 selected steps, no excluded alternatives.

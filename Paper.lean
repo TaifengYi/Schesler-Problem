@@ -49,14 +49,8 @@ theorem below_q (D : AddSubgroup (Vec d)) (m : ℕ) :
       exact h ⟨weight v, v, hv, rfl, hn⟩)
 
 /-- The full pointwise character space, including zero. -/
-def coordinates (d : ℕ) : (Fin d → ℝ) ≃ₜ realCharacterSpace d where
-  toEquiv := (characterLinearEquiv d).toEquiv
-  continuous_toFun := (continuous_pull d).subtype_mk _
-  continuous_invFun := by
-    apply continuous_pi
-    intro i
-    exact (continuous_apply (embed d (Multiplicative.ofAdd (step (i, false))))).comp
-      continuous_subtypeVal
+def coordinates (d : ℕ) : (Fin d → ℝ) ≃ₜ realCharacterSpace d :=
+  Circle.Short.coordinates Endpoints.no_lift_character d
 
 theorem coordinates_apply (w : Fin d → ℝ) (g : G d) :
     (coordinates d w).val g = evalR w (project d g).toAdd := rfl
@@ -93,7 +87,7 @@ theorem primitive_kernel (v : Vec d) (hv : Primitive v) :
       exact Int.natAbs_eq_zero.mp (Nat.eq_zero_of_le_zero (hi.trans h))
     simp [hv0, pair] at hz
   exact ⟨integral_onto v hv,
-    ((all_degrees_unconditional hd).2.1 v hv _).mpr (by omega), integral_not_fp R v hv⟩
+    ((all_degrees_unconditional hd).2.1 v hv _).mpr (by omega), integral_not_fp_short hd R v hv⟩
 
 /-- The intermediate group P_D in the cycle calculation, before the parity action. -/
 theorem clique_formula (D : AddSubgroup (Vec d)) (m : ℕ) :
@@ -102,7 +96,7 @@ theorem clique_formula (D : AddSubgroup (Vec d)) (m : ℕ) :
     (TypeFP P R m ↔ (m : WithTop ℕ) < q D) := by
   dsimp only
   rw [below_q]
-  have hm := fun s => mark_all s circle_oligo (circleKeep_all brown_input lift_all graph_wreath)
+  have hm := fun s => mark_all s circle_oligo (circleKeep_all brown_input Thompson.lift_via_extension graph_wreath)
     graph_wreath
   have h := circle_lattice_threshold graph_wreath hm hd D m
   exact ⟨h, fun hp => (circle_threshold hd D m).mp

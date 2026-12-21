@@ -11,7 +11,7 @@ ExtendedChallenge.lean:15:8: warning: declaration uses `sorry`
 ExtendedChallenge.lean:18:8: warning: declaration uses `sorry`
 Exporting ExtendedChallenge
 Exporting Geometry
-con-ron: accepted 18577 declarations, 114 axioms justified by the solution Geometry.ndjson (35167 declarations accepted) (--verified)
+con-ron: accepted 18577 declarations, 114 axioms justified by the solution Geometry.ndjson (35592 declarations accepted) (--verified)
 con-ron: theorem Schesler.gauge_criterion justified by the solution
 con-ron: theorem Schesler.stabilizer_projection justified by the solution
 con-ron: theorem Schesler.orbit_threshold justified by the solution

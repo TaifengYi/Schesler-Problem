@@ -2,6 +2,7 @@ module
 import all SolutionCore
 import all Solution
 public import Solution
+public import TupleComparison
 
 open Finset Function Filter
 namespace Schesler.Resolution
@@ -107,6 +108,8 @@ private theorem eventually_exact [Module.Projective R M] (hf : finiteRes G R n M
     rw [δ_sub, δ_sq, sub_zero, cone_boundary p l (fun g => (hz i).2 _ (by simp [hl])),
       LinearMap.comp_apply, hs']
 
+/-- The preceding coefficient induction is an alternative. For the
+ordered cube use the two chain comparisons of Section 6. -/
 private theorem eventually_box (f : Frame K G) (hf : TypeFP G R n) (hn : n ≠ 0)
     (z : I → List G → R)
     (hi : ∀ i g l, z i (l.map (f.inc g * ·)) = z i l)
@@ -115,36 +118,21 @@ private theorem eventually_box (f : Frame K G) (hf : TypeFP G R n) (hn : n ≠ 0
     (t : I → List K) (ht : ∀ i, (t i).length = n)
     (hcom : ∀ i, (t i).Pairwise Commute) :
     ∀ᶠ i in w, box (fun l => z i (l.map f.inc)) (t i) = 0 := by
-  let φ : I → Cochain G R R := fun i l => LinearMap.toSpanSingleton R R (z i l)
-  have hz (i : I) : Invariant f (fun _ => LinearMap.id) (φ i) (n+1) ∧
-      ∀ l, l.length = n+2 → δ (φ i) l = 0 := by
-    constructor
-    · intro g l _ x
-      simp only [φ,hi,LinearMap.id_apply]
-    · intro l hl
-      apply LinearMap.ext
-      intro x
-      rw [δ_eval]
-      change del (fun u => x * z i u) l = 0
-      rw [del_mul, hc i l hl, mul_zero]
-  have ev : ∀ (l : List G) x, ∀ᶠ i in w, ∀ g, φ i (l.map (g * ·)) x = 0 := by
-    intro l x
-    filter_upwards [he l] with i hh g
-    simp only [φ, LinearMap.toSpanSingleton_apply, hh, smul_zero]
-  filter_upwards [eventually_exact hf φ hz ev] with i h
-  obtain ⟨b,hb,_,hδ⟩ := h
-  let u := fun l : List K => b (l.map f.inc) 1
+  filter_upwards [TupleComparison.eventually_exact f.inc f.back f.equiv hf z
+    (fun i k l _ => hi i k l) hc (fun l _ => he l)] with i h
+  obtain ⟨b,hb,hδ⟩ := h
+  let u := fun l : List K => b (l.map f.inc)
   have hu : Fixed u n := by
     intro g l hl
-    have hh := hb g (l.map f.inc) (by simp [hl]) 1
-    simpa only [u, List.map_map, Function.comp_def, map_mul, LinearMap.id_apply] using hh
+    have hh := hb g (l.map f.inc) (by simp [hl])
+    simpa only [u, List.map_map, Function.comp_def, map_mul] using hh
   refine Eq.trans (box_congr (t i) _ (del u) ?_)
     (box_boundary _ (hcom i) u (fun g _ l hl => hu g l (hl.trans (ht i)))
       (fun h => hn (by rw [← ht i, h];rfl)))
   intro l hl
-  have ee := DFunLike.congr_fun (hδ (l.map f.inc) (by simp [hl,ht])) 1
-  rw [δ_eval, del_map _ u f.inc l (fun _ _ => rfl)] at ee
-  simpa only [φ,LinearMap.toSpanSingleton_apply, smul_eq_mul, one_mul] using ee
+  have ee := hδ (l.map f.inc) (by simp [hl,ht])
+  rw [del_map _ u f.inc l (fun _ _ => rfl)] at ee
+  exact ee
 
 end Locality
 variable {H V R M : Type} [Group H] [CommRing R] [Monoid M] {n m : ℕ}

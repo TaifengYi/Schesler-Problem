@@ -1,6 +1,6 @@
 Comparing Challenge with Geometry (2 targets)
 Exporting Challenge
 Exporting Geometry
-con-ron: accepted 14889 declarations, 2 axioms justified by the solution Geometry.ndjson (33288 declarations accepted) (--verified)
+con-ron: accepted 14889 declarations, 2 axioms justified by the solution Geometry.ndjson (30403 declarations accepted) (--verified)
 con-ron: theorem Schesler.Circle.extension_unconditional justified by the solution
 con-ron: theorem Schesler.Circle.full_solution justified by the solution
