@@ -28,6 +28,11 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Push
 public import Mathlib.Data.Finset.Sort
 
+public import Mathlib.Algebra.Ring.Subring.Basic
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.RingTheory.FiniteType
+public import Mathlib.Algebra.Module.Projective
+public import Mathlib.LinearAlgebra.Dimension.Finite
 @[expose] public section
 
 open Finset Function
@@ -1971,6 +1976,1637 @@ theorem schesler_reduction (input : OrderInput) (km : GraphWreathInput) :
   have crit := artin_criterion km
   have h := reduction (ordered_seed input crit) crit
   exact ⟨h,proper_of_single h⟩
+
+
+
+namespace DyadicAction
+
+/-- The subring of dyadic rationals. -/
+abbrev D := ↥(Subring.closure ({(1/2 : ℚ)} : Set ℚ))
+abbrev Points := Set.Ioo (0:D) 1
+
+instance plGroup : Group (D ≃o D) where
+  mul e f := f.trans e
+  one := OrderIso.refl D
+  inv := OrderIso.symm
+  mul_assoc _ _ _ := rfl
+  one_mul _ := rfl
+  mul_one _ := rfl
+  inv_mul_cancel f := OrderIso.ext (funext fun a => f.symm_apply_apply a)
+
+/-- A finite subdivision suffices, and slopes on its pieces are powers of two. -/
+def PL (g : D ≃o D) : Prop :=
+  ∃ s : Finset D, ∀ x y : D, x < y → (∀ t ∈ s, ¬ (x < t ∧ t < y)) →
+    ∃ k : ℤ, ∀ z : D, x ≤ z → z ≤ y →
+      (g z : ℚ) - (g x : ℚ) = (2:ℚ)^k * ((z:ℚ)-(x:ℚ))
+
+def Supported (g : D ≃o D) (a b : D) : Prop :=
+  ∀ x : D, x ≤ a ∨ b ≤ x → g x = x
+
+theorem pl_one : PL 1 := by
+  refine ⟨∅, fun x y _ _ => ⟨0, fun z _ _ => ?_⟩⟩
+  change (z:ℚ) - (x:ℚ) = (2:ℚ)^(0:ℤ) * _
+  rw [zpow_zero, one_mul]
+
+theorem pl_mul {g h : D ≃o D} : PL g → PL h → PL (g*h) := by
+  rintro ⟨s,hs⟩ ⟨t,ht⟩
+  refine ⟨t ∪ s.image h.symm, fun x y hxy hfree => ?_⟩
+  obtain ⟨a,ha⟩ := ht x y hxy (fun z hz => hfree z (mem_union_left _ hz))
+  obtain ⟨b,hb⟩ := hs (h x) (h y) (h.strictMono hxy) (by
+    intro z hz hh
+    apply hfree (h.symm z) (mem_union_right _ (mem_image_of_mem h.symm hz))
+    exact ⟨(h.lt_symm_apply).mpr hh.1,(h.symm_apply_lt).mpr hh.2⟩)
+  refine ⟨b+a, fun z hxz hzy => ?_⟩
+  change (g (h z) : ℚ) - (g (h x) : ℚ) = _
+  rw [hb _ (h.monotone hxz) (h.monotone hzy), ha _ hxz hzy,
+    zpow_add₀ (by norm_num : (2:ℚ) ≠ 0), mul_assoc]
+
+theorem pl_inv {g : D ≃o D} : PL g → PL g⁻¹ := by
+  rintro ⟨s,hs⟩
+  refine ⟨s.image g, fun x y hxy hfree => ?_⟩
+  obtain ⟨a,ha⟩ := hs (g.symm x) (g.symm y) (g.symm.strictMono hxy) (by
+    intro z hz hh
+    apply hfree (g z) (mem_image_of_mem g hz)
+    exact ⟨(g.symm_apply_lt).mp hh.1,(g.lt_symm_apply).mp hh.2⟩)
+  refine ⟨-a, fun z hxz hzy => ?_⟩
+  change (g.symm z : ℚ) - (g.symm x : ℚ) = _
+  have he := ha _ (g.symm.monotone hxz) (g.symm.monotone hzy)
+  rw [g.apply_symm_apply, g.apply_symm_apply] at he
+  rw [he, zpow_neg, inv_mul_cancel_left₀ (zpow_ne_zero _ (by norm_num : (2:ℚ) ≠ 0))]
+
+/-- Thompson's interval group, extended by the identity outside the unit interval. -/
+def F : Subgroup (D ≃o D) where
+  carrier := {g | PL g ∧ Supported g 0 1}
+  one_mem' := ⟨pl_one, fun _ _ => rfl⟩
+  mul_mem' {g h} hg hh := ⟨pl_mul hg.1 hh.1, by
+    intro x hx
+    change g (h x) = x
+    rw [hh.2 x hx,hg.2 x hx]⟩
+  inv_mem' {g} hg := ⟨pl_inv hg.1, by
+    intro x hx
+    change g.symm x = x
+    exact g.injective ((g.apply_symm_apply x).trans (hg.2 x hx).symm)⟩
+
+theorem fixes_zero (g : F) : g.val 0 = 0 := g.property.2 0 (.inl le_rfl)
+theorem fixes_one (g : F) : g.val 1 = 1 := g.property.2 1 (.inr le_rfl)
+
+def restrict (g : F) (x : Points) : Points :=
+  ⟨g.val x.val, (fixes_zero g) ▸ g.val.strictMono x.property.1,
+    (fixes_one g) ▸ g.val.strictMono x.property.2⟩
+
+def action : OrderAction F Points where
+  go g := {
+    toFun := restrict g
+    invFun := restrict g⁻¹
+    left_inv x := Subtype.ext (g.val.symm_apply_apply x.val)
+    right_inv x := Subtype.ext (g.val.apply_symm_apply x.val)
+    map_rel_iff' := g.val.le_iff_le }
+  unit _ := rfl
+  comp _ _ _ := rfl
+
+
+
+/-- Splice two dyadic maps at a common value. -/
+theorem stitch {g h : D ≃o D} (hg : PL g) (hh : PL h) (r : D) (he : g r = h r) :
+    ∃ f : D ≃o D, PL f ∧ (∀ x, x ≤ r → f x = g x) ∧ (∀ x, r ≤ x → f x = h x) := by
+  classical
+  let u (x : D) := if x ≤ r then g x else h x
+  let v (y : D) := if y ≤ g r then g.symm y else h.symm y
+  have left (x : D) (hx : x ≤ r) : u x = g x := ite_eq_left hx
+  have right (x : D) (hx : r ≤ x) : u x = h x := by
+    rcases hx.eq_or_lt with rfl|hxr
+    · exact (left _ le_rfl).trans he
+    · exact ite_eq_right hxr.not_ge
+  have hmono : StrictMono u := by
+    intro x y hxy
+    rcases le_total y r with hy|hy
+    · rw [left _ (hxy.le.trans hy), left _ hy]
+      exact g.strictMono hxy
+    rcases le_total r x with hx|hx
+    · rw [right _ hx, right _ (hx.trans hxy.le)]
+      exact h.strictMono hxy
+    rw [left _ hx,right _ hy]
+    rcases hx.eq_or_lt with e|e
+    · rw [e,he]
+      exact h.strictMono (e ▸ hxy)
+    · exact (g.strictMono e).trans_le (he.le.trans (h.monotone hy))
+  have hright : RightInverse v u := by
+    intro y
+    by_cases hy : y ≤ g r
+    · rw [show v y = g.symm y from ite_eq_left hy, left]
+      · exact g.apply_symm_apply y
+      · exact g.le_iff_le.mp (by simpa using hy)
+    · rw [show v y = h.symm y from ite_eq_right hy,right]
+      · exact h.apply_symm_apply y
+      · apply h.le_iff_le.mp
+        rw [h.apply_symm_apply,←he]
+        exact le_of_not_ge hy
+  let f : D ≃o D := {
+    toFun := u
+    invFun := v
+    left_inv := fun x => hmono.injective (hright (u x))
+    right_inv := hright
+    map_rel_iff' := hmono.le_iff_le }
+  refine ⟨f, ?_,left,right⟩
+  obtain ⟨s,hs⟩ := hg
+  obtain ⟨t,ht⟩ := hh
+  refine ⟨insert r (s ∪ t), fun x y hxy hfree => ?_⟩
+  by_cases hy : y ≤ r
+  · obtain ⟨k,hk⟩ := hs x y hxy (fun z hz => hfree z (mem_insert_of_mem (mem_union_left _ hz)))
+    refine ⟨k,fun z hxz hzy => ?_⟩
+    change (u z : ℚ) - (u x : ℚ) = _
+    rw [left z (hzy.trans hy), left x (hxy.le.trans hy)]
+    exact hk z hxz hzy
+  · have hx : r ≤ x := le_of_not_gt (fun hxr => hfree r (mem_insert_self ..) ⟨hxr,lt_of_not_ge hy⟩)
+    obtain ⟨k,hk⟩ := ht x y hxy (fun z hz => hfree z (mem_insert_of_mem (mem_union_right _ hz)))
+    refine ⟨k,fun z hxz hzy => ?_⟩
+    change (u z : ℚ) - (u x : ℚ) = _
+    rw [right z (hx.trans hxz), right x hx]
+    exact hk z hxz hzy
+
+theorem dy_pow_mem (k : ℤ) : (2:ℚ)^k ∈ Subring.closure ({(1/2 : ℚ)} : Set ℚ) := by
+  let S := Subring.closure ({(1/2 : ℚ)} : Set ℚ)
+  have h2 : (2:ℚ) ∈ S := by
+    simp [S]
+  have hi : (2:ℚ)⁻¹ ∈ S := by
+    rw [← one_div]
+    exact Subring.subset_closure (Set.mem_singleton _)
+  cases k with
+  | ofNat n =>
+    change (2:ℚ)^(n:ℤ) ∈ S
+    rw [zpow_natCast]
+    exact S.pow_mem h2 n
+  | negSucc n =>
+    change (2:ℚ)^(-((n+1:ℕ):ℤ)) ∈ S
+    rw [zpow_neg,zpow_natCast,←inv_pow]
+    exact S.pow_mem hi _
+
+def powTwo (k : ℤ) : D := ⟨(2:ℚ)^k,dy_pow_mem k⟩
+
+private theorem pow_cancel (k : ℤ) : powTwo (-k) * powTwo k = 1 := by
+  apply Subtype.ext
+  change (2:ℚ)^(-k) * (2:ℚ)^k = 1
+  rw [zpow_neg,inv_mul_cancel₀ (zpow_ne_zero _ (by norm_num : (2:ℚ) ≠ 0))]
+
+private theorem affine (a c : D) (k : ℤ) :
+    ∃ g : D ≃o D, PL g ∧ ∀ x, g x = c + powTwo k * (x - a) := by
+  have hpos : (0:ℚ) < (2:ℚ)^k := zpow_pos (by norm_num) _
+  let u (x : D) := c + powTwo k * (x-a)
+  let v (x : D) := a + powTwo (-k) * (x-c)
+  have hmono : StrictMono u := by
+    intro x y h
+    change (c:ℚ) + (2:ℚ)^k * ((x:ℚ)-(a:ℚ)) < (c:ℚ) + (2:ℚ)^k * ((y:ℚ)-(a:ℚ))
+    have hh : (x:ℚ) < (y:ℚ) := h
+    exact add_lt_add_right (mul_lt_mul_of_pos_left (sub_lt_sub_right hh (a:ℚ)) hpos) _
+  let g : D ≃o D := {
+    toFun := u
+    invFun := v
+    left_inv := by
+      intro x
+      dsimp [u,v]
+      rw [add_sub_cancel_left,←mul_assoc,pow_cancel,one_mul,add_sub_cancel]
+    right_inv := by
+      intro x
+      dsimp [u,v]
+      rw [add_sub_cancel_left,←mul_assoc,mul_comm (powTwo k),pow_cancel,one_mul,add_sub_cancel]
+    map_rel_iff' := hmono.le_iff_le }
+  refine ⟨g, ⟨∅,fun x y _ _ => ⟨k,fun z _ _ => ?_⟩⟩,fun _ => rfl⟩
+  change (c:ℚ) + (2:ℚ)^k * ((z:ℚ)-(a:ℚ)) - ((c:ℚ) + (2:ℚ)^k * ((x:ℚ)-(a:ℚ))) = _
+  ring
+
+/-- Interpolation with two adjacent slopes, joining a to c and b to d. -/
+theorem segment {a b c d : D} (hab : a < b) (hcd : c < d) :
+    ∃ g : D ≃o D, PL g ∧ g a = c ∧ g b = d := by
+  have hx : 0 < (b:ℚ)-(a:ℚ) := sub_pos.mpr hab
+  have hy : 0 < (d:ℚ)-(c:ℚ) := sub_pos.mpr hcd
+  obtain ⟨k,hk,hk'⟩ := exists_mem_Ico_zpow (div_pos hy hx) (by norm_num : (1:ℚ) < 2)
+  have hk1 := (le_div_iff₀ hx).mp hk
+  have hk2 := (div_lt_iff₀ hx).mp hk'
+  have hne : (2:ℚ) ≠ 0 := by norm_num
+  rw [zpow_add₀ hne,zpow_one] at hk2
+  have hp : 0 < (2:ℚ)^k := zpow_pos (by norm_num) _
+  let p := a + powTwo (-k) * (d-c) - (b-a)
+  have ep : (p:ℚ) = (a:ℚ) + (((d:ℚ)-(c:ℚ)) / (2:ℚ)^k) - ((b:ℚ)-(a:ℚ)) := by
+    change (a:ℚ) + (2:ℚ)^(-k) * _ - _ = _
+    rw [zpow_neg,div_eq_mul_inv ((d:ℚ)-(c:ℚ)),mul_comm ((2:ℚ)^k)⁻¹]
+    rfl
+  have hap : a ≤ p := by
+    change (a:ℚ) ≤ (p:ℚ)
+    rw [ep]
+    have hl := (le_div_iff₀ hp).mpr (show ((b:ℚ)-(a:ℚ))*2^k ≤ (d:ℚ)-(c:ℚ) by
+      rw [mul_comm]
+      exact hk1)
+    linarith
+  have hpb : p ≤ b := by
+    change (p:ℚ) ≤ (b:ℚ)
+    rw [ep]
+    have hu := (div_lt_iff₀ hp).mpr (show (d:ℚ)-(c:ℚ) < 2*((b:ℚ)-(a:ℚ))*2^k by
+      linarith)
+    linarith
+  obtain ⟨g,hg,eg⟩ := affine a c (k+1)
+  obtain ⟨h,hh,eh⟩ := affine b d k
+  have pe : powTwo (k+1) = powTwo k + powTwo k := by
+    apply Subtype.ext
+    change (2:ℚ)^(k+1) = (2:ℚ)^k + (2:ℚ)^k
+    rw [zpow_add₀ hne,zpow_one,mul_two]
+  have fit : g p = h p := by
+    rw [eg,eh,pe]
+    have hc : powTwo k * powTwo (-k) = 1 := (mul_comm ..).trans (pow_cancel k)
+    dsimp [p]
+    linear_combination (d-c) * hc
+  obtain ⟨f,hf,hl,hr⟩ := stitch hg hh p fit
+  refine ⟨f,hf,?_,?_⟩
+  · rw [hl a hap,eg,sub_self,mul_zero,add_zero]
+  · rw [hr b hpb,eh,sub_self,mul_zero,add_zero]
+
+
+
+/-- Build a piecewise linear increasing bijection from a finite order pattern.
+The right endpoint is allowed to vary in the recursion. -/
+private theorem interpolateBelow {I : Type} (x y : I → Points)
+    (h : ∀ i j, x i ≤ x j ↔ y i ≤ y j) (s : Finset I) (b d : D)
+    (hb : 0 < b) (hd : 0 < d)
+    (hx : ∀ i ∈ s, (x i).val < b) (hy : ∀ i ∈ s, (y i).val < d) :
+    ∃ g : D ≃o D, PL g ∧ g 0 = 0 ∧ g b = d ∧
+      ∀ i ∈ s, g (x i).val = (y i).val := by
+  classical
+  induction s using Finset.strongInductionOn generalizing b d with
+  | _ s ih =>
+    rcases s.eq_empty_or_nonempty with rfl|hs
+    · obtain ⟨g,hg,h0,h1⟩ := segment hb hd
+      exact ⟨g,hg,h0,h1,fun _ hi => (notMem_empty _ hi).elim⟩
+    obtain ⟨i,hi,hmax⟩ := s.exists_max_image x hs
+    let t := s.filter (fun j => x j < x i)
+    have hsub : t ⊂ s := (ssubset_iff_of_subset (filter_subset _ _)).mpr
+      ⟨i,hi,by simp⟩
+    have hx' : ∀ j ∈ t, (x j).val < (x i).val :=
+      fun _ hj => (mem_filter.mp hj).2
+    have hy' : ∀ j ∈ t, (y j).val < (y i).val := by
+      intro j hj
+      have hh : x j < x i := hx' j hj
+      exact lt_of_not_ge (fun e => hh.not_ge ((h i j).mpr e))
+    obtain ⟨g,hg,h0,h1,hg'⟩ := ih t hsub _ _ (x i).property.1 (y i).property.1 hx' hy'
+    obtain ⟨f,hf,h2,h3⟩ := segment (hx i hi) (hy i hi)
+    obtain ⟨u,hu,hl,hr⟩ := stitch hg hf (x i).val (h1.trans h2.symm)
+    refine ⟨u,hu,(hl 0 (x i).property.1.le).trans h0,(hr b (hx i hi).le).trans h3,?_⟩
+    intro j hj
+    rw [hl _ (hmax _ hj)]
+    rcases (hmax _ hj).lt_or_eq with hlt|heq
+    · exact hg' _ (mem_filter.mpr ⟨hj,hlt⟩)
+    · have he : y j = y i := le_antisymm ((h j i).mp heq.le) ((h i j).mp heq.ge)
+      rw [heq,he,h1]
+
+/-- Thompson's group realizes every common weak order type, including repetitions. -/
+theorem interpolate {I : Type} [Fintype I] (x y : I → Points)
+    (h : ∀ i j, x i ≤ x j ↔ y i ≤ y j) :
+    ∃ g : F, ∀ i, action.go g (x i) = y i := by
+  have h01 : (0:D) < 1 := show (0:ℚ) < 1 from zero_lt_one
+  obtain ⟨g,hg,h0,h1,hg'⟩ := interpolateBelow x y h univ 1 1 h01 h01
+    (fun i _ => (x i).property.2) (fun i _ => (y i).property.2)
+  obtain ⟨f,hf,hl,hr⟩ := stitch pl_one hg 0 h0.symm
+  obtain ⟨u,hu,ul,ur⟩ := stitch hf pl_one 1 ((hr 1 h01.le).trans h1)
+  have hsup : Supported u 0 1 := by
+    intro a ha
+    rcases ha with hle|hge
+    · exact (ul a (hle.trans h01.le)).trans (hl a hle)
+    · exact ur a hge
+  refine ⟨⟨u,hu,hsup⟩, fun i => Subtype.ext ?_⟩
+  change u (x i).val = (y i).val
+  rw [ul _ (x i).property.2.le, hr _ (x i).property.1.le, hg' i (mem_univ _)]
+
+theorem oligo : Oligo (Set.range action.go) := by
+  classical
+  intro n
+  let seq (p : (Fin n → Points) × (Fin n → Points)) : Fin n ⊕ Fin n → Points :=
+    Sum.elim p.1 p.2
+  let code (p : (Fin n → Points) × (Fin n → Points)) (i j : Fin n ⊕ Fin n) :=
+    decide (seq p i ≤ seq p j)
+  let e := Fintype.equivFin ((Fin n ⊕ Fin n) → (Fin n ⊕ Fin n) → Bool)
+  refine ⟨_,fun a => e (code a),fun p q he => ?_⟩
+  have he' := e.injective he
+  obtain ⟨g,hg⟩ := interpolate (seq p) (seq q) (by
+    intro i j
+    have hh := congrFun (congrFun he' i) j
+    simpa [code] using hh)
+  exact ⟨action.go g, ⟨g,rfl⟩,fun i => hg (.inl i),fun i => hg (.inr i)⟩
+
+theorem infinite_points : Infinite Points := by
+  let half : D := ⟨1/2,Subring.subset_closure (Set.mem_singleton _)⟩
+  have hh : (0:D) < half ∧ half < 1 := by
+    change (0:ℚ) < 1/2 ∧ (1:ℚ)/2 < 1
+    norm_num
+  let : Nonempty Points := ⟨⟨half, hh⟩⟩
+  let : NoMaxOrder Points := by
+    constructor
+    intro x
+    let y := (x.val + 1) * half
+    have hx : (x.val:ℚ) < 1 := x.property.2
+    have hy : x.val < y := by
+      change (x.val:ℚ) < ((x.val:ℚ)+1) * (1/2)
+      linarith
+    have hz : y < 1 := by
+      change ((x.val:ℚ)+1) * (1/2) < 1
+      linarith
+    exact ⟨⟨y,x.property.1.trans hy,hz⟩,hy⟩
+  infer_instance
+
+
+
+
+/-- A subgroup on an arbitrary dyadic interval with internal marked points.
+For an empty set this is a rescaled copy of Thompson's group. -/
+private def block (a b : D) (s : Finset D) : Subgroup (D ≃o D) where
+  carrier := {g | PL g ∧ Supported g a b ∧ ∀ x ∈ s, g x = x}
+  one_mem' := ⟨F.one_mem.1, fun _ _ => rfl, fun _ _ => rfl⟩
+  mul_mem' {g h} hg hh := by
+    refine ⟨pl_mul hg.1 hh.1, ?_, ?_⟩
+    · intro y hy
+      change g (h y) = y
+      rw [hh.2.1 y hy, hg.2.1 y hy]
+    · intro y hy
+      change g (h y) = y
+      rw [hh.2.2 y hy, hg.2.2 y hy]
+  inv_mem' {g} hg := by
+    refine ⟨pl_inv hg.1, ?_, ?_⟩
+    · intro y hy
+      exact g.symm_apply_eq.mpr (hg.2.1 y hy).symm
+    · intro y hy
+      exact g.symm_apply_eq.mpr (hg.2.2 y hy).symm
+
+private theorem clip_left {g : D ≃o D} {x : D} (hx : g x = x) (hp : PL g) :
+    ∃ f : D ≃o D, PL f ∧ (∀ y, y ≤ x → f y = g y) ∧ (∀ y, x ≤ y → f y = y) := by
+  exact stitch hp pl_one x hx
+
+private theorem block_conj {a b c d : D} {g h : D ≃o D} (_hg : PL g)
+    (ha : g a = c) (hb : g b = d) (hh : Supported h a b) :
+    Supported (g * h * g⁻¹) c d := by
+  intro y hy
+  have h' : g.symm y ≤ a ∨ b ≤ g.symm y := by
+    rw [g.symm_apply_le, g.le_symm_apply, ha,hb]
+    exact hy
+  change g (h (g.symm y)) = y
+  rw [hh _ h',g.apply_symm_apply]
+
+private theorem atom_equiv {a b : D} (h : a < b) :
+    Nonempty (block a b ∅ ≃* F) := by
+  obtain ⟨g,hg,ha,hb⟩ := segment h (show (0 : D) < 1 from (show (0 : ℚ) < 1 from zero_lt_one))
+  have ha' : (g⁻¹) 0 = a := g.symm_apply_eq.mpr ha.symm
+  have hb' : (g⁻¹) 1 = b := g.symm_apply_eq.mpr hb.symm
+  refine ⟨{
+    toFun := fun f => ⟨g * f.val * g⁻¹,pl_mul (pl_mul hg f.property.1) (pl_inv hg),
+      block_conj hg ha hb f.property.2.1⟩
+    invFun := fun f => ⟨g⁻¹ * f.val * g,pl_mul (pl_mul (pl_inv hg) f.property.1) hg,
+      by simpa only [inv_inv] using block_conj (pl_inv hg) ha' hb' f.property.2,
+      fun _ hx => False.elim (notMem_empty _ hx)⟩
+    left_inv := ?_
+    right_inv := ?_
+    map_mul' := ?_
+  }⟩
+  · intro f
+    apply Subtype.ext
+    change g⁻¹ * (g * f.val * g⁻¹) * g = f.val
+    simp [mul_assoc]
+  · intro f
+    apply Subtype.ext
+    change g * (g⁻¹ * f.val * g) * g⁻¹ = f.val
+    simp [mul_assoc]
+  · intro f h
+    apply Subtype.ext
+    change g * (f.val * h.val) * g⁻¹ = (g * f.val * g⁻¹) * (g * h.val * g⁻¹)
+    simp [mul_assoc]
+
+
+private theorem sep_comm {a b x : D} {u v : D ≃o D}
+    (hu : Supported u a x) (hv : Supported v x b) : u * v = v * u := by
+  apply OrderIso.ext
+  funext y
+  change u (v y) = v (u y)
+  rcases le_total y x with h | h
+  · have h' : u y ≤ x := (u.monotone h).trans (hu _ (.inr le_rfl)).le
+    rw [hv y (.inl h), hv _ (.inl h')]
+  · have h' : x ≤ v y := (hv _ (.inl le_rfl)).ge.trans (v.monotone h)
+    rw [hu y (.inr h), hu _ (.inr h')]
+
+/-- Splicing supported maps at one fixed point. -/
+private theorem split_block {a b x : D} {s : Finset D}
+    (ha : a < x) (hb : x < b) (hs : ∀ y ∈ s, x < y) :
+    Nonempty (block a b (insert x s) ≃* (block a x ∅ × block x b s)) := by
+  let splice : (block a x ∅ × block x b s) →* block a b (insert x s) :=
+    MonoidHom.mk' (fun t => ⟨t.1.val * t.2.val,pl_mul t.1.property.1 t.2.property.1,by
+      intro y hy
+      change t.1.val (t.2.val y) = y
+      rcases hy with h | h
+      · rw [t.2.property.2.1 y (.inl (h.trans ha.le)), t.1.property.2.1 y (.inl h)]
+      · rw [t.2.property.2.1 y (.inr h), t.1.property.2.1 y (.inr (hb.le.trans h))],
+      by
+      intro y hy
+      change t.1.val (t.2.val y) = y
+      rcases mem_insert.mp hy with rfl | h
+      · rw [t.2.property.2.1 _ (.inl le_rfl), t.1.property.2.1 _ (.inr le_rfl)]
+      · rw [t.2.property.2.2 y h, t.1.property.2.1 y (.inr (hs _ h).le)]⟩)
+    (by
+      intro u v
+      apply Subtype.ext
+      change u.1.val * v.1.val * (u.2.val * v.2.val) = u.1.val * u.2.val * (v.1.val * v.2.val)
+      rw [← mul_assoc, mul_assoc u.1.val, sep_comm v.1.property.2.1 u.2.property.2.1, mul_assoc,
+        mul_assoc, mul_assoc])
+  refine ⟨(MulEquiv.ofBijective splice ⟨?_,?_⟩).symm⟩
+  · intro u v e
+    have he : u.1.val * u.2.val = v.1.val * v.2.val := congrArg Subtype.val e
+    have h1 : u.1.val = v.1.val := by
+      apply OrderIso.ext
+      funext y
+      rcases le_total y x with h | h
+      · have he' := DFunLike.congr_fun he y
+        change u.1.val (u.2.val y) = v.1.val (v.2.val y) at he'
+        rwa [u.2.property.2.1 y (.inl h), v.2.property.2.1 y (.inl h)] at he'
+      · rw [u.1.property.2.1 y (.inr h), v.1.property.2.1 y (.inr h)]
+    rw [h1] at he
+    exact Prod.ext (Subtype.ext h1) (Subtype.ext (mul_left_cancel he))
+  · intro g
+    have hx := g.property.2.2 x (mem_insert_self x s)
+    obtain ⟨f,hf,hl,hr⟩ := clip_left hx g.property.1
+    have hL : f ∈ block a x ∅ := by
+      refine ⟨hf,?_,fun _ hy => False.elim (notMem_empty _ hy)⟩
+      intro y hy
+      rcases hy with h | h
+      · exact (hl _ (h.trans ha.le)).trans (g.property.2.1 y (.inl h))
+      · exact hr _ h
+    have hR : f⁻¹ * g.val ∈ block x b s := by
+      refine ⟨pl_mul (pl_inv hf) g.property.1, ?_, ?_⟩
+      · intro y hy
+        apply f.symm_apply_eq.mpr
+        rcases hy with h | h
+        · exact (hl y h).symm
+        · exact (g.property.2.1 y (.inr h)).trans (hr y (hb.le.trans h)).symm
+      · intro y hy
+        apply f.symm_apply_eq.mpr
+        exact (g.property.2.2 y (mem_insert_of_mem hy)).trans (hr y (hs _ hy).le).symm
+    refine ⟨(⟨f,hL⟩,⟨_,hR⟩),Subtype.ext ?_⟩
+    change f * (f⁻¹ * g.val) = g.val
+    exact mul_inv_cancel_left _ _
+
+
+private def oneCopy : F ≃* (Fin 1 → F) where
+  toFun f _ := f
+  invFun u := u 0
+  left_inv _ := rfl
+  right_inv u := funext fun i => congrArg u (Subsingleton.elim (0 : Fin 1) i)
+  map_mul' _ _ := rfl
+
+private def anotherCopy (n : ℕ) : F × (Fin n → F) ≃* (Fin (n+1) → F) :=
+  { Fin.consEquiv (fun _ : Fin (n+1) => F) with
+    map_mul' := by
+      intro a b
+      funext i
+      cases i using Fin.cases with
+      | zero => rfl
+      | succ i => rfl }
+
+private theorem split_many (s : Finset D) {a b : D} (hab : a < b)
+    (hs : ∀ y ∈ s, a < y ∧ y < b) : Nonempty (block a b s ≃* (Fin (s.card+1) → F)) := by
+  induction s using Finset.strongInductionOn generalizing a with
+  | _ s ih =>
+    by_cases h : s.Nonempty
+    · let x := s.min' h
+      have hx : x ∈ s := min'_mem s h
+      have hxs : ∀ y ∈ s.erase x, x < y := by
+        intro y hy
+        obtain ⟨hyx,hy⟩ := mem_erase.mp hy
+        exact lt_of_le_of_ne (min'_le _ _ hy) (Ne.symm hyx)
+      obtain ⟨hax,hxb⟩ := hs _ hx
+      obtain ⟨e⟩ := split_block hax hxb hxs
+      rw [insert_erase hx] at e
+      obtain ⟨el⟩ := atom_equiv hax
+      obtain ⟨er⟩ := ih _ (erase_ssubset hx) hxb (fun y hy =>
+        ⟨hxs _ hy, (hs y (mem_of_mem_erase hy)).2⟩)
+      rw [← card_erase_add_one hx]
+      exact ⟨(e.trans (MulEquiv.prodCongr el er)).trans (anotherCopy _)⟩
+    · rw [not_nonempty_iff_eq_empty.mp h,card_empty]
+      obtain ⟨e⟩ := atom_equiv hab
+      exact ⟨e.trans oneCopy⟩
+
+private def forgetSubtype (s : Finset Points) :
+    keep action s ≃* block 0 1 (s.image (fun x => x.val)) where
+  toFun g := ⟨g.val.val,g.val.property.1,g.val.property.2,by
+    intro y hy
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp hy
+    exact congrArg Subtype.val (g.property x hx)⟩
+  invFun g := ⟨⟨g.val,g.property.1,g.property.2.1⟩,fun x hx =>
+    Subtype.ext (g.property.2.2 x.val (mem_image_of_mem (fun x : Points => x.val) hx))⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_mul' _ _ := rfl
+
+theorem stabilizer_exists (s : Finset Points) :
+    Nonempty (keep action s ≃* (Fin (s.card+1) → F)) := by
+  have h := split_many (s.image (fun x => x.val)) (a := 0) (b := 1)
+    (show (0 : ℚ) < 1 from zero_lt_one) (by
+      intro y hy
+      obtain ⟨x,_,rfl⟩ := mem_image.mp hy
+      exact x.property)
+  rw [card_image_of_injective _ (fun _ _ e => Subtype.ext e)] at h
+  exact ⟨(forgetSubtype s).trans (Classical.choice h)⟩
+
+/-- The finite pointwise stabilizer is the product of one copy of Thompson's
+group for every gap between consecutive marked points and endpoints. -/
+def stabilizer (s : Finset Points) : keep action s ≃* (Fin (s.card+1) → F) :=
+  Classical.choice (stabilizer_exists s)
+
+/-- The finite powers version of Brown's finiteness input. -/
+def BrownInput : Prop := ∀ r : ℕ, AllF (Fin (r+1) → F)
+
+theorem pointwise_all (hb : BrownInput) (s : Finset Points) : AllF (keep action s) := by
+  intro m
+  obtain ⟨Y,t,t2,conn,cw,hc,⟨y,⟨f⟩⟩,he⟩ := hb s.card m
+  exact ⟨Y,t,t2,conn,cw,hc,⟨y,⟨f.trans (stabilizer s).symm⟩⟩,he⟩
+
+
+
+/-- The concrete group supplies the ordered seed once its powers are of type F∞. -/
+theorem order_input (brown : BrownInput) : OrderInput :=
+  ⟨Points, F, inferInstance, infinite_points, inferInstance, action, oligo, pointwise_all brown⟩
+
+theorem concrete_orbits (n : ℕ) :
+    Surjective (character action (slope n)) ∧
+    ∀ m, OrbitTest (arrows action 2) (coord action (slope n)).ker m ↔ m ≤ n := by
+  let : Infinite Points := infinite_points
+  exact epimorphism_and_orbits action oligo n
+
+theorem concrete_reduction (brown : BrownInput) (km : GraphWreathInput) :
+    SingleGroup ∧ ProperFamily :=
+  schesler_reduction (order_input brown) km
+
+end DyadicAction
+
+
+section Geometric
+variable {G Y : Type}
+
+/-- Nonzero real characters with the topology of pointwise convergence. -/
+def RealCharacter (G : Type) [Group G] (χ : G → ℝ) : Prop :=
+  (∀ g h, χ (g*h) = χ g + χ h) ∧ ∃ g, χ g ≠ 0
+
+/-- Sphere maps into V in dimensions strictly below m are nullhomotopic
+in W. The cube boundary is the unit sphere for the sup norm. -/
+def Fills [TopologicalSpace Y] (m : ℕ) (V W : Set Y) : Prop :=
+  ∀ k : ℕ, k < m → ∀ f : ↥(Metric.sphere (0 : Fin (k+1) → ℝ) 1) → Y,
+    Continuous f → (∀ x, f x ∈ V) →
+    ∃ (y : Y) (h : unitInterval × ↥(Metric.sphere (0 : Fin (k+1) → ℝ) 1) → Y),
+      Continuous h ∧ (∀ x, h (0,x) = f x) ∧ (∀ x, h (1,x) = y) ∧ ∀ p, h p ∈ W
+
+/-- A free proper cellular action with finitely many orbits of cells in
+each dimension, preserving the parametrizations of characteristic maps. -/
+def FiniteCellAction (G : Type) [Group G] [TopologicalSpace Y]
+    (cw : Topology.CWComplex (Set.univ : Set Y)) (r : G → Y → Y) : Prop :=
+  (∀ y, r 1 y = y) ∧ (∀ a b y, r (a*b) y = r a (r b y)) ∧
+  (∀ a, Continuous (r a)) ∧ (∀ a y, r a y = y → a = 1) ∧
+  (∀ K : Set Y, IsCompact K → {a | ∃ y ∈ K, r a y ∈ K}.Finite) ∧
+  (∀ a n (i : cw.cell n), ∃ j : cw.cell n, ∀ x ∈ Metric.closedBall 0 1,
+    r a (cw.map n i x) = cw.map n j x) ∧
+  (∀ n, Few (fun i j : cw.cell n => ∃ a, ∀ x ∈ Metric.closedBall 0 1,
+    r a (cw.map n i x) = cw.map n j x))
+
+/-- Geometric homotopical Sigma, with essentially connected superlevels. -/
+def InSigma (G : Type) [Group G] (χ : G → ℝ) (m : ℕ) : Prop :=
+  RealCharacter G χ ∧ (m = 0 ∨
+    ∃ (Y : Type) (_ : TopologicalSpace Y) (_ : T2Space Y)
+      (cw : Topology.CWComplex (Set.univ : Set Y)) (r : G → Y → Y) (h : Y → ℝ),
+      Nonempty Y ∧ (∀ i > m, IsEmpty (cw.cell i)) ∧
+      Fills m (Set.univ : Set Y) Set.univ ∧ FiniteCellAction G cw r ∧
+      Continuous h ∧ (∀ g y, h (r g y) = χ g + h y) ∧
+      ∀ t : ℝ, ∃ u ≤ t, Fills m {y | t ≤ h y} {y | u ≤ h y})
+
+/-- Openness relative to nonzero characters. -/
+def LimitOpen (G : Type) [Group G] : Prop :=
+  ∃ s : Set (G → ℝ), IsOpen s ∧ ∀ χ, RealCharacter G χ → (χ ∈ s ↔ ∀ m, InSigma G χ m)
+
+/-- All three properties on the same group. -/
+def ThreeProperties (G : Type) [Group G] : Prop :=
+  AllF G ∧ (∀ m, ∃ χ, InSigma G χ m ∧ ¬ InSigma G χ (m+1)) ∧ ¬ LimitOpen G ∧
+    ∃ H : ℕ → Subgroup G, Injective H ∧
+    ∀ n, (H n).index = n+2 ∧ H n ≠ ⊤ ∧ ∃ f : H n →* Multiplicative ℤ,
+      Surjective f ∧ TypeF f.ker n ∧ ¬ TypeF f.ker (n+1)
+
+end Geometric
+
+/-- Discrete kernel criterion in the direction used for exclusions. -/
+def DiscreteInput : Prop :=
+  ∀ (G : Type) [Group G] (χ : G →* Multiplicative ℤ), AllF G → Surjective χ →
+    ∀ m, InSigma G (fun g => ((χ g).toAdd : ℝ)) m →
+      InSigma G (fun g => -((χ g).toAdd : ℝ)) m → TypeF χ.ker m
+
+/-- Sufficient condition from nonzero central values on clique stabilizers. -/
+def CentralActionInput : Prop :=
+  ∀ (H V : Type) [Group H] (L : GraphAction H V) (χ : H → ℝ) (m : ℕ),
+    AllF (ProductGroup L) → RealCharacter H χ → OrbitTest L ⊤ m →
+    (∀ n, ∀ a : Fin n → V, AllF (pointFix L ⊤ a)) →
+    (∀ n ≤ m, ∀ a : Cliques L n, ∃ g : pointFix L ⊤ a.val,
+        χ g.val ≠ 0 ∧ ∀ t, Commute g t) →
+    InSigma (ProductGroup L) (fun g => χ g.right) m
+
+/-- Real character from a translation covector. -/
+def realLift (A : OrderAction U X) (w : Fin d → ℝ) (g : Ambient A d) : ℝ :=
+  evalR w (Z g.right)
+
+
+section SigmaInvariance
+variable {G K : Type} [Group G] [Group K]
+
+private theorem sigma_pullback (e : K ≃* G) {χ : G → ℝ} (hc : InSigma G χ m) :
+    InSigma K (fun g => χ (e g)) m := by
+  obtain ⟨⟨ha,x,hx⟩,h⟩ := hc
+  refine ⟨⟨fun g k => by simp only [map_mul,ha],e.symm x,by simpa using hx⟩,?_⟩
+  rcases h with hz|⟨Y,tY,t2,cw,r,u,hY,hd,hf,⟨h1,hm,hc,free,proper,cell,orb⟩,hu,he,hfill⟩
+  · exact Or.inl hz
+  right
+  refine ⟨Y,tY,t2,cw,(fun g => r (e g)),u,hY,hd,hf,?_,hu,fun g => he (e g),hfill⟩
+  refine ⟨fun y => by simp only [map_one,h1],fun a b y => by simp only [map_mul,hm],
+    fun a => hc (e a),fun a y hy => e.injective ((free _ y hy).trans (map_one e).symm),
+    fun S hS => ?_,fun a => cell (e a),fun n => ?_⟩
+  · exact (proper S hS).preimage e.injective.injOn
+  · obtain ⟨k,f,h⟩ := orb n
+    refine ⟨k,f,fun a b h' => ?_⟩
+    obtain ⟨g,hg⟩ := h a b h'
+    exact ⟨e.symm g,by simpa using hg⟩
+
+/-- The geometric condition is invariant under group isomorphism. -/
+theorem sigma_precomp (e : K ≃* G) (χ : G → ℝ) (m : ℕ) :
+    InSigma K (fun g => χ (e g)) m ↔ InSigma G χ m := by
+  refine ⟨fun h => ?_,sigma_pullback e⟩
+  simpa using sigma_pullback e.symm h
+
+private theorem sigma_dilate {χ : G → ℝ} {t : ℝ} (ht : 0 < t) (hc : InSigma G χ m) :
+    InSigma G (fun g => t * χ g) m := by
+  obtain ⟨⟨ha,x,hx⟩,h⟩ := hc
+  refine ⟨⟨fun g k => by simp only [ha,mul_add],x,mul_ne_zero ht.ne' hx⟩,?_⟩
+  rcases h with hz|⟨Y,tY,t2,cw,r,u,hY,hd,hf,ha,hu,he,hfill⟩
+  · exact Or.inl hz
+  right
+  refine ⟨Y,tY,t2,cw,r,(fun y => t * u y),hY,hd,hf,ha,continuous_const.mul hu,
+    fun g y => by simp only [he,mul_add],fun a => ?_⟩
+  obtain ⟨b,hb,hf'⟩ := hfill (a/t)
+  refine ⟨t*b,(mul_comm t b).trans_le ((le_div_iff₀ ht).mp hb),?_⟩
+  have hs : {y | a ≤ t * u y} = {y | a/t ≤ u y} := by
+    ext y
+    simp only [Set.mem_ofPred_eq,div_le_iff₀ ht,mul_comm t]
+  have ht' : {y | t*b ≤ t*u y} = {y | b ≤ u y} := by
+    ext y
+    exact mul_le_mul_iff_right₀ ht
+  rw [hs,ht']
+  exact hf'
+
+/-- Positive changes of scale preserve the filtration condition. -/
+theorem sigma_scale (χ : G → ℝ) {t : ℝ} (ht : 0 < t) (m : ℕ) :
+    InSigma G (fun g => t * χ g) m ↔ InSigma G χ m := by
+  refine ⟨fun h => ?_,sigma_dilate ht⟩
+  simpa only [← mul_assoc,inv_mul_cancel₀ ht.ne',one_mul] using sigma_dilate (inv_pos.mpr ht) h
+end SigmaInvariance
+
+
+
+section Antipode
+
+variable (A : OrderAction U X)
+
+def flipArrow (a : Arrow X d) : Arrow X d := { a with k := -a.k }
+
+def flipActors (g : Actors A d) : Actors A d :=
+  (⟨g.1.left⁻¹,g.1.right⟩,g.2⁻¹)
+
+theorem flipActors_mul (g h : Actors A d) :
+    flipActors A (g*h) = flipActors A g * flipActors A h := by
+  apply Prod.ext
+  · apply SemidirectProduct.ext
+    · change (g.1.left * gauges A g.1.right h.1.left)⁻¹ =
+        g.1.left⁻¹ * gauges A g.1.right h.1.left⁻¹
+      rw [mul_inv_rev,map_inv,mul_comm]
+    · rfl
+  · change (g.2*h.2)⁻¹ = g.2⁻¹ * h.2⁻¹
+    rw [mul_inv_rev,mul_comm]
+
+theorem flip_shift (g : Actors A d) (a : Arrow X d) :
+    flipArrow (shift A g a) = shift A (flipActors A g) (flipArrow a) := by
+  refine Arrow.ext rfl rfl rfl rfl ?_
+  have hb : B (flipActors A g) = -B g := rfl
+  have hz : Z (flipActors A g) = -Z g := rfl
+  have hr : (flipActors A g).1.right = g.1.right := rfl
+  simp only [flipArrow,shift,hb,hz,hr,neg_apply,pair,Pi.neg_apply,mul_neg,sum_neg_distrib]
+  ring
+
+def flipLetters (d : ℕ) : RAAG (arrows A d) →* RAAG (arrows A d) :=
+  PresentedGroup.toGroup (f:= fun x => letter (arrows A d) (flipArrow x)) (by
+    rintro r ⟨a,b,he,rfl⟩
+    simp only [map_mul,map_inv,FreeGroup.lift_apply_of]
+    exact commute_letter (arrows A d) (a:=flipArrow a) (b:=flipArrow b) he)
+
+theorem flip_letter (a : Arrow X d) :
+    flipLetters A d (letter (arrows A d) a) = letter (arrows A d) (flipArrow a) :=
+  PresentedGroup.toGroup.of _
+
+theorem flip_twice (d : ℕ) :
+    (flipLetters A d).comp (flipLetters A d) = MonoidHom.id _ := by
+  apply PresentedGroup.ext
+  intro a
+  change flipLetters A d (flipLetters A d (letter (arrows A d) a)) = letter (arrows A d) a
+  rw [flip_letter, flip_letter]
+  exact congrArg (letter (arrows A d)) (Arrow.ext rfl rfl rfl rfl (neg_neg _))
+
+theorem flip_permute (g : Actors A d) :
+    (flipLetters A d).comp (permute (arrows A d) g) =
+      (permute (arrows A d) (flipActors A g)).comp (flipLetters A d) := by
+  apply PresentedGroup.ext
+  intro a
+  change flipLetters A d (permute (arrows A d) g (letter (arrows A d) a)) =
+    permute (arrows A d) (flipActors A g) (flipLetters A d (letter (arrows A d) a))
+  rw [perm_letter, flip_letter, flip_letter, perm_letter]
+  exact congrArg (letter (arrows A d)) (flip_shift A g a)
+
+def flipGroup (g : Ambient A d) : Ambient A d :=
+  ⟨flipLetters A d g.left,flipActors A g.right⟩
+
+theorem flip_invol (d : ℕ) : Involutive (flipGroup (d:=d) A) := by
+  intro g
+  apply SemidirectProduct.ext
+  · exact DFunLike.congr_fun (flip_twice A d) g.left
+  · apply Prod.ext
+    · apply SemidirectProduct.ext
+      · exact inv_inv _
+      · rfl
+    · exact inv_inv _
+
+/-- Negating the lamp values, integer arrow labels and translation
+coordinates simultaneously gives a group automorphism. -/
+def antipode (d : ℕ) : Ambient A d ≃* Ambient A d where
+  toFun := flipGroup A
+  invFun := flipGroup A
+  left_inv := flip_invol A d
+  right_inv := flip_invol A d
+  map_mul' g h := by
+    apply SemidirectProduct.ext
+    · change flipLetters A d (g.left * permute (arrows A d) g.right h.left) =
+        flipLetters A d g.left * permute (arrows A d) (flipActors A g.right) (flipLetters A d h.left)
+      rw [map_mul]
+      exact congrArg (flipLetters A d g.left * ·) (DFunLike.congr_fun (flip_permute A g.right) h.left)
+    · exact flipActors_mul A _ _
+
+end Antipode
+
+
+
+/-- Central representatives of the witnesses to nonvanishing.
+The marked lamp projection keeps the entire translation coordinate. -/
+theorem central_witnesses (A : OrderAction U X) (w : Fin d → ℝ)
+    (hnv : Nonvanishing A w m) (n : ℕ) (hn : n ≤ m) (a : Cliques (arrows A d) n) :
+    ∃ b : pointFix (arrows A d) ⊤ a.val, (∀ t, Commute b t) ∧ evalR w (Z b.val) ≠ 0 := by
+  have he : (⊤ : Subgroup (Actors A d)) = over A ⊤ := by ext; exact iff_of_true trivial trivial
+  have h := hnv n hn a
+  rw [he] at h ⊢
+  obtain ⟨g,hg,hne⟩ := h
+  obtain ⟨b,hb,hc⟩ := central_readout A ⊤ a.val ⟨g,hg⟩
+  have hz : Z b.val = Z g := by
+    funext i
+    exact congrFun (congrArg Multiplicative.toAdd hb) (Sum.inr i)
+  exact ⟨b,hc,by rw [hz];exact hne⟩
+
+
+
+theorem real_coord_character (A : OrderAction U X) (w : Fin d → ℝ) (hw : w ≠ 0) :
+    RealCharacter (Actors A d) (fun g => evalR w (Z g)) := by
+  refine ⟨fun g h => ?_,?_⟩
+  · change evalR w (Z g + Z h) = _
+    simp [evalR,mul_add,sum_add_distrib]
+  · obtain ⟨i,hi⟩ := Function.ne_iff.mp hw
+    refine ⟨(1,Multiplicative.ofAdd (step (i,false))),?_⟩
+    change evalR w (step (i,false)) ≠ 0
+    simpa [evalR,step,mul_ite] using hi
+
+theorem real_lift_character (A : OrderAction U X) (w : Fin d → ℝ) (hw : w ≠ 0) :
+    RealCharacter (Ambient A d) (realLift A w) := by
+  obtain ⟨h,g,hg⟩ := real_coord_character A w hw
+  exact ⟨fun x y => h x.right y.right,⟨1,g⟩,hg⟩
+
+theorem real_lift_integral (A : OrderAction U X) (w : Fin d → ℝ) {v : Vec d}
+    {t : ℝ} (he : ∀ i, w i = t * (v i : ℝ)) (g : Ambient A d) :
+    realLift A w g = t * ((character A v g).toAdd : ℝ) := by
+  change evalR w (Z g.right) = t * (pair v (Z g.right) : ℝ)
+  simp only [evalR,pair,Int.cast_sum,Int.cast_mul,mul_sum,he,mul_assoc]
+
+theorem real_lift_antipode (A : OrderAction U X) (w : Fin d → ℝ) (g : Ambient A d) :
+    realLift A w (antipode A d g) = -realLift A w g := by
+  change evalR w (- Z g.right) = -evalR w (Z g.right)
+  simp [evalR,sum_neg_distrib]
+
+
+
+section SigmaFormula
+variable [Infinite X] (A : OrderAction U X)
+    (hp : Oligo (Set.range A.go)) (hf : ∀ s, AllF (keep A s))
+    (km : GraphWreathInput) (dc : DiscreteInput) (ca : CentralActionInput)
+
+include hp hf km dc ca
+
+/-- On translation characters the geometric test is exactly nonvanishing
+on the clique stabilizers. This statement uses three explicit inputs. -/
+theorem sigma_nonvanishing (hd : 0 < d) (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ) :
+    InSigma (Ambient A d) (realLift A w) m ↔ Nonvanishing A w m := by
+  have crit := artin_criterion km
+  have hm := fun s => marked_all A s hp hf crit
+  have hall := ambient_all A hp hm crit hd
+  constructor
+  · intro hs
+    apply (stabilizer_rays A hd w hw m).mpr
+    rintro v hv hvw ⟨t,ht,he⟩
+    have ee : realLift A w = fun g => t * ((character A v g).toAdd : ℝ) :=
+      funext (real_lift_integral A w he)
+    have ha := (sigma_precomp (antipode A d) (realLift A w) m).mpr hs
+    have ee' : (fun g => realLift A w (antipode A d g)) =
+        fun g => t * -((character A v g).toAdd : ℝ) := by
+      funext g
+      rw [real_lift_antipode,real_lift_integral A w he,mul_neg]
+    rw [ee] at hs
+    rw [ee'] at ha
+    have hk := dc _ (character A v) hall (character_onto A hv) m
+      ((sigma_scale _ ht m).mp hs) ((sigma_scale _ ht m).mp ha)
+    exact (Nat.not_lt_of_ge hvw) ((kernel_threshold A hp hm crit hd hv m).mp hk)
+  · intro hnv
+    have he : (⊤ : Subgroup (Actors A d)) = over A ⊤ := by ext; exact iff_of_true trivial trivial
+    have hs : ∀ n, ∀ a : Fin n → Arrow X d, AllF (pointFix (arrows A d) ⊤ a) := by
+      rw [he]
+      exact fun _ a => stabilizers_from_criterion A hm crit ⊤ a
+    have ho : OrbitTest (arrows A d) ⊤ m := by
+      rw [he,action_test A hd]
+      exact all_translations hp d m
+    apply ca _ _ (arrows A d) (fun g => evalR w (Z g)) m hall
+      (real_coord_character A w hw) ho hs
+    intro n hn a
+    obtain ⟨b,hb,hne⟩ := central_witnesses A w hnv n hn a
+    exact ⟨b,hne,hb⟩
+
+/-- Exact omitted primitive integral rays on the translation subspace. -/
+theorem sigma_formula (hd : 0 < d) (w : Fin d → ℝ) (hw : w ≠ 0) (m : ℕ) :
+    InSigma (Ambient A d) (realLift A w) m ↔
+      ∀ v : Vec d, Primitive v → weight v ≤ m → ¬ OnRay w v :=
+  (sigma_nonvanishing A hp hf km dc ca hd w hw m).trans (stabilizer_rays A hd w hw m)
+
+end SigmaFormula
+
+
+
+/-- The proper finite-index witnesses can all be chosen inside this
+specific group, without changing the ambient group used for the rays. -/
+theorem proper_in_ambient [Infinite X] (A : OrderAction U X)
+    (hp : Oligo (Set.range A.go)) (hf : ∀ s, AllF (keep A s)) (km : GraphWreathInput) :
+    ∃ K : ℕ → Subgroup (Ambient A 2), Injective K ∧
+      ∀ n, (K n).index = n+2 ∧ K n ≠ ⊤ ∧ ∃ f : K n →* Multiplicative ℤ,
+        Surjective f ∧ TypeF f.ker n ∧ ¬ TypeF f.ker (n+1) := by
+  have crit := artin_criterion km
+  have hm := fun s => marked_all A s hp hf crit
+  have main : ∀ n : ℕ, ∃ K : Subgroup (Ambient A 2), K.index = n+2 ∧ K ≠ ⊤ ∧
+      ∃ f : K →* Multiplicative ℤ, Surjective f ∧ TypeF f.ker n ∧ ¬ TypeF f.ker (n+1) := by
+    intro n
+    have h : Primitive (slope n) := ⟨step (1,false),by simp [pair,step,slope]⟩
+    have ht := kernel_threshold A hp hm crit (by decide : 0 < 2) h
+    have hw : weight (slope n) = n+1 := by simp [weight,Fin.sum_univ_two,slope]
+    obtain ⟨K,hi,hK,f,hf',⟨e⟩⟩ := finite_cover _ (character_onto A h) n
+    refine ⟨K,hi,hK,f,hf',typeF_equiv e.symm ((ht n).mpr (by omega)),fun h' => ?_⟩
+    have := (ht _).mp (typeF_equiv e h')
+    omega
+  choose K hK using main
+  refine ⟨K,?_,hK⟩
+  intro i j he
+  have hi := (hK i).1
+  rw [he,(hK j).1] at hi
+  omega
+
+
+
+/-- The slopes (x,1) form a continuous family for the topology of
+pointwise convergence on real functions on the ambient group. -/
+def sigmaPath (A : OrderAction U X) (x : ℝ) : Ambient A 2 → ℝ :=
+  realLift A (fun i : Fin 2 => if i = 0 then x else 1)
+
+private theorem slope_nonzero (x : ℝ) :
+    (fun i : Fin 2 => if i = 0 then x else (1 : ℝ)) ≠ 0 := by
+  intro h
+  have := congrFun h 1
+  simp at this
+
+theorem sigmaPath_character (A : OrderAction U X) (x : ℝ) :
+    RealCharacter (Ambient A 2) (sigmaPath A x) :=
+  real_lift_character A _ (slope_nonzero x)
+
+theorem continuous_sigmaPath (A : OrderAction U X) : Continuous (sigmaPath A) := by
+  apply continuous_pi
+  intro g
+  change Continuous (fun x : ℝ =>
+    evalR (fun i : Fin 2 => if i = 0 then x else 1) (Z g.right))
+  simp only [evalR,Fin.sum_univ_two,ite_true,ite_eq_right (by decide : (1 : Fin 2) ≠ 0),one_mul]
+  exact (continuous_id.mul continuous_const).add continuous_const
+
+section Three
+variable [Infinite X] (A : OrderAction U X)
+    (hp : Oligo (Set.range A.go)) (hf : ∀ s, AllF (keep A s))
+    (km : GraphWreathInput) (dc : DiscreteInput) (ca : CentralActionInput)
+include hp hf km dc ca
+
+theorem sigma_chart (x : ℝ) (m : ℕ) :
+    InSigma (Ambient A 2) (sigmaPath A x) m ↔ x ∈ Chart A m :=
+  sigma_nonvanishing A hp hf km dc ca (by decide : 0 < 2) _ (slope_nonzero x) m
+
+/-- The full intersection pulls back to the irrationals on the chart. -/
+theorem sigma_chart_limit :
+    {x : ℝ | ∀ m, InSigma (Ambient A 2) (sigmaPath A x) m} = {x | Irrational x} := by
+  rw [← (chart_limit A).1]
+  ext x
+  rw [Set.mem_iInter]
+  exact forall_congr' (sigma_chart A hp hf km dc ca x)
+
+/-- The strict drops, the failure of relative openness in the full
+character space, and all the finite-cover witnesses occur in one group. -/
+theorem three_properties : ThreeProperties (Ambient A 2) := by
+  have crit := artin_criterion km
+  have hm := fun s => marked_all A s hp hf crit
+  refine ⟨ambient_all A hp hm crit (by decide),fun m => ?_,?_,proper_in_ambient A hp hf km⟩
+  · by_contra h
+    apply (chart_strict A m).2
+    intro x hx
+    apply (sigma_chart A hp hf km dc ca x (m+1)).mp
+    by_contra h'
+    exact h ⟨sigmaPath A x,(sigma_chart A hp hf km dc ca x m).mpr hx,h'⟩
+  · rintro ⟨s,hs,hspec⟩
+    have he : (⋂ m : ℕ, Chart A m) = sigmaPath A ⁻¹' s := by
+      ext x
+      rw [Set.mem_iInter,Set.mem_preimage,hspec _ (sigmaPath_character A x)]
+      exact (forall_congr' (sigma_chart A hp hf km dc ca x)).symm
+    apply (chart_limit A).2.2.2
+    rw [he]
+    exact hs.preimage (continuous_sigmaPath A)
+end Three
+
+
+
+/-- The three conclusions for a fixed group, conditional on four general inputs. -/
+theorem schesler_three (brown : DyadicAction.BrownInput) (km : GraphWreathInput)
+    (disc : DiscreteInput) (suff : CentralActionInput) :
+    ThreeProperties (Ambient DyadicAction.action 2) := by
+  let : Infinite DyadicAction.Points := DyadicAction.infinite_points
+  exact three_properties _ DyadicAction.oligo (DyadicAction.pointwise_all brown) km disc suff
+
+namespace Bar
+variable {G R : Type} [Group G] [CommRing R]
+
+/-- Alternating deletion of one vertex of a homogeneous bar simplex. -/
+def del (b : List G → R) : List G → R
+  | [] => 0
+  | x :: xs => b xs - del (fun ys => b (x :: ys)) xs
+
+/-- Homogeneous cochains invariant under simultaneous left translation. -/
+def Fixed (b : List G → R) (r : ℕ) : Prop :=
+  ∀ g : G, ∀ l : List G, l.length = r → b (l.map (g * ·)) = b l
+
+/-- An infinite linearly independent family in degree n cohomology with
+trivial coefficients. Each cochain is a cocycle. A finite linear combination
+which is a coboundary must have all its coefficients zero. -/
+def IndependentClasses (G R : Type) [Group G] [CommRing R] (n : ℕ) : Prop :=
+  ∃ z : ℕ → List G → R, (∀ i, Fixed (z i) (n+1) ∧
+    ∀ l, l.length = n+2 → del (z i) l = 0) ∧
+    ∀ (s : Finset ℕ) (a : ℕ → R) (b : List G → R), Fixed b n →
+      (∀ l : List G, l.length = n+1 → ∑ i ∈ s, a i * z i l = del b l) →
+      ∀ i ∈ s, a i = 0
+
+
+def prism (g : G) (b : List G → R) : List G → R
+  | [] => 0
+  | x :: xs => b (x :: ((x :: xs).map (g * ·))) -
+      prism g (fun ys => b (x :: ys)) xs
+
+def box (b : List G → R) : List G → R
+  | [] => b [1]
+  | g :: gs => box (prism g b) gs
+
+private theorem prism_sub (g : G) (b c : List G → R) (xs : List G) :
+    prism g (fun l => b l - c l) xs = prism g b xs - prism g c xs := by
+  induction xs generalizing b c with
+  | nil => simp [prism]
+  | cons x xs ih =>
+    rw [prism, prism, prism, ih (fun l => b (x :: l)) (fun l => c (x :: l))]
+    ring
+
+private theorem prism_neg (g : G) (b : List G → R) (xs : List G) :
+    prism g (fun l => -b l) xs = -prism g b xs := by
+  induction xs generalizing b with
+  | nil => simp [prism]
+  | cons x xs ih =>
+    rw [prism, prism, ih (fun l => b (x :: l))]
+    ring
+
+private theorem box_neg (b : List G → R) (gs : List G) :
+    box (fun l => -b l) gs = -box b gs := by
+  induction gs generalizing b with
+  | nil => simp [box]
+  | cons g gs ih =>
+    rw [box, box, ← ih]
+    exact congrArg (fun f : List G → R => box f gs) (funext (prism_neg g b))
+
+private theorem prism_linear {I : Type} (s : Finset I) (a : I → R)
+    (b : I → List G → R) (g : G) (xs : List G) :
+    prism g (fun l => ∑ i ∈ s, a i * b i l) xs = ∑ i ∈ s, a i * prism g (b i) xs := by
+  induction xs generalizing b with
+  | nil => simp [prism]
+  | cons x xs ih =>
+    rw [prism, ih (fun i l => b i (x :: l)), ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [prism, mul_sub]
+
+theorem box_linear {I : Type} (s : Finset I) (a : I → R)
+    (b : I → List G → R) (gs : List G) :
+    box (fun z => ∑ i ∈ s, a i * b i z) gs = ∑ i ∈ s, a i * box (b i) gs := by
+  induction gs generalizing b with
+  | nil => simp [box]
+  | cons g gs ih =>
+    simp only [box]
+    rw [← ih (fun i => prism g (b i))]
+    exact congrArg (fun f : List G → R => box f gs) (funext (prism_linear s a b g))
+
+private theorem prism_congr (g : G) (xs : List G) (b c : List G → R)
+    (h : ∀ l : List G, l.length = xs.length + 1 → b l = c l) :
+    prism g b xs = prism g c xs := by
+  induction xs generalizing b c with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [prism, prism]
+    apply congrArg₂ (· - ·)
+    · apply h
+      simp
+    · apply ih
+      intro l hl
+      apply h
+      simp [hl]
+
+theorem box_congr (gs : List G) (b c : List G → R)
+    (h : ∀ l : List G, l.length = gs.length + 1 → b l = c l) : box b gs = box c gs := by
+  induction gs generalizing b c with
+  | nil => exact h [1] rfl
+  | cons g gs ih =>
+    rw [box, box]
+    apply ih
+    intro l hl
+    apply prism_congr
+    intro t ht
+    apply h
+    simp [ht, hl]
+
+private theorem prism_map (g h : G) (hc : Commute g h) (xs : List G) (b : List G → R) :
+    prism g b (xs.map (h * ·)) = prism g (fun ys => b (ys.map (h * ·))) xs := by
+  induction xs generalizing b with
+  | nil => rfl
+  | cons x xs ih =>
+    have he : ((x :: xs).map (h * ·)).map (g * ·) =
+        (((x :: xs).map (g * ·)).map (h * ·)) := by
+      rw [List.map_map, List.map_map]
+      apply congrArg (fun f : G → G => (x :: xs).map f)
+      funext z
+      change g * (h * z) = h * (g * z)
+      rw [← mul_assoc, hc.eq, mul_assoc]
+    rw [List.map_cons, prism, prism, ih]
+    rw [List.map_cons] at he
+    rw [he]
+    rfl
+
+private theorem cp_del_map (g : G) (b : List G → R) (xs : List G) :
+    del (fun l => b (l.map (g * ·))) xs = del b (xs.map (g * ·)) := by
+  induction xs generalizing b with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [List.map_cons, del, del]
+    exact congrArg (fun t => b (xs.map (g * ·)) - t) (ih (fun l => b (g * x :: l)))
+
+omit [Group G] in
+private theorem cp_del_sub (b c : List G → R) (xs : List G) :
+    del (fun l => b l - c l) xs = del b xs - del c xs := by
+  induction xs generalizing b c with
+  | nil => simp [del]
+  | cons x xs ih =>
+    rw [del, del, del, ih (fun l => b (x :: l)) (fun l => c (x :: l))]
+    ring
+
+private theorem prism_id (g : G) (b : List G → R) (xs : List G) :
+    prism g (del b) xs = b (xs.map (g * ·)) - b xs - del (prism g b) xs := by
+  induction xs generalizing b with
+  | nil => simp [del, prism]
+  | cons x xs ih =>
+    have h1 : (fun l => del b (x :: l)) =
+        fun l => b l - del (fun t => b (x :: t)) l := by funext l; rw [del]
+    have h2 : (fun l => prism g b (x :: l)) =
+        fun l => b (x :: g * x :: l.map (g * ·)) - prism g (fun t => b (x :: t)) l := by
+      funext l
+      rw [prism, List.map_cons]
+    rw [prism, h1, prism_sub, ih (fun t => b (x :: t)), del.eq_2 (prism g b) x xs, h2,
+      cp_del_sub, cp_del_map g (fun t => b (x :: g * x :: t))]
+    rw [List.map_cons, del, del]
+    ring
+
+theorem box_boundary (gs : List G) (hc : gs.Pairwise Commute)
+    (b : List G → R)
+    (hf : ∀ g ∈ gs, ∀ l : List G, l.length = gs.length → b (l.map (g * ·)) = b l)
+    (hp : gs ≠ []) : box (del b) gs = 0 := by
+  induction gs generalizing b with
+  | nil => exact (hp rfl).elim
+  | cons g gs ih =>
+    obtain ⟨hcomm, htail⟩ := List.pairwise_cons.mp hc
+    have he : box (prism g (del b)) gs = box (fun l => -del (prism g b) l) gs := by
+      apply box_congr
+      intro l hl
+      rw [prism_id, hf g (by simp) l hl, sub_self, zero_sub]
+    rw [box, he, box_neg]
+    have hfix : ∀ h ∈ gs, ∀ l : List G, l.length = gs.length →
+        prism g b (l.map (h * ·)) = prism g b l := by
+      intro h hh l hl
+      rw [prism_map g h (hcomm h hh)]
+      apply prism_congr
+      intro t ht
+      exact hf h (by simp [hh]) t (by simp [ht, hl])
+    by_cases hgs : gs = []
+    · subst gs
+      simp [box, del, prism]
+    · rw [ih htail (prism g b) hfix hgs, neg_zero]
+
+
+
+/-- Evaluate an integral linear combination of vertices. -/
+def lin (f : V → R) : (V →₀ ℤ) →+ R :=
+  Finsupp.liftAddHom (fun i => AddMonoidHom.mk' (fun k : ℤ => k • f i)
+    (fun a b => add_smul a b (f i)))
+
+theorem lin_single (f : V → R) (v : V) (k : ℤ) :
+    lin f (Finsupp.single v k) = k • f v := by
+  simp [lin]
+
+theorem lin_zero (a : V →₀ ℤ) : lin (fun _ : V => (0 : R)) a = 0 := by
+  induction a using Finsupp.induction with
+  | zero => simp
+  | single_add i k a _ _ ih => simp [lin_single, ih]
+
+theorem lin_sub (f g : V → R) (a : V →₀ ℤ) :
+    lin (fun v => f v - g v) a = lin f a - lin g a := by
+  induction a using Finsupp.induction with
+  | zero => simp
+  | single_add i k a _ _ ih =>
+    simp only [map_add, lin_single, smul_sub, ih]
+    ring
+
+/-- Extend a function of a list of vertices multilinearly along successive
+increments in the free abelian group. -/
+def cup (c : G → V →₀ ℤ) (F : List V → R) (x : G) : List G → R
+  | [] => F []
+  | y :: ys => lin (fun v => cup c (fun z => F (v :: z)) y ys) (c y - c x)
+
+def cochain (c : G → V →₀ ℤ) (F : List V → R) : List G → R
+  | [] => 0
+  | x :: xs => cup c F x xs
+
+omit [Group G] in
+private theorem del_lin (B : V → List G → R) (a : V →₀ ℤ) (xs : List G) :
+    del (fun ys => lin (fun i => B i ys) a) xs = lin (fun i => del (B i) xs) a := by
+  induction xs generalizing B with
+  | nil => simp only [del, lin_zero]
+  | cons x xs ih =>
+    rw [del, ih (fun i ys => B i (x :: ys))]
+    simp only [del, lin_sub]
+
+omit [Group G] in
+private theorem del_cup (c : G → V →₀ ℤ) (F : List V → R) (x y : G) (xs : List G) :
+    del (cup c F x) (y :: xs) = cup c F y xs := by
+  induction xs generalizing F x y with
+  | nil => simp [del, cup]
+  | cons z zs ih =>
+    rw [del]
+    change cup c F x (z :: zs) -
+      del (fun ys => lin (fun i => cup c (fun l => F (i :: l)) y ys) (c y - c x))
+        (z :: zs) = cup c F y (z :: zs)
+    rw [del_lin (fun i => cup c (fun l => F (i :: l)) y)]
+    simp only [ih]
+    rw [cup, cup, ← map_sub, sub_sub_sub_cancel_right]
+
+omit [Group G] in
+theorem cocycle (c : G → V →₀ ℤ) (F : List V → R) (xs : List G)
+    (h : xs.length = n + 2) : del (cochain c F) xs = 0 := by
+  match xs with
+  | [] => simp at h
+  | [x] => simp at h
+  | x :: y :: ys =>
+    rw [del]
+    change cup c F y ys - del (cup c F x) (y :: ys) = 0
+    rw [del_cup, sub_self]
+
+omit [Group G] in
+theorem cup_sub (c : G → V →₀ ℤ) (F H : List V → R) (x : G) (xs : List G) :
+    cup c (fun l => F l - H l) x xs = cup c F x xs - cup c H x xs := by
+  induction xs generalizing F H x with
+  | nil => rfl
+  | cons y ys ih =>
+    rw [cup, cup, cup, ← lin_sub]
+    congr 2
+    funext v
+    exact ih (fun l => F (v :: l)) (fun l => H (v :: l)) y
+
+theorem cup_translate (c : G → V →₀ ℤ) (g : G) (e : V →₀ ℤ)
+    (he : ∀ a, c (g * a) = e + c a) (F : List V → R) (x : G) (xs : List G) :
+    cup c F (g * x) (xs.map (g * ·)) = cup c F x xs := by
+  induction xs generalizing F x with
+  | nil => rfl
+  | cons y ys ih => simp only [List.map_cons, cup, he, add_sub_add_left_eq_sub, ih]
+
+
+
+/-- Insert one vertex into every position, with alternating signs. -/
+def alternatingInsert (v : V) (F : List V → R) : List V → R
+  | [] => F [v]
+  | x :: xs => F (v :: x :: xs) -
+      alternatingInsert v (fun l => F (x :: l)) xs
+
+def alternating (F : List V → R) : List V → R
+  | [] => F []
+  | v :: vs => alternating (alternatingInsert v F) vs
+
+private theorem prism_lin (g : G) (B : V → List G → R) (a : V →₀ ℤ) (xs : List G) :
+    prism g (fun ys => lin (fun i => B i ys) a) xs =
+      lin (fun i => prism g (B i) xs) a := by
+  induction xs generalizing B with
+  | nil => simp only [prism, lin_zero]
+  | cons x xs ih =>
+    rw [prism, ih (fun i ys => B i (x :: ys))]
+    simp only [prism, lin_sub]
+
+private theorem prism_cup_aux (g : G) (c : G → V →₀ ℤ) (F : List V → R)
+    (a x : G) (xs : List G) :
+    prism g (cup c F a) (x :: xs) =
+      lin (fun i => prism g (cochain c (fun l => F (i :: l))) (x :: xs)) (c x - c a) := by
+  rw [prism]
+  change lin (fun i => cup c (fun z => F (i :: z)) x ((x :: xs).map (g * ·))) (c x - c a) -
+    prism g (fun ys => lin (fun i => cup c (fun z => F (i :: z)) x ys) (c x - c a)) xs = _
+  rw [prism_lin g (fun i => cup c (fun z => F (i :: z)) x)]
+  simp only [prism, cochain, lin_sub]
+
+/-- A prism in a direction with constant increment acts by signed insertion. -/
+private theorem prism_cochain (c : G → V →₀ ℤ) (j : V → G)
+    (hj : ∀ v a, c (j v * a) = Finsupp.single v 1 + c a) (v : V)
+    (F : List V → R) (xs : List G) :
+    prism (j v) (cochain c F) xs = cochain c (alternatingInsert v F) xs := by
+  induction xs generalizing F with
+  | nil => rfl
+  | cons x xs ih =>
+    rw [prism]
+    change cup c F x (j v * x :: xs.map (j v * ·)) -
+      prism (j v) (cup c F x) xs = cup c (alternatingInsert v F) x xs
+    rw [cup, hj v x, add_sub_cancel_right, lin_single, one_smul,
+      cup_translate c (j v) _ (hj v)]
+    cases xs with
+    | nil => simp [prism, cup, alternatingInsert]
+    | cons y ys =>
+      rw [prism_cup_aux]
+      simp only [ih, cochain, cup]
+      rw [← lin_sub]
+      congr 2
+      funext w
+      rw [← cup_sub]
+      simp only [alternatingInsert]
+
+theorem box_cup (c : G → V →₀ ℤ) (j : V → G)
+    (hj : ∀ v a, c (j v * a) = Finsupp.single v 1 + c a)
+    (F : List V → R) (vs : List V) :
+    box (cochain c F) (vs.map j) = alternating F vs := by
+  induction vs generalizing F with
+  | nil => rfl
+  | cons v vs ih =>
+    rw [List.map_cons, box, funext (prism_cochain c j hj v F), ih, alternating]
+
+private theorem insert_support (v : V) (F : List V → R) (l : List V)
+    (h : alternatingInsert v F l ≠ 0) :
+    ∃ u w : List V, l = u ++ w ∧ F (u ++ v :: w) ≠ 0 := by
+  induction l generalizing F with
+  | nil => exact ⟨[], [], rfl, h⟩
+  | cons x xs ih =>
+    by_cases h₀ : F (v :: x :: xs) = 0
+    · rw [alternatingInsert, h₀, zero_sub, neg_ne_zero] at h
+      obtain ⟨u, w, hw, hn⟩ := ih (fun l => F (x :: l)) h
+      exact ⟨x :: u, w, by rw [hw, List.cons_append], hn⟩
+    · exact ⟨[], x :: xs, rfl, h₀⟩
+
+private theorem delete_sublist (v : V) (u w : List V) :
+    List.Sublist (u ++ w) (u ++ v :: w) := by
+  induction u with
+  | nil => exact List.Sublist.cons _ (.refl _)
+  | cons x xs ih => exact List.Sublist.cons_cons x ih
+
+/-- For a function supported on strictly sorted lists only the unchanged
+ordering contributes to the alternation of a strictly sorted list. -/
+theorem alternating_sorted {r : V → V → Prop} (ha : ∀ x y, r x y → ¬ r y x)
+    (F : List V → R) (hf : ∀ l, F l ≠ 0 → l.Pairwise r) (vs : List V)
+    (hs : vs.Pairwise r) : alternating F vs = F vs := by
+  induction vs generalizing F with
+  | nil => rfl
+  | cons v vs ih =>
+    rw [alternating]
+    have hst : ∀ l, alternatingInsert v F l ≠ 0 → l.Pairwise r := by
+      intro l hl
+      obtain ⟨u, w, rfl, hn⟩ := insert_support v F l hl
+      exact (hf _ hn).sublist (delete_sublist v u w)
+    rw [ih (alternatingInsert v F) hst (List.pairwise_cons.mp hs).2]
+    cases vs with
+    | nil => rfl
+    | cons x xs =>
+      have hz : alternatingInsert v (fun l => F (x :: l)) xs = 0 := by
+        by_contra hn
+        obtain ⟨u, w, _, hw⟩ := insert_support v (fun l => F (x :: l)) xs hn
+        exact ha v x ((List.pairwise_cons.mp hs).1 x (by simp))
+          ((List.pairwise_cons.mp (hf _ hw)).1 v (by simp))
+      rw [alternatingInsert, hz, sub_zero]
+
+
+
+private theorem lin_transport (e : V ≃ V) (u : V →₀ ℤ) (F : V → R) :
+    lin F (Finsupp.domCongr e u) = lin (F ∘ e) u := by
+  induction u using Finsupp.induction with
+  | zero => simp
+  | single_add x k u _ _ ih =>
+    rw [map_add,map_add,ih,map_add,Finsupp.domCongr_apply,
+      Finsupp.equivMapDomain_single,lin_single,lin_single]
+    rfl
+
+private theorem cup_transport {G : Type} [Monoid G] (c : G → V →₀ ℤ) (g : G) (e : V ≃ V)
+    (hg : ∀ a, c (g*a) = c g + Finsupp.domCongr e (c a))
+    (F : List V → R) (x : G) (xs : List G) :
+    cup c F (g*x) (xs.map (g * ·)) = cup c (fun l => F (l.map e)) x xs := by
+  induction xs generalizing F x with
+  | nil => rfl
+  | cons y ys ih =>
+    rw [List.map_cons,cup,cup,hg,hg,add_sub_add_left_eq_sub,←map_sub,lin_transport]
+    apply congrArg (fun a => lin a (c y - c x))
+    funext i
+    exact ih (fun l => F (e i :: l)) y
+
+/-- The iterated prism evaluates the cochain of a sorted orbit as a
+Kronecker delta on the test cycles. -/
+private theorem independent (R : Type) [CommRing R] (n : ℕ) (hn : n ≠ 0)
+    (c : G → V →₀ ℤ) (j : V → G)
+    (hj : ∀ v a, c (j v*a) = Finsupp.single v 1 + c a)
+    (vs : ℕ → List V) (hlen : ∀ i, (vs i).length = n)
+    (hc : ∀ i, ((vs i).map j).Pairwise Commute)
+    (r : V → V → Prop) (ha : ∀ x y, r x y → ¬ r y x)
+    (hs : ∀ i, (vs i).Pairwise r) (F : ℕ → List V → R)
+    (hf : ∀ i l, F i l ≠ 0 → l.Pairwise r)
+    (he : ∀ i k, F i (vs k) = if i = k then 1 else 0)
+    (ht : ∀ g : G, ∃ e : V ≃ V,
+      (∀ a, c (g*a) = c g + Finsupp.domCongr e (c a)) ∧
+      ∀ i l, F i (l.map e) = F i l) :
+    IndependentClasses G R n := by
+  let z (i : ℕ) := cochain c (F i)
+  refine ⟨z,fun i => ⟨?_,cocycle c (F i)⟩,?_⟩
+  · intro g l hl
+    obtain ⟨e,hg,he'⟩ := ht g
+    cases l with
+    | nil => rfl
+    | cons x xs =>
+      change cup c (F i) (g*x) (xs.map (g * ·)) = cup c (F i) x xs
+      rw [cup_transport c g e hg,show (fun l => F i (l.map e)) = F i from funext (he' i)]
+  · intro s a b hb h k hk
+    let gs := (vs k).map j
+    have hgs : gs.length = n := by simp [gs,hlen]
+    have heval (i : ℕ) : box (z i) gs = if i = k then 1 else 0 := by
+      unfold z gs
+      rw [box_cup c j hj,alternating_sorted ha _ (hf i) _ (hs k),he]
+    have hc' : box (fun l => ∑ i ∈ s, a i * z i l) gs = box (del b) gs :=
+      box_congr _ _ _ (fun l hl => h l (by rwa [hgs] at hl))
+    have hb' : box (del b) gs = 0 :=
+      box_boundary gs (hc k) b (fun g _ l hl => hb g l (hl.trans hgs))
+        (fun h0 => hn (by rw [←hgs,h0];rfl))
+    rw [box_linear,hb'] at hc'
+    simpa [heval,hk] using hc'
+
+section Graph
+variable (L : GraphAction H V) (K : Subgroup H)
+
+private def expon : RAAG L →* Multiplicative (V →₀ ℤ) :=
+  PresentedGroup.toGroup (f:=fun v => Multiplicative.ofAdd (Finsupp.single v (1:ℤ))) (by
+    rintro _ ⟨a,b,_,rfl⟩
+    simp only [map_mul,map_inv,FreeGroup.lift_apply_of]
+    rw [mul_comm (Multiplicative.ofAdd (Finsupp.single a (1 : ℤ))) _,mul_inv_cancel_right,
+      mul_inv_cancel])
+
+private theorem expon_letter (v : V) :
+    expon L (letter L v) = Multiplicative.ofAdd (Finsupp.single v 1) :=
+  PresentedGroup.toGroup.of _
+
+private def reindex (g : H) : V ≃ V where
+  toFun := L.act g
+  invFun := L.act g⁻¹
+  left_inv v := by rw [←L.mul,inv_mul_cancel,L.one]
+  right_inv v := by rw [←L.mul,mul_inv_cancel,L.one]
+
+private theorem expon_act (g : H) (a : RAAG L) :
+    expon L (artinAction L g a) =
+      Multiplicative.ofAdd (Finsupp.domCongr (reindex L g) (expon L a).toAdd) := by
+  let p := AddEquiv.toMultiplicative (Finsupp.domCongr (M:=ℤ) (reindex L g))
+  have e : (expon L).comp (permute L g) = p.toMonoidHom.comp (expon L) := by
+    apply PresentedGroup.ext
+    intro v
+    change expon L (permute L g (letter L v)) = p (expon L (letter L v))
+    rw [perm_letter,expon_letter,expon_letter]
+    apply congrArg Multiplicative.ofAdd
+    change Finsupp.single _ 1 =
+      Finsupp.domCongr (reindex L g) (Finsupp.single v 1)
+    rw [Finsupp.domCongr_apply,Finsupp.equivMapDomain_single]
+    rfl
+  exact DFunLike.congr_fun e a
+
+private def cross (g : preimageGroup L K) : V →₀ ℤ := (expon L g.val.left).toAdd
+private def vertex (v : V) : preimageGroup L K := ⟨⟨letter L v,1⟩,K.one_mem⟩
+
+private theorem cross_eq (g a : preimageGroup L K) :
+    cross L K (g*a) = cross L K g +
+      Finsupp.domCongr (reindex L g.val.right) (cross L K a) := by
+  change (expon L (g.val.left * artinAction L g.val.right a.val.left)).toAdd = _
+  rw [map_mul,toAdd_mul,expon_act]
+  rfl
+
+private theorem cross_vertex (v : V) (a : preimageGroup L K) :
+    cross L K (vertex L K v*a) = Finsupp.single v 1 + cross L K a := by
+  rw [cross_eq]
+  have e : reindex L (vertex L K v).val.right = Equiv.refl _ := Equiv.ext L.one
+  rw [e,Finsupp.domCongr_refl]
+  change (expon L (letter L v)).toAdd + _ = _
+  rw [expon_letter]
+  rfl
+
+private theorem commute_vertex (a b : V) (h : L.edge a b) :
+    Commute (vertex L K a) (vertex L K b) := by
+  apply Subtype.ext
+  change (SemidirectProduct.inl : RAAG L →* ProductGroup L) (letter L a) *
+    SemidirectProduct.inl (letter L b) =
+    SemidirectProduct.inl (letter L b) * SemidirectProduct.inl (letter L a)
+  rw [← map_mul,←map_mul]
+  exact congrArg _ (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp (commute_letter L h)))
+
+theorem orbit_classes (R : Type) [CommRing R] (n : ℕ) (hn : n ≠ 0)
+    (r : V → V → Prop) (ha : ∀ x y, r x y → ¬ r y x)
+    (hr : ∀ g ∈ K, ∀ x y, r x y → r (L.act g x) (L.act g y))
+    (vs : ℕ → Cliques L n)
+    (hs : ∀ i, ∀ a b, a < b → r ((vs i).val a) ((vs i).val b))
+    (ne : ∀ i j, Related L K (vs i) (vs j) → i = j) :
+    IndependentClasses (preimageGroup L K) R n := by
+  classical
+  let l (i : ℕ) := List.ofFn (vs i).val
+  let P (i : ℕ) (xs : List V) := ∃ g ∈ K, (l i).map (L.act g) = xs
+  let flag (i : ℕ) (xs : List V) : R := if P i xs then 1 else 0
+  have hsort (i : ℕ) : (l i).Pairwise r := List.pairwise_ofFn.mpr (fun a b => hs i a b)
+  refine independent R n hn (cross L K) (vertex L K) (cross_vertex L K) l (by simp [l])
+    ?_ r ha hsort flag ?_ ?_ ?_
+  · intro i
+    rw [List.pairwise_map]
+    apply List.pairwise_ofFn.mpr
+    intro a b hab
+    exact commute_vertex L K _ _ ((vs i).property a b hab.ne)
+  · intro i xs h
+    have hP : P i xs := by
+      by_contra hnP
+      exact h (ite_eq_right hnP)
+    obtain ⟨g,hg,rfl⟩ := hP
+    exact (hsort i).map (L.act g) (hr g hg)
+  · intro i j
+    have hP : P i (l j) ↔ i = j := by
+      constructor
+      · rintro ⟨g,hg,h⟩
+        dsimp only [l] at h
+        rw [List.map_ofFn, List.ofFn_inj] at h
+        exact ne i j ⟨g, hg, fun a => congrFun h a⟩
+      · rintro rfl
+        refine ⟨1, K.one_mem, ?_⟩
+        rw [show L.act 1 = id from funext L.one, List.map_id]
+    simp only [flag, hP]
+  · intro g
+    let h := g.val.right
+    have hh : h ∈ K := g.property
+    refine ⟨reindex L h, cross_eq L K g, ?_⟩
+    intro i xs
+    have hP : P i (xs.map (reindex L h)) ↔ P i xs := by
+      change P i (xs.map (L.act h)) ↔ P i xs
+      constructor
+      · rintro ⟨a,ha,he⟩
+        refine ⟨h⁻¹*a,K.mul_mem (K.inv_mem hh) ha,?_⟩
+        rw [show L.act (h⁻¹ * a) = L.act h⁻¹ ∘ L.act a from funext (L.mul _ _),
+          ← List.map_map, he, List.map_map,
+          show L.act h⁻¹ ∘ L.act h = id from funext (fun v => by
+            change L.act h⁻¹ (L.act h v) = v
+            rw [← L.mul, inv_mul_cancel, L.one]), List.map_id]
+      · rintro ⟨a,ha,he⟩
+        refine ⟨h*a,K.mul_mem hh ha,?_⟩
+        rw [show L.act (h * a) = L.act h ∘ L.act a from funext (L.mul _ _),
+          ← List.map_map, he]
+    simp only [flag, hP]
+
+end Graph
+
+
+private theorem cycleSorted (X : Type) [LinearOrder X] [Infinite X]
+    (v : Vec d) (j : Fin d) (hj : 0 < v j) (hv : weight v = n+1) :
+    ∃ p : Pattern X d (n+1), ClosedEdges p.x p.y univ ∧ signature p.c univ = v ∧ StrictMono p.x := by
+  obtain ⟨c,hc,hend,hs⟩ := word j v hj hv
+  obtain ⟨s,hcard⟩ := Infinite.exists_subset_card_eq X (n+1)
+  let x := s.orderEmbOfFin hcard
+  let y := fun i => x (finRotate _ i)
+  have hclose : ∀ i, y i ≤ x i → i = Fin.last n := by
+    rintro ⟨k,hk⟩ hle
+    by_cases h : k < n
+    · have e := finRotate_of_lt h
+      simp only [y,e] at hle
+      exact False.elim ((x.strictMono (show (⟨k,hk⟩ : Fin (n+1)) < ⟨k+1, by omega⟩
+        from Nat.lt_succ_self _)).not_ge hle)
+    · apply Fin.ext
+      simp only [Fin.val_last]
+      omega
+  refine ⟨⟨j,x,y,c,x.injective,x.injective.comp (finRotate _).injective,hc,
+    fun i hi => (congrArg c (hclose i hi)).trans hend,
+    fun i k hi hk => (hclose i hi).trans (hclose k hk).symm⟩, ?_,hs,x.strictMono⟩
+  change univ.image x = univ.image y
+  ext a
+  simp only [mem_image, mem_univ, true_and]
+  constructor
+  · rintro ⟨i,rfl⟩
+    exact ⟨(finRotate _).symm i, by simp [y]⟩
+  · rintro ⟨i,rfl⟩
+    exact ⟨finRotate _ i, rfl⟩
+
+private theorem sorted_separation (A : OrderAction U X) (D : AddSubgroup (Vec d))
+    (p : Pattern X d (n+1)) (hc : ClosedEdges p.x p.y univ)
+    (hD : ∀ z ∈ D, pair (signature p.c univ) z = 0) :
+    ∃ a : ℕ → Cliques (arrows A d) (n+1),
+      (∀ i, ∀ r, ((a i).val r).x = p.x r) ∧
+      ∀ i j, Related (arrows A d) (over A D) (a i) (a j) → i = j := by
+  let a (t : ℕ) : Config X d (n+1) := (p, fun i => if i = 0 then (t : ℤ) else 0)
+  refine ⟨fun i => listClique A (a i), fun _ _ => rfl, ?_⟩
+  intro i j he
+  obtain ⟨_,_,_,_,_,_,u,z,hz,h⟩ := (move_related A D (a i) (a j)).mpr ⟨rfl,he⟩
+  have hh := sum_congr (s₁ := univ) rfl (fun r _ => h r)
+  dsimp only [a] at hh
+  rw [sum_add_distrib, sum_add_distrib, ← pairSum, hD z hz,
+    telescope p.tails p.heads hc u] at hh
+  simpa using hh.symm
+
+/-- Every nonzero vector annihilating D gives a cohomological obstruction. -/
+theorem lattice_classes [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (D : AddSubgroup (Vec d))
+    (v : Vec d) (hv : v ≠ 0) (hD : ∀ z ∈ D, pair v z = 0) :
+    IndependentClasses (preimageGroup (arrows A d) (over A D)) R (weight v) := by
+  have aux (w : Vec d) (j : Fin d) (hj : 0 < w j) (hw : weight w = weight v)
+      (hz : ∀ z ∈ D, pair w z = 0) :
+      IndependentClasses (preimageGroup (arrows A d) (over A D)) R (weight v) := by
+    obtain ⟨n,he⟩ := Nat.exists_eq_succ_of_ne_zero (weight_pos v hv).ne'
+    obtain ⟨p,hp,hp',hs⟩ := cycleSorted X w j hj (hw.trans he)
+    obtain ⟨a,ha,ne⟩ := sorted_separation A D p hp (by rw [hp'];exact hz)
+    rw [he]
+    apply orbit_classes (arrows A d) (over A D) R (n+1) (Nat.succ_ne_zero _)
+      (fun x y => x.x < y.x) (fun _ _ h => h.not_gt)
+      (fun g _ _ _ h => (A.go g.1.right).strictMono h) a _ ne
+    intro i l k h
+    rw [ha,ha]
+    exact hs h
+  obtain ⟨j,hj⟩ := Function.ne_iff.mp hv
+  change v j ≠ 0 at hj
+  rcases lt_or_gt_of_ne hj with hn|hn
+  · refine aux (-v) j (by simpa) (by simp [weight]) ?_
+    intro z hz
+    simp [pair,Finset.sum_neg_distrib] at hD ⊢
+    exact hD z hz
+  · exact aux v j hn rfl hD
+
+/-- The character kernel has infinite cohomological rank at the threshold. -/
+theorem kernel_classes [Infinite X] (A : OrderAction U X)
+    (R : Type) [CommRing R] [Nontrivial R] (v : Vec d) (hv : Primitive v) :
+    IndependentClasses (character A v).ker R (weight v) := by
+  have hne : v ≠ 0 := by
+    rintro rfl
+    obtain ⟨z,hz⟩ := hv
+    simp [pair] at hz
+  have he : (character A v).ker = preimageGroup (arrows A d) (over A (perp v)) := by
+    ext; rfl
+  rw [he]
+  exact lattice_classes A R (perp v) v hne (fun _ hz => hz)
+
+
+/-- All positive degrees in one group, with arbitrary nontrivial coefficients. -/
+theorem all_degrees (n : ℕ) :
+    Surjective (character DyadicAction.action (slope n)) ∧
+      ∀ (R : Type) [CommRing R] [Nontrivial R],
+        IndependentClasses (character DyadicAction.action (slope n)).ker R (n+1) := by
+  let : Infinite DyadicAction.Points := DyadicAction.infinite_points
+  refine ⟨(DyadicAction.concrete_orbits n).1,fun R _ _ => ?_⟩
+  have hv : Primitive (slope n) := ⟨step (1,false),by simp [pair,step,slope]⟩
+  have hw : weight (slope n) = n+1 := by simp [weight,Fin.sum_univ_two,slope]
+  exact hw ▸ kernel_classes DyadicAction.action R (slope n) hv
+end Bar
 
 end
 end Schesler
