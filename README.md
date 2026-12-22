@@ -12,6 +12,8 @@ The 279-line statement file imports only Mathlib modules. Neither it nor the fil
 
 ## Check the result
 
+For Palomar select [comparator.json](comparator.json) at the repository root. It checks both unconditional theorems. The optional [legacy comparison](legacy-comparator.json) covers the earlier reduction.
+
 From the project root, with the pinned Lean toolchain and dependencies available, run
 
 ```sh

@@ -1,10 +1,24 @@
 # Verification record
 
-**21 December 2026** · Lean 4.37.1 · Mathlib v4.37.1
+**22 December 2026** · Lean 4.37.1 · Mathlib v4.37.1
 
-The proof uses the Lean files at [1142dc4119c048f5a8f48155440ebca2e70546c8](https://github.com/TaifengYi/Schesler-Problem/commit/1142dc4119c048f5a8f48155440ebca2e70546c8). The manuscript, this record and the checksums are distributed alongside those sources. Use the complete archive or the repository revision that contains this record for the checksum commands.
+## Comparator check for the current revision
 
-## What was verified
+Use [comparator.json](comparator.json) for the two unconditional results. On Linux with bubblewrap, run the following from a fresh checkout with the pinned toolchain.
+
+```sh
+lake comparator --config=comparator.json --paranoid
+```
+
+The previous revision passed the separate con-ron comparison but Lake Comparator rejected the generated constant `Schesler.Circle.intAt._proof_2`. The solution used simplification to prove preservation of multiplication. The challenge expanded the finite sum explicitly. The solution and the historical challenge now use the same explicit calculation as [Challenge.lean](Challenge.lean). The primary challenge, both target statements and the permitted axioms are unchanged.
+
+The [local Comparator log](checks/LakeComparison.txt) records the original failure and the corrected check on separately built exports. The comparison, axiom check and all six kernels passed for the two main targets. The historical comparison also passed with Lean’s default kernel. This environment could not create a nested network namespace, so the local export checks ran without Comparator’s inner sandbox. Palomar runs its own protected check on the submitted commit.
+
+A fresh project build used the pinned sources with local dependency paths. Kernel replay passed for 110 modules and 4,503 declaration names. The geometry axiom audit, companion audit, proof dependency checks and all three con-ron comparisons reproduced the logs below.
+
+## Original verification record of 21 December 2026
+
+The manuscript cites [1142dc41](https://github.com/TaifengYi/Schesler-Problem/commit/1142dc4119c048f5a8f48155440ebca2e70546c8). The [archived release](https://github.com/TaifengYi/Schesler-Problem/tree/bcc81046d795f177f5658fa09322ace5cc4f3b07) adds the paper and original verification logs. Use the checksum files supplied with the revision being checked.
 
 [Challenge.lean](Challenge.lean) specifies two theorems independently of the proof. The configured proof module is [Geometry.lean](Geometry.lean).
 
@@ -63,4 +77,4 @@ The default [configuration](comparator.json) selects two goals. The [historical 
 - [SolutionCore.lean](SolutionCore.lean) contains the construction and most of the reduction. [Solution.lean](Solution.lean) imports it and supplies the character formulas and concluding reduction. Naming the canonical subgroup instance explicitly in both statements and solution avoids a difference in automatically generated proof names after the split. Its proof is `inferInstance`.
 - Lean commit `6be762c4573d467cf3159beda61a8e74cc269a36` and Mathlib commit `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` were used with a new project build directory. Lake used local overrides for the pinned dependency checkouts and the existing Mathlib cache. The distribution uses canonical Git references. A fresh network download was not tested.
 - The seven geometric inputs are closed proofs. The earlier `DiscreteInput` is outside their conjunction and neither final theorem assumes it. See [the mathematical guide](PROOF_GUIDE.md) for the distinct character spaces in the two constructions.
-- [Palomar](https://palomar-registry.org/how-to-submit) requires a public repository and an immutable commit. The root contains the project, metadata, licence and comparison configuration. The source check is a local safeguard. The registry has its own protected Comparator run, independent checkers, rendering and review. No registration, registry verdict or independent human review is claimed.
+- [Palomar](https://palomar-registry.org/how-to-submit) requires a public repository and an immutable commit. The root contains the project, metadata, licence and comparison configuration. The source check is a local safeguard. The registry has its own protected Comparator run, independent checkers, rendering and review. The local checks establish no registry verdict or independent human review.

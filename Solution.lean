@@ -355,7 +355,11 @@ def intAt {J : Type} [Group J] (p : J →* Multiplicative (Vec d)) (v : Vec d) :
     J →* Multiplicative ℤ where
   toFun g := Multiplicative.ofAdd (pair v (p g).toAdd)
   map_one' := by rw [map_one]; exact congrArg Multiplicative.ofAdd (pair_zero v)
-  map_mul' g h := by rw [map_mul,toAdd_mul]; simp [pair,mul_add,sum_add_distrib]
+  map_mul' g h := by
+    rw [map_mul, toAdd_mul]
+    apply congrArg Multiplicative.ofAdd
+    exact (Finset.sum_congr rfl fun i _ => mul_add (v i) ((p g).toAdd i) ((p h).toAdd i)).trans
+      Finset.sum_add_distrib
 
 /-- Give the canonical submonoid instance a common name across module boundaries. -/
 theorem subgroupMonoidClass (J : Type) [Group J] : SubmonoidClass (Subgroup J) J :=

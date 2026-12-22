@@ -1,0 +1,65 @@
+Local checks with Lean 4.37.1 and Mathlib v4.37.1
+
+Inputs were exported separately with the bundled leanexport and the targets used by Lake Comparator.
+The original Challenge export was reused for both primary comparisons.
+Bubblewrap could not create a nested network namespace on this host.
+These results do not certify a sandboxed export or a Palomar run.
+
+Original primary comparison at bcc81046d795f177f5658fa09322ace5cc4f3b07
+error: Const does not match between challenge and target 'Schesler.Circle.intAt._proof_2'
+
+Corrected primary comparison, comparator.json, two theorems, --paranoid
+WARNING: Sandbox disabled, this run is not trustworthy.
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 30400 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: stats: phases: parse 0.9s (index 0.0s), check 4.3s
+con-leche: stats: check pool: 4.297s wall, 9 workers, 30403 records, busy 38.036s (98.3%); tail 0.068s after the last start, 9 busy then, 0.151s worker-time in it (24.6%)
+con-leche: stats: peak RSS 0.39 GiB
+con-leche: accepted 30403 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: accepted 30403 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+
+Corrected historical comparison, legacy-comparator.json, 104 theorems
+WARNING: Sandbox disabled, this run is not trustworthy.
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+
+Local default-kernel report for the corrected primary comparison
+{"version": "0.1.0",
+ "sandboxed": false,
+ "report":
+ {"resolve_dependencies":
+  {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+  "kernel_reports":
+  {"Lean default":
+   {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"}},
+  "export_solution":
+  {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+  "export_challenge":
+  {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+  "config":
+  {"theorem_names":
+   ["Schesler.Circle.extension_unconditional", "Schesler.Circle.full_solution"],
+   "solution_module": "Geometry",
+   "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+   "definition_names": null,
+   "challenge_module": "Challenge"},
+  "compare_statements":
+  {"output": {"str": {"string": ""}}, "judgement": "success"},
+  "check_axioms": {"output": {"str": {"string": ""}}, "judgement": "success"},
+  "build_solution": {"output": {"str": {"string": ""}}, "judgement": "skipped"},
+  "build_challenge":
+  {"output": {"str": {"string": ""}}, "judgement": "skipped"}},
+ "judgement": "accepted"}

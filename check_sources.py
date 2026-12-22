@@ -63,6 +63,18 @@ imports = [line for line in src.splitlines() if re.search(r'\bimport\b', line)]
 require(imports and all(i.startswith('public import Mathlib.') for i in imports),
         "Inspect the statement imports")
 require(src.count('by sorry') == 2, "Inspect Challenge placeholders")
+
+# Comparator compares generated helpers too, including intAt._proof_2. Catch
+# source drift early. Only lake comparator checks the elaborated declarations.
+def int_at(source):
+    start = source.index('def intAt ')
+    return source[start:source.index('\n/--', start)].strip()
+
+
+for module in ('Solution.lean', 'LegacyChallenge.lean'):
+    require(int_at(Path(module).read_text(encoding='utf-8')) == int_at(src),
+            f"Check the intAt definition and its proof fields in {module} against Challenge.lean")
+
 for name in config['theorem_names']:
     statement = 'theorem ' + name.split('.')[-1]
     require(statement in src and statement in Path('Geometry.lean').read_text(),
