@@ -2,6 +2,8 @@
 
 **Yi Taifeng** · Lean 4.37.1 · Mathlib v4.37.1 · Apache-2.0
 
+**Verified and registered by Palomar** · [PALOMAR-2026-12-23-000077, version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000077&version=1) · 23 December 2026
+
 [Geometry.lean](Geometry.lean) proves all seven inputs of the original moving-cut reduction. The main theorem `Schesler.Circle.full_solution` has no geometric hypotheses. It gives one group and one split projection of rank two satisfying `VerifiedPart`, `AllDegrees` and `ThreeProperties` together. The general theorem `Schesler.Circle.all_degrees_unconditional` works on the explicit projection in every positive rank.
 
 [Read the manuscript](paper/Schesler.pdf) · [Check the formal statements](Challenge.lean) · [Reproduce the checks](VERIFICATION.md)
@@ -12,7 +14,7 @@ The 279-line statement file imports only Mathlib modules. Neither it nor the fil
 
 ## Check the result
 
-For Palomar select [comparator.json](comparator.json) at the repository root. It checks both unconditional theorems. The optional [legacy comparison](legacy-comparator.json) covers the earlier reduction.
+Palomar verified both unconditional theorems at [commit `a91a5c34`](https://github.com/TaifengYi/Schesler-Problem/tree/a91a5c340964641c33ac441ac780218446f46fb7) using [comparator.json](comparator.json). The optional [legacy comparison](legacy-comparator.json) covers the earlier reduction.
 
 From the project root, with the pinned Lean toolchain and dependencies available, run
 
