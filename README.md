@@ -1,8 +1,12 @@
 # Strict descent of the BNSR invariants in every degree
 
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-23-000077.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000077) [![Zenodo DOI 10.5281/zenodo.25543562](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25543562-0077AA)](https://doi.org/10.5281/zenodo.25543562)
+
 **Yi Taifeng** · Lean 4.37.1 · Mathlib v4.37.1 · Apache-2.0
 
 **Verified and registered by Palomar** · [PALOMAR-2026-12-23-000077, version 1](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000077&version=1) · 23 December 2026
+
+**Cite the preprint.** Yi Taifeng (2026). *Strict descent of the BNSR invariants in every degree*, v1. Zenodo. [doi:10.5281/zenodo.25543562](https://doi.org/10.5281/zenodo.25543562)
 
 [Geometry.lean](Geometry.lean) proves all seven inputs of the original moving-cut reduction. The main theorem `Schesler.Circle.full_solution` has no geometric hypotheses. It gives one group and one split projection of rank two satisfying `VerifiedPart`, `AllDegrees` and `ThreeProperties` together. The general theorem `Schesler.Circle.all_degrees_unconditional` works on the explicit projection in every positive rank.
 
@@ -15,6 +19,8 @@ The 279-line statement file imports only Mathlib modules. Neither it nor the fil
 ## Check the result
 
 Palomar verified both unconditional theorems at [commit `a91a5c34`](https://github.com/TaifengYi/Schesler-Problem/tree/a91a5c340964641c33ac441ac780218446f46fb7) using [comparator.json](comparator.json). The optional [legacy comparison](legacy-comparator.json) covers the earlier reduction.
+
+The Zenodo archive contains [commit `bcc81046`](https://github.com/TaifengYi/Schesler-Problem/tree/bcc81046d795f177f5658fa09322ace5cc4f3b07). The [next commit](https://github.com/TaifengYi/Schesler-Problem/commit/a91a5c340964641c33ac441ac780218446f46fb7) adjusted a proof in `intAt` for Lake Comparator. Both theorem statements and the manuscript are unchanged.
 
 From the project root, with the pinned Lean toolchain and dependencies available, run
 
